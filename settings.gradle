@@ -16,8 +16,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "NASTA-PAINT"
 include(":app")
-EO
-cat > build.gradle <<'EOF'
-plugins {
-    id 'com.android.application' version '8.6.1' apply false
-}
