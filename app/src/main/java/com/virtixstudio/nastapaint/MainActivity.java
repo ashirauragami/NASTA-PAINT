@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
         drawingMode = false;
         setContentView(R.layout.activity_main);
 
-        Button createButton = findViewById(R.id.create_drawing_button);
+        Button createButton = findViewById(R.id.addButton);
 
         createButton.setOnClickListener(v -> showCreateDialog());
     }
