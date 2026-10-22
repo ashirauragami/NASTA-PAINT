@@ -3,7 +3,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="NASTA PAINT"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
@@ -21,11 +21,5 @@
         </activity>
 
     </application>
+
 </manifest>
-EO
-cat > app/src/main/res/values/strings.xml <<'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">NASTA PAINT</string>
-    <string name="studio_name">Virtix Studio</string>
-</resources>
