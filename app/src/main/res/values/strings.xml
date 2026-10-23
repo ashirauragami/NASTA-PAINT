@@ -1,5 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NASTA PAINT</string>
-    <string name="studio_name">Virtix Studio</string>
+    <string name="studio_name">VIRTIX STUDIO</string>
+    <string name="no_illustration">Aucune illustration</string>
+    <string name="plus">+</string>
+    <string name="arrow_back">←</string>
+    <string name="arrow_prev">‹</string>
+    <string name="arrow_next">›</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annuler</string>
+
+    <string name="create_title">Que voulez-vous créer ?</string>
+    <string name="type_manga">MANGA</string>
+    <string name="type_manga_desc">One shot ou série, avec pages et formats</string>
+    <string name="type_illustration">ILLUSTRATION</string>
+    <string name="type_illustration_desc">Une toile individuelle</string>
+    <string name="type_animation">ANIMATION</string>
+    <string name="type_animation_desc">Bientôt disponible</string>
+    <string name="soon_animation">L’animation n’est pas encore disponible. Elle sera ajoutée dans une prochaine version.</string>
+
+    <string name="manga_mode_title">Quel type de manga ?</string>
+    <string name="mode_oneshot">One shot</string>
+    <string name="mode_oneshot_desc">Une œuvre avec le nombre de pages de votre choix</string>
+    <string name="mode_series">Série</string>
+    <string name="mode_series_desc">Bientôt disponible</string>
+    <string name="soon_series">La création de séries n’est pas encore disponible. Elle sera ajoutée dans une prochaine version.</string>
+
+    <string name="setup_oneshot_title">Nouveau one shot</string>
+    <string name="setup_illustration_title">Nouvelle illustration</string>
+    <string name="label_name">Nom</string>
+    <string name="hint_name">Nom du projet</string>
+    <string name="label_pages">Nombre de pages</string>
+    <string name="hint_pages">Exemple : 16</string>
+    <string name="label_format">Format des pages</string>
+    <string name="label_format_illustration">Format de la toile</string>
+    <string name="label_width">Largeur (px)</string>
+    <string name="label_height">Hauteur (px)</string>
+    <string name="btn_create">Créer</string>
+    <string name="format_info">%1$d × %2$d px</string>
+    <string name="err_name_required">Entrez un nom.</string>
+    <string name="err_name_exists">Un projet portant ce nom existe déjà.</string>
+    <string name="err_pages">Entrez un nombre de pages entre 1 et %1$d.</string>
+    <string name="err_size_number">Entrez une valeur valide.</string>
+    <string name="err_size_range">Chaque dimension doit être comprise entre %1$d et %2$d px.</string>
+    <string name="err_size_big">Format trop grand : la page ne doit pas dépasser %1$d millions de pixels.</string>
+    <string name="err_create">Impossible de créer le projet.</string>
+
+    <string name="label_manga_oneshot">Manga · One shot</string>
+    <string name="label_illustration">Illustration</string>
+    <string name="pages_one">1 page</string>
+    <string name="pages_many">%1$d pages</string>
+    <string name="delete_title">Supprimer ce projet ?</string>
+    <string name="delete_msg">« %1$s » sera supprimé définitivement.</string>
+    <string name="delete_yes">Supprimer</string>
+
+    <string name="tool_pen">Stylo</string>
+    <string name="tool_eraser">Gomme</string>
+    <string name="tool_undo">Annuler</string>
+    <string name="tool_redo">Rétablir</string>
+    <string name="tool_clear">Effacer</string>
+    <string name="btn_save">Enregistrer</string>
+    <string name="label_size">Taille</string>
+    <string name="size_value">%1$d px</string>
+    <string name="page_label">Page %1$d / %2$d</string>
+    <string name="saved">Projet enregistré</string>
+    <string name="clear_title">Effacer la page ?</string>
+    <string name="clear_msg">Tout le dessin de cette page sera effacé. Vous pourrez annuler avec le bouton Annuler.</string>
+    <string name="goto_title">Aller à la page</string>
+    <string name="goto_hint">1 à %1$d</string>
+    <string name="goto_go">Aller</string>
+    <string name="err_load">Impossible de charger cette page.</string>
+    <string name="err_save">Échec de l’enregistrement. Nouvel essai au prochain dessin.</string>
 </resources>

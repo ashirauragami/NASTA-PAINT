@@ -1,0 +1,203 @@
+package com.virtixstudio.nastapaint;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.IOException;
+import java.util.List;
+
+/** Formulaire de création : one shot (manga) ou illustration. */
+public class ProjectSetupActivity extends Activity {
+
+    public static final String EXTRA_KIND = "kind";
+    public static final String KIND_ONESHOT = "oneshot";
+    public static final String KIND_ILLUSTRATION = "illustration";
+
+    private static final int MAX_PAGES = 200;
+
+    private boolean oneShot;
+    private List<PageFormat> formats;
+    private ProjectStore store;
+
+    private EditText editName;
+    private EditText editPages;
+    private EditText editWidth;
+    private EditText editHeight;
+    private Spinner spinnerFormat;
+    private LinearLayout customBlock;
+    private TextView textFormatInfo;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_project_setup);
+
+        store = new ProjectStore(this);
+        oneShot = KIND_ONESHOT.equals(getIntent().getStringExtra(EXTRA_KIND));
+
+        TextView setupTitle = findViewById(R.id.setupTitle);
+        TextView labelFormat = findViewById(R.id.labelFormat);
+        LinearLayout pagesBlock = findViewById(R.id.pagesBlock);
+        editName = findViewById(R.id.editName);
+        editPages = findViewById(R.id.editPages);
+        editWidth = findViewById(R.id.editWidth);
+        editHeight = findViewById(R.id.editHeight);
+        spinnerFormat = findViewById(R.id.spinnerFormat);
+        customBlock = findViewById(R.id.customBlock);
+        textFormatInfo = findViewById(R.id.textFormatInfo);
+        Button btnCreate = findViewById(R.id.btnCreate);
+
+        if (oneShot) {
+            setupTitle.setText(R.string.setup_oneshot_title);
+            labelFormat.setText(R.string.label_format);
+            pagesBlock.setVisibility(View.VISIBLE);
+            formats = PageFormat.mangaFormats();
+        } else {
+            setupTitle.setText(R.string.setup_illustration_title);
+            labelFormat.setText(R.string.label_format_illustration);
+            pagesBlock.setVisibility(View.GONE);
+            formats = PageFormat.illustrationFormats();
+        }
+
+        ArrayAdapter<PageFormat> adapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, formats);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerFormat.setAdapter(adapter);
+        spinnerFormat.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                updateFormatUi();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                updateFormatUi();
+            }
+        });
+        updateFormatUi();
+
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        btnCreate.setOnClickListener(v -> onCreateClicked());
+    }
+
+    private PageFormat selectedFormat() {
+        int pos = spinnerFormat.getSelectedItemPosition();
+        if (pos < 0 || pos >= formats.size()) {
+            pos = 0;
+        }
+        return formats.get(pos);
+    }
+
+    private void updateFormatUi() {
+        PageFormat f = selectedFormat();
+        if (f.custom) {
+            customBlock.setVisibility(View.VISIBLE);
+            textFormatInfo.setText("");
+        } else {
+            customBlock.setVisibility(View.GONE);
+            textFormatInfo.setText(getString(R.string.format_info, f.width, f.height));
+        }
+    }
+
+    private static Integer parseInt(EditText field) {
+        String s = field.getText().toString().trim();
+        if (s.isEmpty()) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(s);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private void onCreateClicked() {
+        String name = editName.getText().toString().trim();
+        String folder = ProjectStore.sanitize(name);
+        if (name.isEmpty() || folder.isEmpty()) {
+            editName.setError(getString(R.string.err_name_required));
+            editName.requestFocus();
+            return;
+        }
+
+        String type = oneShot ? Project.TYPE_MANGA_ONESHOT : Project.TYPE_ILLUSTRATION;
+        if (store.nameExists(type, name)) {
+            editName.setError(getString(R.string.err_name_exists));
+            editName.requestFocus();
+            return;
+        }
+
+        int pages = 1;
+        if (oneShot) {
+            Integer v = parseInt(editPages);
+            if (v == null || v < 1 || v > MAX_PAGES) {
+                editPages.setError(getString(R.string.err_pages, MAX_PAGES));
+                editPages.requestFocus();
+                return;
+            }
+            pages = v;
+        }
+
+        PageFormat f = selectedFormat();
+        int width = f.width;
+        int height = f.height;
+        String label = f.label;
+        if (f.custom) {
+            Integer w = parseInt(editWidth);
+            Integer h = parseInt(editHeight);
+            if (w == null) {
+                editWidth.setError(getString(R.string.err_size_number));
+                editWidth.requestFocus();
+                return;
+            }
+            if (h == null) {
+                editHeight.setError(getString(R.string.err_size_number));
+                editHeight.requestFocus();
+                return;
+            }
+            int check = PageFormat.validateSize(w, h);
+            if (check == PageFormat.ERR_RANGE) {
+                editWidth.setError(getString(R.string.err_size_range,
+                        PageFormat.MIN_SIDE, PageFormat.MAX_SIDE));
+                editWidth.requestFocus();
+                return;
+            }
+            if (check == PageFormat.ERR_TOO_BIG) {
+                editWidth.setError(getString(R.string.err_size_big,
+                        (int) (PageFormat.MAX_PIXELS / 1000000L)));
+                editWidth.requestFocus();
+                return;
+            }
+            width = w;
+            height = h;
+            label = "Personnalisé";
+        }
+
+        Project project;
+        try {
+            project = store.create(type, name, pages, width, height, label);
+        } catch (IOException e) {
+            Toast.makeText(this, R.string.err_create, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // L'accueil est placé sous l'espace de travail : le retour arrière revient à l'accueil.
+        Intent home = new Intent(this, MainActivity.class);
+        home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent workspace = new Intent(this, WorkspaceActivity.class);
+        workspace.putExtra(WorkspaceActivity.EXTRA_KEY, project.key());
+        startActivity(home);
+        startActivity(workspace);
+        finish();
+    }
+}

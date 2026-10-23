@@ -1,0 +1,53 @@
+package com.virtixstudio.nastapaint;
+
+/** Un projet enregistré : manga (one shot) ou illustration. */
+public class Project {
+
+    public static final String TYPE_MANGA_ONESHOT = "manga_oneshot";
+    public static final String TYPE_ILLUSTRATION = "illustration";
+
+    /** Nom du dossier du projet (dérivé du titre). */
+    public String folder = "";
+    public String type = TYPE_ILLUSTRATION;
+    public String title = "";
+    public int pageCount = 1;
+    public int width = 0;
+    public int height = 0;
+    public String formatLabel = "";
+    public long createdAt = 0L;
+    public long updatedAt = 0L;
+    /** Page ouverte en dernier, à partir de 0. */
+    public int currentPage = 0;
+
+    /** Dossier parent selon le type : "manga" ou "illustration". */
+    public static String dirOf(String type) {
+        if (type != null && type.startsWith("manga")) {
+            return "manga";
+        }
+        return "illustration";
+    }
+
+    public String typeDir() {
+        return dirOf(type);
+    }
+
+    /** Clé unique : "dossierType/dossierProjet". */
+    public String key() {
+        return typeDir() + "/" + folder;
+    }
+
+    public Project copy() {
+        Project p = new Project();
+        p.folder = folder;
+        p.type = type;
+        p.title = title;
+        p.pageCount = pageCount;
+        p.width = width;
+        p.height = height;
+        p.formatLabel = formatLabel;
+        p.createdAt = createdAt;
+        p.updatedAt = updatedAt;
+        p.currentPage = currentPage;
+        return p;
+    }
+}
