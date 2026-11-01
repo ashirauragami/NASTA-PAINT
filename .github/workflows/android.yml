@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - feature/layers-brushes-tools
 
 permissions:
   contents: read
