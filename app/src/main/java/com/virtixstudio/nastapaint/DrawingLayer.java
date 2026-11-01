@@ -1,0 +1,92 @@
+package com.virtixstudio.nastapaint;
+
+import android.graphics.Bitmap;
+import android.graphics.Color;
+
+/**
+ * Calque indépendant de NASTA PAINT.
+ *
+ * Chaque calque possède son propre bitmap transparent.
+ * L'ordre de la liste des calques déterminera l'ordre de composition.
+ */
+public class DrawingLayer {
+
+    public String id;
+    public String name;
+
+    public Bitmap bitmap;
+
+    public boolean visible = true;
+    public boolean locked = false;
+    public boolean alphaLocked = false;
+
+    /** Opacité comprise entre 0 et 255. */
+    public int opacity = 255;
+
+    /** Mode de fusion Android : valeur par défaut = normal. */
+    public int blendMode = 0;
+
+    public DrawingLayer(String id, String name, int width, int height) {
+        this.id = id;
+        this.name = name;
+        this.bitmap = Bitmap.createBitmap(
+                width,
+                height,
+                Bitmap.Config.ARGB_8888
+        );
+        this.bitmap.eraseColor(Color.TRANSPARENT);
+    }
+
+    public DrawingLayer(
+            String id,
+            String name,
+            Bitmap bitmap
+    ) {
+        this.id = id;
+        this.name = name;
+        this.bitmap = bitmap;
+    }
+
+    public boolean isValid() {
+        return bitmap != null
+                && !bitmap.isRecycled()
+                && bitmap.getWidth() > 0
+                && bitmap.getHeight() > 0;
+    }
+
+    public void setOpacity(int value) {
+        opacity = Math.max(0, Math.min(255, value));
+    }
+
+    public DrawingLayer duplicate(String newId, String newName) {
+        if (!isValid()) {
+            return null;
+        }
+
+        Bitmap copy = bitmap.copy(
+                Bitmap.Config.ARGB_8888,
+                true
+        );
+
+        DrawingLayer result = new DrawingLayer(
+                newId,
+                newName,
+                copy
+        );
+
+        result.visible = visible;
+        result.locked = false;
+        result.alphaLocked = alphaLocked;
+        result.opacity = opacity;
+        result.blendMode = blendMode;
+
+        return result;
+    }
+
+    public void release() {
+        if (bitmap != null && !bitmap.isRecycled()) {
+            bitmap.recycle();
+        }
+        bitmap = null;
+    }
+}
