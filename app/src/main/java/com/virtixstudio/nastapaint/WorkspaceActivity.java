@@ -103,6 +103,7 @@ public class WorkspaceActivity extends Activity {
 
         setupButtons();
         buildColors();
+        ColorPickerDialog.setup(this, colorRow, drawingView, selectedColor, () -> selectTool(false));
         setupSizeSlider();
 
         currentPage = Math.max(0, Math.min(project.currentPage, project.pageCount - 1));
