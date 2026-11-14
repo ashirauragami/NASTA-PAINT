@@ -198,6 +198,73 @@ public class MainActivity extends Activity {
         pm.show();
     }
 
+    private Project pendingSave;
+
+    private void saveToDevice(final Project p) {
+        if (android.os.Build.VERSION.SDK_INT <= 28
+                && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            pendingSave = p;
+            requestPermissions(new String[]{
+                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 77);
+            return;
+        }
+
+        final ArrayList<File> pages = new ArrayList<>();
+        for (int i = 0; i < p.pageCount; i++) {
+            File f = store.pageFile(p, i);
+            if (f.exists()) {
+                pages.add(f);
+            }
+        }
+        if (pages.isEmpty()) {
+            Toast.makeText(this, "Rien à enregistrer : dessine d'abord quelque chose.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        final String base = ProjectStore.sanitize(p.title);
+        final long stamp = System.currentTimeMillis();
+        try {
+            thumbExecutor.execute(() -> {
+                int ok = 0;
+                for (int i = 0; i < pages.size(); i++) {
+                    String name = base + (pages.size() > 1 ? "_page" + (i + 1) : "")
+                            + "_" + stamp;
+                    if (SaveHelper.savePng(MainActivity.this, pages.get(i), name)) {
+                        ok++;
+                    }
+                }
+                final int done = ok;
+                final int total = pages.size();
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        done == total
+                                ? "Enregistré dans Pictures/NASTA-PAINT"
+                                : "Échec de l'enregistrement (" + done + "/" + total + ")",
+                        Toast.LENGTH_LONG).show());
+            });
+        } catch (RuntimeException ignored) {
+            // L'activité se ferme : rien à afficher.
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code != 77) {
+            return;
+        }
+        Project p = pendingSave;
+        pendingSave = null;
+        if (p != null && res.length > 0
+                && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            saveToDevice(p);
+        } else {
+            Toast.makeText(this, "Autorisation refusée : impossible d'enregistrer.",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void shareProject(Project p) {
         ArrayList<Uri> uris = new ArrayList<>();
         for (int i = 0; i < p.pageCount; i++) {
