@@ -138,6 +138,8 @@ public class WorkspaceActivity extends Activity {
         });
 
         findViewById(R.id.btnClear).setOnClickListener(v -> confirmClear());
+        findViewById(R.id.btnBrush).setOnClickListener(v -> WorkspaceDialogs.showBrushes(this, drawingView));
+        findViewById(R.id.btnLayers).setOnClickListener(v -> WorkspaceDialogs.showLayers(this, drawingView));
 
         btnPrev.setOnClickListener(v -> goToPage(currentPage - 1));
         btnNext.setOnClickListener(v -> goToPage(currentPage + 1));

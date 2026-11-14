@@ -44,6 +44,8 @@ public class DrawingView extends View {
         float width;
         boolean eraser;
         boolean clear;
+        int brush = -1;
+        long seed;
         float[] pts = new float[64];
         int n;
 
@@ -71,6 +73,7 @@ public class DrawingView extends View {
     private Stroke current;
 
     private int tool = TOOL_PEN;
+    private int brushIndex = -1;
     private int color = Color.BLACK;
     private float size = 6f;
 
@@ -88,6 +91,8 @@ public class DrawingView extends View {
             new PorterDuffXfermode(PorterDuff.Mode.CLEAR);
 
     private final Path scratchPath = new Path();
+    private final PorterDuffXfermode dstOutMode =
+            new PorterDuffXfermode(PorterDuff.Mode.DST_OUT);
 
     private ScaleGestureDetector scaleDetector;
     private int mode = MODE_NONE;
@@ -875,6 +880,82 @@ public class DrawingView extends View {
 
     // =========================================================
     // TRAITS
+
+    public void setBrush(int index) {
+        brushIndex = index;
+    }
+
+    public int getBrush() {
+        return brushIndex;
+    }
+
+    private void drawBrushStroke(Canvas canvas, Stroke stroke) {
+        java.util.List<Brush> all = BrushLibrary.all();
+        if (stroke.brush < 0 || stroke.brush >= all.size()) {
+            return;
+        }
+        Brush b = all.get(stroke.brush);
+        java.util.Random rnd = new java.util.Random(stroke.seed);
+
+        if (stroke.eraser && strokePaint.getXfermode() == clearMode) {
+            strokePaint.setXfermode(dstOutMode);
+            strokePaint.setColor(Color.BLACK);
+        }
+        strokePaint.setAlpha(Math.round(Color.alpha(strokePaint.getColor()) * b.opacity));
+
+        Paint.Style oldStyle = strokePaint.getStyle();
+        strokePaint.setStyle(Paint.Style.FILL);
+
+        float size = Math.max(1f, stroke.width * b.sizeScale);
+        float step = Math.max(1f, size * b.spacing);
+        float carry = 0f;
+        float lastX = stroke.pts[0];
+        float lastY = stroke.pts[1];
+
+        brushStamp(canvas, stroke, b, rnd, lastX, lastY, 0f);
+
+        for (int i = 2; i + 1 < stroke.n; i += 2) {
+            float x = stroke.pts[i];
+            float y = stroke.pts[i + 1];
+            float dx = x - lastX;
+            float dy = y - lastY;
+            float dist = (float) Math.hypot(dx, dy);
+            if (dist > 0f) {
+                float angle = (float) Math.toDegrees(Math.atan2(dy, dx));
+                float d = step - carry;
+                while (d <= dist) {
+                    float t = d / dist;
+                    brushStamp(canvas, stroke, b, rnd,
+                            lastX + dx * t, lastY + dy * t, angle);
+                    d += step;
+                }
+                carry = dist - (d - step);
+                lastX = x;
+                lastY = y;
+            }
+        }
+
+        strokePaint.setStyle(oldStyle);
+    }
+
+    private void brushStamp(Canvas canvas, Stroke stroke, Brush b,
+                            java.util.Random rnd, float x, float y, float angle) {
+        float base = Math.max(1f, stroke.width);
+        float s = base * b.sizeScale;
+        if (b.sizeJitter > 0f) {
+            s *= 1f - b.sizeJitter * rnd.nextFloat();
+        }
+        s = Math.max(1f, s);
+        float ox = 0f;
+        float oy = 0f;
+        if (b.scatter > 0f) {
+            ox = (rnd.nextFloat() - 0.5f) * 2f * base * b.scatter;
+            oy = (rnd.nextFloat() - 0.5f) * 2f * base * b.scatter;
+        }
+        float a = b.followStroke ? angle : (b.randomAngle ? rnd.nextFloat() * 360f : 0f);
+        b.drawStamp(canvas, strokePaint, x + ox, y + oy, s, a);
+    }
+
     // =========================================================
 
     private void startStroke(float sx, float sy) {
@@ -890,6 +971,8 @@ public class DrawingView extends View {
         current.color = color;
         current.width = size;
         current.eraser = tool == TOOL_ERASER;
+        current.brush = brushIndex;
+        current.seed = System.nanoTime();
 
         if (!matrix.invert(inverse)) {
             current = null;
@@ -972,6 +1055,10 @@ public class DrawingView extends View {
     }
 
     private void drawStroke(Canvas canvas, Stroke stroke) {
+        if (stroke.brush >= 0 && !stroke.clear && stroke.n >= 2) {
+            drawBrushStroke(canvas, stroke);
+            return;
+        }
         if (stroke.clear || stroke.n < 2) {
             return;
         }
@@ -1036,6 +1123,8 @@ public class DrawingView extends View {
         copy.width = source.width;
         copy.eraser = source.eraser;
         copy.clear = source.clear;
+        copy.brush = source.brush;
+        copy.seed = source.seed;
         copy.pts = Arrays.copyOf(source.pts, source.pts.length);
         copy.n = source.n;
 
