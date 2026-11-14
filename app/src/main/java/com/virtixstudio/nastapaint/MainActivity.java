@@ -2,28 +2,39 @@ package com.virtixstudio.nastapaint;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Écran d'accueil : projets réellement enregistrés, ou bouton + au centre. */
+/** Écran d'accueil : œuvres réellement enregistrées, ou bouton + au centre. */
 public class MainActivity extends Activity {
 
     private ProjectStore store;
@@ -65,6 +76,25 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private void styleButton(Button b, boolean primary) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setCornerRadius(dp(12));
+        if (primary) {
+            g.setColor(Color.WHITE);
+            b.setTextColor(Color.BLACK);
+        } else {
+            g.setColor(0xFF2C2C30);
+            g.setStroke(dp(1), 0xFF3A3A3F);
+            b.setTextColor(Color.WHITE);
+        }
+        b.setBackground(g);
+    }
+
     private void refresh() {
         List<Project> projects = store.list();
         boolean empty = projects.isEmpty();
@@ -79,19 +109,26 @@ public class MainActivity extends Activity {
         DateFormat df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
 
         for (final Project p : projects) {
-            View item = inflater.inflate(R.layout.item_project, projectList, false);
-            final ImageView thumb = item.findViewById(R.id.itemThumb);
-            TextView title = item.findViewById(R.id.itemTitle);
-            TextView meta = item.findViewById(R.id.itemMeta);
+            View item = inflater.inflate(R.layout.item_artwork, projectList, false);
+            final ImageView thumb = item.findViewById(R.id.artThumb);
+            TextView title = item.findViewById(R.id.artTitle);
+            TextView meta = item.findViewById(R.id.artMeta);
+            Button btnEdit = item.findViewById(R.id.artEdit);
+            Button btnTime = item.findViewById(R.id.artTime);
+            final Button btnMenu = item.findViewById(R.id.artMenu);
+
+            styleButton(btnEdit, true);
+            styleButton(btnTime, false);
+            styleButton(btnMenu, false);
 
             title.setText(p.title);
             meta.setText(buildMeta(p, df));
 
-            item.setOnClickListener(v -> {
-                Intent i = new Intent(MainActivity.this, WorkspaceActivity.class);
-                i.putExtra(WorkspaceActivity.EXTRA_KEY, p.key());
-                startActivity(i);
-            });
+            View.OnClickListener open = v -> openProject(p);
+            item.setOnClickListener(open);
+            btnEdit.setOnClickListener(open);
+            btnTime.setOnClickListener(v -> startTimelapse(p));
+            btnMenu.setOnClickListener(v -> showMenu(btnMenu, p));
             item.setOnLongClickListener(v -> {
                 confirmDelete(p);
                 return true;
@@ -101,6 +138,193 @@ public class MainActivity extends Activity {
             projectList.addView(item);
         }
     }
+
+    private void openProject(Project p) {
+        Intent i = new Intent(MainActivity.this, WorkspaceActivity.class);
+        i.putExtra(WorkspaceActivity.EXTRA_KEY, p.key());
+        startActivity(i);
+    }
+
+    // ------------------------------------------------------------------
+    // Time-lapse
+    // ------------------------------------------------------------------
+
+    private void startTimelapse(final Project p) {
+        if (p.pageCount <= 1) {
+            openTimelapse(p, 0);
+            return;
+        }
+        String[] items = new String[p.pageCount];
+        for (int i = 0; i < items.length; i++) {
+            items[i] = "Page " + (i + 1);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Time-lapse : quelle page ?")
+                .setItems(items, (d, which) -> openTimelapse(p, which))
+                .show();
+    }
+
+    private void openTimelapse(Project p, int page) {
+        Intent i = new Intent(this, TimelapseActivity.class);
+        i.putExtra(TimelapseActivity.EXTRA_KEY, p.key());
+        i.putExtra(TimelapseActivity.EXTRA_PAGE, page);
+        startActivity(i);
+    }
+
+    // ------------------------------------------------------------------
+    // Menu ☰ : supprimer, partager, informations
+    // ------------------------------------------------------------------
+
+    private void showMenu(View anchor, final Project p) {
+        PopupMenu pm = new PopupMenu(this, anchor);
+        pm.getMenu().add(0, 1, 0, "Supprimer");
+        pm.getMenu().add(0, 2, 1, "Partager");
+        pm.getMenu().add(0, 3, 2, "Informations sur l'œuvre");
+        pm.setOnMenuItemClickListener(mi -> {
+            int id = mi.getItemId();
+            if (id == 1) {
+                confirmDelete(p);
+            } else if (id == 2) {
+                shareProject(p);
+            } else {
+                showInfo(p);
+            }
+            return true;
+        });
+        pm.show();
+    }
+
+    private void shareProject(Project p) {
+        ArrayList<Uri> uris = new ArrayList<>();
+        for (int i = 0; i < p.pageCount; i++) {
+            File f = store.pageFile(p, i);
+            if (f.exists()) {
+                uris.add(new Uri.Builder()
+                        .scheme("content")
+                        .authority(getPackageName() + ".share")
+                        .appendPath(p.typeDir())
+                        .appendPath(p.folder)
+                        .appendPath(f.getName())
+                        .build());
+            }
+        }
+        if (uris.isEmpty()) {
+            Toast.makeText(this, "Rien à partager : dessine d'abord quelque chose.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        Intent s;
+        if (uris.size() == 1) {
+            s = new Intent(Intent.ACTION_SEND);
+            s.putExtra(Intent.EXTRA_STREAM, uris.get(0));
+        } else {
+            s = new Intent(Intent.ACTION_SEND_MULTIPLE);
+            s.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
+        }
+        s.setType("image/png");
+
+        ClipData clip = ClipData.newRawUri(p.title, uris.get(0));
+        for (int i = 1; i < uris.size(); i++) {
+            clip.addItem(new ClipData.Item(uris.get(i)));
+        }
+        s.setClipData(clip);
+        s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(Intent.createChooser(s, "Partager l'œuvre"));
+    }
+
+    private void showInfo(final Project p) {
+        try {
+            thumbExecutor.execute(() -> {
+                final String text = buildInfo(p);
+                runOnUiThread(() -> {
+                    if (isFinishing()) {
+                        return;
+                    }
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("Informations sur l'œuvre")
+                            .setMessage(text)
+                            .setPositiveButton("OK", null)
+                            .show();
+                });
+            });
+        } catch (RuntimeException ignored) {
+            // L'activité se ferme : rien à afficher.
+        }
+    }
+
+    private String buildInfo(Project p) {
+        DateFormat df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
+        File dir = store.projectDir(p);
+        long bytes = sizeOf(dir);
+        int strokes = countStrokes(new File(dir, "timelapse.log"));
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Titre : ").append(p.title).append('\n');
+        sb.append("Type : ").append(Project.TYPE_ILLUSTRATION.equals(p.type)
+                ? "Illustration" : "Manga (one shot)").append('\n');
+        sb.append("Format : ").append(p.width).append(" x ").append(p.height).append(" px\n");
+        sb.append("Pages : ").append(p.pageCount).append('\n');
+        sb.append("Créée le : ").append(df.format(new Date(p.createdAt))).append('\n');
+        sb.append("Modifiée le : ").append(df.format(new Date(p.updatedAt))).append('\n');
+        sb.append("Traits enregistrés : ").append(strokes).append('\n');
+        sb.append("Taille : ").append(formatSize(bytes));
+        return sb.toString();
+    }
+
+    private static long sizeOf(File f) {
+        if (f.isFile()) {
+            return f.length();
+        }
+        long total = 0;
+        File[] children = f.listFiles();
+        if (children != null) {
+            for (File c : children) {
+                total += sizeOf(c);
+            }
+        }
+        return total;
+    }
+
+    private static int countStrokes(File log) {
+        if (!log.exists()) {
+            return 0;
+        }
+        int count = 0;
+        BufferedReader r = null;
+        try {
+            r = new BufferedReader(new InputStreamReader(
+                    new FileInputStream(log), StandardCharsets.UTF_8));
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.contains("\"a\":\"stroke\"")) {
+                    count++;
+                }
+            }
+        } catch (Exception ignored) {
+            // On rend ce qui a été compté.
+        } finally {
+            if (r != null) {
+                try {
+                    r.close();
+                } catch (Exception ignored) {
+                    // Rien à faire.
+                }
+            }
+        }
+        return count;
+    }
+
+    private static String formatSize(long bytes) {
+        if (bytes < 1024L * 1024L) {
+            return (bytes / 1024L) + " Ko";
+        }
+        return String.format(Locale.getDefault(), "%.1f Mo", bytes / 1048576.0);
+    }
+
+    // ------------------------------------------------------------------
+    // Cartes et miniatures
+    // ------------------------------------------------------------------
 
     private String buildMeta(Project p, DateFormat df) {
         StringBuilder sb = new StringBuilder();
@@ -143,7 +367,7 @@ public class MainActivity extends Activity {
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(f.getAbsolutePath(), o);
             int sample = 1;
-            while (o.outWidth / (sample * 2) >= 240 && o.outHeight / (sample * 2) >= 240) {
+            while (o.outWidth / (sample * 2) >= 480 && o.outHeight / (sample * 2) >= 480) {
                 sample *= 2;
             }
             o.inJustDecodeBounds = false;
@@ -152,7 +376,8 @@ public class MainActivity extends Activity {
             if (raw == null) {
                 return null;
             }
-            Bitmap out = Bitmap.createBitmap(raw.getWidth(), raw.getHeight(), Bitmap.Config.ARGB_8888);
+            Bitmap out = Bitmap.createBitmap(raw.getWidth(), raw.getHeight(),
+                    Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(out);
             c.drawColor(Color.WHITE);
             c.drawBitmap(raw, 0f, 0f, null);

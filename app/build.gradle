@@ -7,7 +7,7 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.virtixstudio.nastapaint'
+        applicationId 'com.nastapaint.virtixstudio'
         minSdk 28
         targetSdk 34
         versionCode 1
