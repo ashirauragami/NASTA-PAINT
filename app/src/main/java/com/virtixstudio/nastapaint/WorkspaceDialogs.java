@@ -33,16 +33,7 @@ public class WorkspaceDialogs {
     }
 
     public static void showBrushes(Activity a, final DrawingView view) {
-        final List<Brush> all = BrushLibrary.all();
-        String[] names = new String[all.size() + 1];
-        names[0] = "Stylo lisse (classique)";
-        for (int i = 0; i < all.size(); i++) {
-            names[i + 1] = all.get(i).name;
-        }
-        new AlertDialog.Builder(a)
-                .setTitle("Pinceaux (" + all.size() + ")")
-                .setItems(names, (d, which) -> view.setBrush(which - 1))
-                .show();
+        BrushPicker.show(a, view);
     }
 
     public static void showLayers(final Activity a, final DrawingView view) {
