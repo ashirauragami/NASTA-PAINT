@@ -44,7 +44,6 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false" />
 
-        <activity android:name="com.virtixstudio.nastapaint.EditorActivity" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar"/>
 </application>
 
 </manifest>
