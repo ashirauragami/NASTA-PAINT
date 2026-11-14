@@ -36,33 +36,32 @@
         android:layout_marginTop="10dp"
         android:orientation="horizontal">
 
-        <Button
+        <ImageButton
             android:id="@+id/artEdit"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_weight="1"
-            android:minHeight="46dp"
-            android:text="Modifier"
-            android:textSize="14sp" />
+            android:contentDescription="Modifier"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_art_edit" />
 
-        <Button
+        <ImageButton
             android:id="@+id/artTime"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:minHeight="46dp"
-            android:text="Time-lapse"
-            android:textSize="14sp" />
+            android:contentDescription="Time-lapse"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_art_play" />
 
-        <Button
+        <ImageButton
             android:id="@+id/artMenu"
             android:layout_width="56dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_marginStart="8dp"
-            android:minHeight="46dp"
-            android:minWidth="0dp"
-            android:text="☰"
-            android:textSize="18sp" />
+            android:contentDescription="Menu"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_art_menu" />
     </LinearLayout>
 </LinearLayout>

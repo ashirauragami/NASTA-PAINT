@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
@@ -80,17 +81,17 @@ public class MainActivity extends Activity {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private void styleButton(Button b, boolean primary) {
+    private void styleButton(ImageButton b, boolean primary) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.RECTANGLE);
         g.setCornerRadius(dp(12));
         if (primary) {
             g.setColor(Color.WHITE);
-            b.setTextColor(Color.BLACK);
+            b.setColorFilter(Color.BLACK);
         } else {
             g.setColor(0xFF2C2C30);
             g.setStroke(dp(1), 0xFF3A3A3F);
-            b.setTextColor(Color.WHITE);
+            b.setColorFilter(Color.WHITE);
         }
         b.setBackground(g);
     }
@@ -113,9 +114,9 @@ public class MainActivity extends Activity {
             final ImageView thumb = item.findViewById(R.id.artThumb);
             TextView title = item.findViewById(R.id.artTitle);
             TextView meta = item.findViewById(R.id.artMeta);
-            Button btnEdit = item.findViewById(R.id.artEdit);
-            Button btnTime = item.findViewById(R.id.artTime);
-            final Button btnMenu = item.findViewById(R.id.artMenu);
+            ImageButton btnEdit = item.findViewById(R.id.artEdit);
+            ImageButton btnTime = item.findViewById(R.id.artTime);
+            final ImageButton btnMenu = item.findViewById(R.id.artMenu);
 
             styleButton(btnEdit, true);
             styleButton(btnTime, false);
@@ -179,11 +180,14 @@ public class MainActivity extends Activity {
         PopupMenu pm = new PopupMenu(this, anchor);
         pm.getMenu().add(0, 1, 0, "Supprimer");
         pm.getMenu().add(0, 2, 1, "Partager");
-        pm.getMenu().add(0, 3, 2, "Informations sur l'œuvre");
+        pm.getMenu().add(0, 4, 2, "Enregistrer sur l'appareil");
+        pm.getMenu().add(0, 3, 3, "Informations sur l'œuvre");
         pm.setOnMenuItemClickListener(mi -> {
             int id = mi.getItemId();
             if (id == 1) {
                 confirmDelete(p);
+            } else if (id == 4) {
+                saveToDevice(p);
             } else if (id == 2) {
                 shareProject(p);
             } else {
