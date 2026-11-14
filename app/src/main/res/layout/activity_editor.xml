@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#2B2B2B">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="6dp" android:background="#222222">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="64dp" android:layout_height="wrap_content" android:text="Taille" android:textColor="#FFFFFF" android:layout_gravity="center_vertical" />
+            <SeekBar android:id="@+id/seekSize" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="64dp" android:layout_height="wrap_content" android:text="Opacité" android:textColor="#FFFFFF" android:layout_gravity="center_vertical" />
+            <SeekBar android:id="@+id/seekOpacity" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.exemple.app.PaintView android:id="@+id/paint"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+        android:orientation="horizontal" android:background="#222222">
+        <ImageButton android:id="@+id/btnBrush" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?android:attr/selectableItemBackground" android:contentDescription="Pinceau" android:src="@drawable/ic_brush" />
+        <ImageButton android:id="@+id/btnEraser" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?android:attr/selectableItemBackground" android:contentDescription="Gomme" android:src="@drawable/ic_eraser" />
+        <ImageButton android:id="@+id/btnHand" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?android:attr/selectableItemBackground" android:contentDescription="Déplacer" android:src="@drawable/ic_hand" />
+        <ImageButton android:id="@+id/btnColor" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?android:attr/selectableItemBackground" android:contentDescription="Couleur" android:padding="12dp" android:scaleType="fitCenter" />
+        <ImageButton android:id="@+id/btnLayers" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?android:attr/selectableItemBackground" android:contentDescription="Calques" android:src="@drawable/ic_layers" />
+        <ImageButton android:id="@+id/btnUndo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?android:attr/selectableItemBackground" android:contentDescription="Annuler" android:src="@drawable/ic_undo" />
+        <ImageButton android:id="@+id/btnRedo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?android:attr/selectableItemBackground" android:contentDescription="Rétablir" android:src="@drawable/ic_redo" />
+        <ImageButton android:id="@+id/btnSave" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="?android:attr/selectableItemBackground" android:contentDescription="Enregistrer" android:src="@drawable/ic_save" />
+    </LinearLayout>
+</LinearLayout>

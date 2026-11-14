@@ -44,6 +44,7 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false" />
 
-    </application>
+        <activity android:name="com.exemple.app.EditorActivity" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar"/>
+</application>
 
 </manifest>
