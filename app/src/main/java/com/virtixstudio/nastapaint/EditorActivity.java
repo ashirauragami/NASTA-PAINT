@@ -1,4 +1,4 @@
-package com.exemple.app;
+package com.virtixstudio.nastapaint;
 
 import android.app.Activity;
 import android.app.AlertDialog;

@@ -1,4 +1,4 @@
-package com.exemple.app;
+package com.virtixstudio.nastapaint;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;

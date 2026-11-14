@@ -1,4 +1,4 @@
-package com.exemple.app;
+package com.virtixstudio.nastapaint;
 
 import java.util.ArrayList;
 import java.util.List;
