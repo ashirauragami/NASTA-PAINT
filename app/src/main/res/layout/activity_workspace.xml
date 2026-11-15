@@ -44,15 +44,26 @@
             android:contentDescription="Image de référence"
             android:src="@drawable/ic_image" />
 
-        <Button
-            android:id="@+id/btnSave"
+        <ImageButton
+            android:id="@+id/btnUndo"
             style="@style/BtnTool"
-            android:layout_width="wrap_content"
+            android:layout_width="44dp"
             android:layout_height="40dp"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:text="@string/btn_save"
-            android:textSize="13sp" />
+            android:contentDescription="Annuler"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_undo" />
+
+        <ImageButton
+            android:id="@+id/btnRedo"
+            style="@style/BtnTool"
+            android:layout_width="44dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:contentDescription="Rétablir"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_redo" />
     </LinearLayout>
 
     <com.virtixstudio.nastapaint.DrawingView
@@ -100,6 +111,96 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/toolMenu"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@color/surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/menuBlur"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Flou"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_blur" />
+
+        <ImageButton
+            android:id="@+id/menuFill"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Remplissage"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_fill" />
+
+        <ImageButton
+            android:id="@+id/menuLasso"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Lasso"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_lasso" />
+
+        <ImageButton
+            android:id="@+id/menuSmudge"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Estompe"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_smudge" />
+
+        <ImageButton
+            android:id="@+id/menuEraser"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Gomme"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_eraser" />
+
+        <ImageButton
+            android:id="@+id/menuAuto"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Tracé automatique"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_auto" />
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:background="@color/surface"
@@ -108,7 +209,7 @@
         android:paddingStart="6dp"
         android:paddingEnd="6dp">
 
-        <Button
+        <ImageButton
             android:id="@+id/btnPen"
             style="@style/BtnTool"
             android:layout_width="0dp"
@@ -116,39 +217,12 @@
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
-            android:text="@string/tool_pen" />
+            android:contentDescription="Stylo"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_pen" />
 
-        <Button
-            android:id="@+id/btnEraser"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:text="@string/tool_eraser" />
-
-        <Button
-            android:id="@+id/btnUndo"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:text="@string/tool_undo" />
-
-        <Button
-            android:id="@+id/btnRedo"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:text="@string/tool_redo" />
-
-        <Button
+        <ImageButton
             android:id="@+id/btnClear"
             style="@style/BtnTool"
             android:layout_width="0dp"
@@ -156,7 +230,10 @@
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
-            android:text="@string/tool_clear" />
+            android:contentDescription="Effacer tout"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_trash" />
 
         <ImageButton
             android:id="@+id/btnBrush"

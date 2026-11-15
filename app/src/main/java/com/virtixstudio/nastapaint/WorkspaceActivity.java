@@ -13,6 +13,7 @@ import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -37,6 +38,25 @@ public class WorkspaceActivity extends Activity {
             0xFF43A047, 0xFF1E88E5, 0xFF8E24AA, 0xFF6D4C41, 0xFF757575
     };
 
+    private static final int T_PEN = 0;
+    private static final int T_BLUR = 1;
+    private static final int T_FILL = 2;
+    private static final int T_LASSO = 3;
+    private static final int T_SMUDGE = 4;
+    private static final int T_ERASER = 5;
+    private static final int T_AUTO = 6;
+
+    private static final int[] MENU_IDS = {
+            R.id.menuBlur, R.id.menuFill, R.id.menuLasso,
+            R.id.menuSmudge, R.id.menuEraser, R.id.menuAuto
+    };
+    private static final int[] MENU_TOOLS = {
+            T_BLUR, T_FILL, T_LASSO, T_SMUDGE, T_ERASER, T_AUTO
+    };
+
+    private static final int ICON_LIGHT = 0xFFECE4D2;
+    private static final int ICON_DARK = 0xFF15130F;
+
     private ProjectStore store;
     private Project project;
     private int currentPage = 0;
@@ -45,19 +65,21 @@ public class WorkspaceActivity extends Activity {
     private TextView textTitle;
     private TextView textPage;
     private TextView textSize;
-    private Button btnPen;
-    private Button btnEraser;
-    private Button btnUndo;
-    private Button btnRedo;
+    private ImageButton btnPen;
+    private ImageButton btnUndo;
+    private ImageButton btnRedo;
+    private ImageButton btnClear;
     private Button btnPrev;
     private Button btnNext;
     private LinearLayout colorRow;
+    private LinearLayout toolMenu;
+    private final ImageButton[] menuButtons = new ImageButton[MENU_IDS.length];
     private SeekBar seekSize;
 
     private int selectedColor = Color.BLACK;
+    private int currentTool = T_PEN;
     private ReferenceHelper reference;
     private ImageImporter importer;
-    private boolean eraserActive = false;
     private final List<View> swatches = new ArrayList<>();
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -87,12 +109,16 @@ public class WorkspaceActivity extends Activity {
         textPage = findViewById(R.id.textPage);
         textSize = findViewById(R.id.textSize);
         btnPen = findViewById(R.id.btnPen);
-        btnEraser = findViewById(R.id.btnEraser);
         btnUndo = findViewById(R.id.btnUndo);
         btnRedo = findViewById(R.id.btnRedo);
+        btnClear = findViewById(R.id.btnClear);
         btnPrev = findViewById(R.id.btnPrev);
         btnNext = findViewById(R.id.btnNext);
         colorRow = findViewById(R.id.colorRow);
+        toolMenu = findViewById(R.id.toolMenu);
+        for (int i = 0; i < MENU_IDS.length; i++) {
+            menuButtons[i] = findViewById(MENU_IDS[i]);
+        }
         seekSize = findViewById(R.id.seekSize);
         View pageBar = findViewById(R.id.pageBar);
 
@@ -106,7 +132,7 @@ public class WorkspaceActivity extends Activity {
 
         setupButtons();
         buildColors();
-        ColorPickerDialog.setup(this, colorRow, drawingView, selectedColor, () -> selectTool(false));
+        ColorPickerDialog.setup(this, colorRow, drawingView, selectedColor, () -> selectTool(T_PEN));
         setupSizeSlider();
 
         currentPage = Math.max(0, Math.min(project.currentPage, project.pageCount - 1));
@@ -114,7 +140,7 @@ public class WorkspaceActivity extends Activity {
             finish();
             return;
         }
-        selectTool(false);
+        selectTool(T_PEN);
     }
 
     // ------------------------------------------------------------------
@@ -124,13 +150,23 @@ public class WorkspaceActivity extends Activity {
     private void setupButtons() {
         findViewById(R.id.btnBack).setOnClickListener(v -> onBackPressed());
 
-        findViewById(R.id.btnSave).setOnClickListener(v -> {
-            persist(true);
-            Toast.makeText(WorkspaceActivity.this, R.string.saved, Toast.LENGTH_SHORT).show();
+        btnPen.setOnClickListener(v -> {
+            selectTool(T_PEN);
+            boolean open = toolMenu.getVisibility() == View.VISIBLE;
+            toolMenu.setVisibility(open ? View.GONE : View.VISIBLE);
         });
+        for (int i = 0; i < menuButtons.length; i++) {
+            final int tool = MENU_TOOLS[i];
+            menuButtons[i].setOnClickListener(v -> {
+                if (selectTool(tool)) {
+                    toolMenu.setVisibility(View.GONE);
+                }
+            });
+        }
 
-        btnPen.setOnClickListener(v -> selectTool(false));
-        btnEraser.setOnClickListener(v -> selectTool(true));
+        btnUndo.setColorFilter(ICON_LIGHT);
+        btnRedo.setColorFilter(ICON_LIGHT);
+        btnClear.setColorFilter(ICON_LIGHT);
 
         btnUndo.setOnClickListener(v -> {
             drawingView.undo();
@@ -141,7 +177,7 @@ public class WorkspaceActivity extends Activity {
             updateHistoryButtons();
         });
 
-        findViewById(R.id.btnClear).setOnClickListener(v -> confirmClear());
+        btnClear.setOnClickListener(v -> confirmClear());
         findViewById(R.id.btnBrush).setOnClickListener(v -> WorkspaceDialogs.showBrushes(this, drawingView));
         findViewById(R.id.btnLayers).setOnClickListener(v -> WorkspaceDialogs.showLayers(this, drawingView));
 
@@ -154,24 +190,35 @@ public class WorkspaceActivity extends Activity {
         importer = new ImageImporter(this, drawingView);
     }
 
-    private void selectTool(boolean eraser) {
-        eraserActive = eraser;
-        drawingView.setTool(eraser ? DrawingView.TOOL_ERASER : DrawingView.TOOL_PEN);
-        styleToggle(btnPen, !eraser);
-        styleToggle(btnEraser, eraser);
+    /** Retourne false si l'outil n'est pas encore disponible (l'outil actuel ne change pas). */
+    private boolean selectTool(int tool) {
+        if (tool == T_PEN) {
+            drawingView.setTool(DrawingView.TOOL_PEN);
+        } else if (tool == T_ERASER) {
+            drawingView.setTool(DrawingView.TOOL_ERASER);
+        } else {
+            Toast.makeText(this, "Cet outil arrive bientôt.", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        currentTool = tool;
+        styleToggle(btnPen, tool == T_PEN);
+        for (int i = 0; i < menuButtons.length; i++) {
+            styleToggle(menuButtons[i], MENU_TOOLS[i] == tool);
+        }
+        return true;
     }
 
-    private void styleToggle(Button b, boolean on) {
+    private void styleToggle(ImageButton b, boolean on) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.RECTANGLE);
         g.setCornerRadius(dp(2));
         if (on) {
             g.setColor(0xFFE8472B);
-            b.setTextColor(0xFF15130F);
+            b.setColorFilter(ICON_DARK);
         } else {
             g.setColor(0xFF2A2620);
             g.setStroke(dp(2), 0xFF6B6254);
-            b.setTextColor(0xFFECE4D2);
+            b.setColorFilter(ICON_LIGHT);
         }
         b.setBackground(g);
     }
@@ -188,7 +235,7 @@ public class WorkspaceActivity extends Activity {
             v.setOnClickListener(x -> {
                 selectedColor = c;
                 drawingView.setColor(c);
-                selectTool(false);
+                selectTool(T_PEN);
                 refreshSwatches();
             });
             colorRow.addView(v);
@@ -318,7 +365,7 @@ public class WorkspaceActivity extends Activity {
     }
 
     // ------------------------------------------------------------------
-    // Enregistrement
+    // Enregistrement (automatique uniquement)
     // ------------------------------------------------------------------
 
     private void scheduleAutosave() {
