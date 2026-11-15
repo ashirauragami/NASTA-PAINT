@@ -164,14 +164,14 @@ public class WorkspaceActivity extends Activity {
     private void styleToggle(Button b, boolean on) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.RECTANGLE);
-        g.setCornerRadius(dp(14));
+        g.setCornerRadius(dp(2));
         if (on) {
-            g.setColor(Color.WHITE);
-            b.setTextColor(Color.BLACK);
+            g.setColor(0xFFE8472B);
+            b.setTextColor(0xFF15130F);
         } else {
-            g.setColor(0xFF232326);
-            g.setStroke(dp(1), 0xFF38383D);
-            b.setTextColor(Color.WHITE);
+            g.setColor(0xFF2A2620);
+            g.setStroke(dp(2), 0xFF6B6254);
+            b.setTextColor(0xFFECE4D2);
         }
         b.setBackground(g);
     }

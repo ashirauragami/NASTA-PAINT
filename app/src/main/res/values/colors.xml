@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#000000</color>
-    <color name="white">#FFFFFF</color>
-    <color name="bg">#0B0B0C</color>
-    <color name="surface">#161618</color>
-    <color name="surface2">#232326</color>
-    <color name="border">#38383D</color>
-    <color name="dim">#9A9AA2</color>
+    <!-- Atelier Encre -->
+    <color name="black">#15130F</color>
+    <color name="white">#ECE4D2</color>
+    <color name="bg">#15130F</color>
+    <color name="surface">#1F1C17</color>
+    <color name="surface2">#2A2620</color>
+    <color name="border">#4A4339</color>
+    <color name="dim">#9C927F</color>
+    <color name="accent">#E8472B</color>
+    <color name="accent_dark">#B8341D</color>
+    <color name="prussian">#2C4A6E</color>
+    <color name="line">#6B6254</color>
+    <color name="shadow">#3A342B</color>
 </resources>
