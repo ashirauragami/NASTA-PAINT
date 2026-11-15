@@ -57,6 +57,7 @@ public class WorkspaceDialogs {
         root.addView(opacity);
 
         final boolean[] busy = {false};
+        final AlertDialog[] dialogRef = {null};
         final Runnable refresh = new Runnable() {
             @Override public void run() {
                 busy[0] = true;
@@ -149,9 +150,22 @@ public class WorkspaceDialogs {
                 .setNegativeButton("Annuler", null)
                 .show()));
         root.addView(row);
+        if (a instanceof WorkspaceActivity) {
+            android.widget.Button importBtn = new android.widget.Button(a);
+            importBtn.setText("Importer une image");
+            importBtn.setAllCaps(false);
+            importBtn.setOnClickListener(v -> {
+                if (dialogRef[0] != null) {
+                    dialogRef[0].dismiss();
+                }
+                ((WorkspaceActivity) a).startImageImport();
+            });
+            root.addView(importBtn, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(a, 48)));
+        }
 
         refresh.run();
-        new AlertDialog.Builder(a)
+        dialogRef[0] = new AlertDialog.Builder(a)
                 .setTitle("Calques")
                 .setView(root)
                 .setPositiveButton("OK", null)

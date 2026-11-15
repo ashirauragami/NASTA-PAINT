@@ -56,6 +56,7 @@ public class WorkspaceActivity extends Activity {
 
     private int selectedColor = Color.BLACK;
     private ReferenceHelper reference;
+    private ImageImporter importer;
     private boolean eraserActive = false;
     private final List<View> swatches = new ArrayList<>();
 
@@ -149,6 +150,8 @@ public class WorkspaceActivity extends Activity {
         textPage.setOnClickListener(v -> askPage());
         reference = new ReferenceHelper(this);
         findViewById(R.id.btnReference).setOnClickListener(v -> reference.onClick());
+        findViewById(R.id.btnReference).setVisibility(View.GONE);
+        importer = new ImageImporter(this, drawingView);
     }
 
     private void selectTool(boolean eraser) {
@@ -381,6 +384,10 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (importer != null && importer.isActive()) {
+            importer.cancel();
+            return;
+        }
         persist(true);
         super.onBackPressed();
     }
@@ -395,8 +402,18 @@ public class WorkspaceActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (importer != null) {
+            importer.onActivityResult(requestCode, resultCode, data);
+        }
         if (reference != null) {
             reference.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
+    /** Appelé depuis la fenêtre Calques : importer une image comme nouveau calque. */
+    public void startImageImport() {
+        if (importer != null) {
+            importer.start();
         }
     }
 }

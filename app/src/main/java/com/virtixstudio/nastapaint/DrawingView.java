@@ -1195,4 +1195,56 @@ public class DrawingView extends View {
         sb.append("]}");
         return sb.toString();
     }
+
+    // =========================================================
+    // IMPORT D'IMAGE (ajout)
+    // =========================================================
+
+    public Matrix importViewMatrix() {
+        return new Matrix(matrix);
+    }
+
+    public int importPageW() {
+        return pageW;
+    }
+
+    public int importPageH() {
+        return pageH;
+    }
+
+    public boolean addImageLayer(String name, Bitmap content) {
+        if (pageW <= 0 || pageH <= 0 || content == null || content.isRecycled()
+                || content.getWidth() != pageW || content.getHeight() != pageH
+                || current != null) {
+            return false;
+        }
+
+        Bitmap layerBitmap = content;
+        if (!content.isMutable()
+                || content.getConfig() != Bitmap.Config.ARGB_8888) {
+            layerBitmap = content.copy(Bitmap.Config.ARGB_8888, true);
+        }
+        if (layerBitmap == null) {
+            return false;
+        }
+
+        Bitmap base = layerBitmap.copy(Bitmap.Config.ARGB_8888, true);
+        if (base == null) {
+            return false;
+        }
+
+        String id = UUID.randomUUID().toString();
+        DrawingLayer layer = new DrawingLayer(id, name, layerBitmap);
+
+        int index = Math.min(layers.size(), selectedLayer + 1);
+        layers.add(index, layer);
+        baseBitmaps.put(id, base);
+        selectedLayer = index;
+
+        pendingLog.add(simpleEvent("layer_add"));
+        markChanged();
+        invalidate();
+
+        return true;
+    }
 }
