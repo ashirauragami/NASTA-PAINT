@@ -1,6 +1,7 @@
 package com.virtixstudio.nastapaint;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -54,6 +55,7 @@ public class WorkspaceActivity extends Activity {
     private SeekBar seekSize;
 
     private int selectedColor = Color.BLACK;
+    private ReferenceHelper reference;
     private boolean eraserActive = false;
     private final List<View> swatches = new ArrayList<>();
 
@@ -145,6 +147,8 @@ public class WorkspaceActivity extends Activity {
         btnPrev.setOnClickListener(v -> goToPage(currentPage - 1));
         btnNext.setOnClickListener(v -> goToPage(currentPage + 1));
         textPage.setOnClickListener(v -> askPage());
+        reference = new ReferenceHelper(this);
+        findViewById(R.id.btnReference).setOnClickListener(v -> reference.onClick());
     }
 
     private void selectTool(boolean eraser) {
@@ -386,5 +390,13 @@ public class WorkspaceActivity extends Activity {
         handler.removeCallbacks(autosave);
         io.shutdown();
         super.onDestroy();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (reference != null) {
+            reference.onActivityResult(requestCode, resultCode, data);
+        }
     }
 }
