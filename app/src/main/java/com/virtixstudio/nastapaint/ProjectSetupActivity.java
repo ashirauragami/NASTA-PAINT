@@ -86,6 +86,9 @@ public class ProjectSetupActivity extends Activity {
         });
         updateFormatUi();
 
+        FormatPicker.build(this, (LinearLayout) findViewById(R.id.formatCards), formats, spinnerFormat, this::updateFormatUi);
+        spinnerFormat.setVisibility(View.GONE);
+
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         btnCreate.setOnClickListener(v -> onCreateClicked());
     }
