@@ -81,6 +81,46 @@ public class DrawingView extends View {
 
     private final Matrix matrix = new Matrix();
     private final Matrix inverse = new Matrix();
+    private float lastDist = 0f;
+    private float lastAng = 0f;
+
+    private void storePair(MotionEvent e, int skip) {
+        int a = -1;
+        int b = -1;
+        for (int i = 0; i < e.getPointerCount(); i++) {
+            if (i == skip) { continue; }
+            if (a < 0) { a = i; } else if (b < 0) { b = i; }
+        }
+        if (a >= 0 && b >= 0) {
+            float dx = e.getX(b) - e.getX(a);
+            float dy = e.getY(b) - e.getY(a);
+            lastDist = (float) Math.hypot(dx, dy);
+            lastAng = (float) Math.toDegrees(Math.atan2(dy, dx));
+        }
+    }
+
+    private void applyTwoFingers(MotionEvent e) {
+        float dx = e.getX(1) - e.getX(0);
+        float dy = e.getY(1) - e.getY(0);
+        float dist = (float) Math.hypot(dx, dy);
+        float ang = (float) Math.toDegrees(Math.atan2(dy, dx));
+        float cur = currentScale();
+        if (lastDist > 1f && dist > 1f && cur > 0f) {
+            float s = dist / lastDist;
+            float target = cur * s;
+            float max = fitScale * 4000f;
+            float min = fitScale * 0.5f;
+            if (target > max) { s = max / cur; }
+            if (target < min) { s = min / cur; }
+            float dAng = ang - lastAng;
+            if (dAng > 180f) { dAng -= 360f; }
+            if (dAng < -180f) { dAng += 360f; }
+            matrix.postScale(s, s, lastFocusX, lastFocusY);
+            matrix.postRotate(dAng, lastFocusX, lastFocusY);
+        }
+        lastDist = dist;
+        lastAng = ang;
+    }
     private final float[] values = new float[9];
     private final float[] pt = new float[2];
 
@@ -774,7 +814,6 @@ public class DrawingView extends View {
             return false;
         }
 
-        scaleDetector.onTouchEvent(event);
 
         switch (event.getActionMasked()) {
 
@@ -809,6 +848,7 @@ public class DrawingView extends View {
 
                     float fx = (event.getX(0) + event.getX(1)) / 2f;
                     float fy = (event.getY(0) + event.getY(1)) / 2f;
+applyTwoFingers(event);
 
                     matrix.postTranslate(
                             fx - lastFocusX,
@@ -877,12 +917,13 @@ public class DrawingView extends View {
         if (count > 0) {
             lastFocusX = sx / count;
             lastFocusY = sy / count;
+storePair(event, skipIndex);
         }
     }
 
     private float currentScale() {
         matrix.getValues(values);
-        return values[Matrix.MSCALE_X];
+        return (float) Math.hypot(values[Matrix.MSCALE_X], values[Matrix.MSKEW_Y]);
     }
 
     // =========================================================
