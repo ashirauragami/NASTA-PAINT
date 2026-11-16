@@ -135,6 +135,7 @@ public class MainActivity extends Activity {
             title.setTextSize(14);
             meta.setTextSize(11);
             item.setTag(p.key());
+decorateManga(item, thumb, p, d);
 
             styleButton(btnEdit, true);
             styleButton(btnTime, false);
@@ -231,6 +232,65 @@ selectedKey = p.key();
     private Project pendingSave;
 
     private String selectedKey;
+
+    private void decorateManga(View item, ImageView thumb, Project p, float d) {
+        if (!"manga".equals(Project.dirOf(p.type))) {
+            return;
+        }
+        android.view.ViewGroup parent = (android.view.ViewGroup) thumb.getParent();
+        int index = parent.indexOfChild(thumb);
+        android.view.ViewGroup.LayoutParams lp = thumb.getLayoutParams();
+        parent.removeView(thumb);
+
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.setLayoutParams(lp);
+        int folder = 0xFF8A6D3B;
+
+        View body = new View(this);
+        android.graphics.drawable.GradientDrawable gb =
+                new android.graphics.drawable.GradientDrawable();
+        gb.setColor(folder);
+        gb.setCornerRadii(new float[]{0, 0, 8 * d, 8 * d, 8 * d, 8 * d, 8 * d, 8 * d});
+        body.setBackground(gb);
+        android.widget.FrameLayout.LayoutParams bp =
+                new android.widget.FrameLayout.LayoutParams(-1, -1);
+        bp.topMargin = (int) (12 * d);
+        box.addView(body, bp);
+
+        View tab = new View(this);
+        android.graphics.drawable.GradientDrawable gt =
+                new android.graphics.drawable.GradientDrawable();
+        gt.setColor(folder);
+        gt.setCornerRadii(new float[]{8 * d, 8 * d, 8 * d, 8 * d, 0, 0, 0, 0});
+        tab.setBackground(gt);
+        android.widget.FrameLayout.LayoutParams tp =
+                new android.widget.FrameLayout.LayoutParams((int) (64 * d), (int) (16 * d));
+        tp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+        box.addView(tab, tp);
+
+        android.widget.FrameLayout.LayoutParams ip =
+                new android.widget.FrameLayout.LayoutParams(-1, -1);
+        ip.setMargins((int) (6 * d), (int) (18 * d), (int) (6 * d), (int) (6 * d));
+        box.addView(thumb, ip);
+
+        TextView badge = new TextView(this);
+        badge.setText(p.pageCount + " p.");
+        badge.setTextSize(11);
+        badge.setTextColor(0xFFFFFFFF);
+        badge.setPadding((int) (6 * d), (int) (2 * d), (int) (6 * d), (int) (2 * d));
+        android.graphics.drawable.GradientDrawable gk =
+                new android.graphics.drawable.GradientDrawable();
+        gk.setColor(0xCC000000);
+        gk.setCornerRadius(8 * d);
+        badge.setBackground(gk);
+        android.widget.FrameLayout.LayoutParams kp =
+                new android.widget.FrameLayout.LayoutParams(-2, -2);
+        kp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.RIGHT;
+        kp.setMargins(0, 0, (int) (12 * d), (int) (12 * d));
+        box.addView(badge, kp);
+
+        parent.addView(box, index);
+    }
 
     private void applySelection() {
         for (int r = 0; r < projectList.getChildCount(); r++) {
