@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
             meta.setText(buildMeta(p, df));
 
             View.OnClickListener open = v -> openProject(p);
-            item.setOnClickListener(open);
+            item.setOnClickListener(v -> openPreview(p));
             btnEdit.setOnClickListener(open);
             btnTime.setOnClickListener(v -> startTimelapse(p));
             btnMenu.setOnClickListener(v -> showMenu(btnMenu, p));
@@ -199,6 +199,29 @@ public class MainActivity extends Activity {
     }
 
     private Project pendingSave;
+
+    private void openPreview(Project p) {
+        Intent i = new Intent(MainActivity.this, PreviewActivity.class);
+        i.putExtra(PreviewActivity.EXTRA_KEY, p.key());
+        startActivityForResult(i, 77);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 77 && resultCode == RESULT_OK && data != null) {
+            String k = data.getStringExtra(PreviewActivity.EXTRA_MENU);
+            if (k == null) {
+                return;
+            }
+            for (Project p : store.list()) {
+                if (k.equals(p.key())) {
+                    showMenu(fabAdd, p);
+                    break;
+                }
+            }
+        }
+    }
 
     private void saveToDevice(final Project p) {
         if (android.os.Build.VERSION.SDK_INT <= 28
