@@ -109,14 +109,32 @@ public class MainActivity extends Activity {
         LayoutInflater inflater = LayoutInflater.from(this);
         DateFormat df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
 
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout row = null;
+        int idx = 0;
         for (final Project p : projects) {
-            View item = inflater.inflate(R.layout.item_artwork, projectList, false);
+            if (idx % 2 == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                projectList.addView(row, new LinearLayout.LayoutParams(-1, -2));
+            }
+            idx++;
+            View item = inflater.inflate(R.layout.item_artwork, row, false);
             final ImageView thumb = item.findViewById(R.id.artThumb);
             TextView title = item.findViewById(R.id.artTitle);
             TextView meta = item.findViewById(R.id.artMeta);
             ImageButton btnEdit = item.findViewById(R.id.artEdit);
             ImageButton btnTime = item.findViewById(R.id.artTime);
             final ImageButton btnMenu = item.findViewById(R.id.artMenu);
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+            lp.setMargins((int) (4 * d), 0, (int) (4 * d), (int) (8 * d));
+            item.setLayoutParams(lp);
+            item.setPadding((int) (6 * d), (int) (6 * d), (int) (6 * d), (int) (6 * d));
+            thumb.getLayoutParams().height = (int) (150 * d);
+            title.setTextSize(14);
+            meta.setTextSize(11);
+            item.setTag(p.key());
 
             styleButton(btnEdit, true);
             styleButton(btnTime, false);
@@ -125,22 +143,34 @@ public class MainActivity extends Activity {
             title.setText(p.title);
             meta.setText(buildMeta(p, df));
 
-            View.OnClickListener open = v -> openProject(p);
-            item.setOnClickListener(v -> openPreview(p));
-            btnEdit.setOnClickListener(open);
+            btnEdit.setOnClickListener(v -> openProject(p));
             btnTime.setOnClickListener(v -> startTimelapse(p));
             btnMenu.setOnClickListener(v -> showMenu(btnMenu, p));
+            item.setOnClickListener(v -> {
+                if (p.key().equals(selectedKey)) {
+                    openPreview(p);
+                } else {
+                    selectedKey = p.key();
+                    applySelection();
+                }
+            });
             item.setOnLongClickListener(v -> {
                 confirmDelete(p);
                 return true;
             });
 
             loadThumbnail(p, thumb);
-            projectList.addView(item);
+            row.addView(item);
         }
+        if (row != null && idx % 2 == 1) {
+            View spacer = new View(this);
+            row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+        }
+        applySelection();
     }
 
     private void openProject(Project p) {
+selectedKey = p.key();
         Intent i = new Intent(MainActivity.this, WorkspaceActivity.class);
         i.putExtra(WorkspaceActivity.EXTRA_KEY, p.key());
         startActivity(i);
@@ -199,6 +229,27 @@ public class MainActivity extends Activity {
     }
 
     private Project pendingSave;
+
+    private String selectedKey;
+
+    private void applySelection() {
+        for (int r = 0; r < projectList.getChildCount(); r++) {
+            View rowView = projectList.getChildAt(r);
+            if (!(rowView instanceof LinearLayout)) { continue; }
+            LinearLayout rl = (LinearLayout) rowView;
+            for (int c = 0; c < rl.getChildCount(); c++) {
+                View it = rl.getChildAt(c);
+                Object tag = it.getTag();
+                if (tag == null) { continue; }
+                boolean sel = tag.equals(selectedKey);
+                View edit = it.findViewById(R.id.artEdit);
+                if (edit != null) {
+                    ((View) edit.getParent()).setVisibility(sel ? View.VISIBLE : View.GONE);
+                }
+                it.setBackgroundColor(sel ? 0xFF3A3A44 : 0xFF232326);
+            }
+        }
+    }
 
     private void openPreview(Project p) {
         Intent i = new Intent(MainActivity.this, PreviewActivity.class);
