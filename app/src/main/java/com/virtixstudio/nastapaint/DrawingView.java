@@ -30,6 +30,7 @@ public class DrawingView extends View {
 
     public static final int TOOL_PEN = 0;
     public static final int TOOL_ERASER = 1;
+    public static final int TOOL_BLUR = 2, TOOL_SMUDGE = 3, TOOL_FILL = 4, TOOL_LASSO = 5;
 
     private static final int MODE_NONE = 0;
     private static final int MODE_DRAW = 1;
@@ -45,6 +46,7 @@ public class DrawingView extends View {
         boolean eraser;
         boolean clear;
         int brush = -1;
+        int kind;
         long seed;
         float[] pts = new float[64];
         int n;
@@ -198,6 +200,7 @@ public class DrawingView extends View {
      * Compatible avec l'ancien système de projets.
      */
     public void setPage(Bitmap loaded, int width, int height, int pageIndex) {
+        cancelAutoTrace();
         releaseLayers();
 
         pageW = width;
@@ -544,6 +547,7 @@ public class DrawingView extends View {
     // =========================================================
 
     public boolean undo() {
+        if (autoBusy) { return false; }
         if (!canUndo()) {
             return false;
         }
@@ -553,7 +557,7 @@ public class DrawingView extends View {
 
         rebuildAll();
 
-        pendingLog.add(simpleEvent("undo"));
+        if (stroke.kind < TOOL_BLUR) { pendingLog.add(simpleEvent("undo")); }
         markChanged();
         invalidate();
 
@@ -561,6 +565,7 @@ public class DrawingView extends View {
     }
 
     public boolean redo() {
+        if (autoBusy) { return false; }
         if (!canRedo()) {
             return false;
         }
@@ -574,7 +579,7 @@ public class DrawingView extends View {
         strokes.add(stroke);
         rebuildLayer(stroke.layerId);
 
-        pendingLog.add(simpleEvent("redo"));
+        if (stroke.kind < TOOL_BLUR) { pendingLog.add(simpleEvent("redo")); }
         markChanged();
         invalidate();
 
@@ -582,6 +587,7 @@ public class DrawingView extends View {
     }
 
     public void clearAll() {
+        if (autoBusy) { return; }
         DrawingLayer layer = getSelectedLayer();
 
         if (layer == null || layer.locked || current != null) {
@@ -763,6 +769,7 @@ public class DrawingView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if (autoBusy) { return true; }
         if (layers.isEmpty()) {
             return false;
         }
@@ -971,6 +978,7 @@ public class DrawingView extends View {
         current.color = color;
         current.width = size;
         current.eraser = tool == TOOL_ERASER;
+        current.kind = tool >= TOOL_BLUR ? tool : 0;
         current.brush = brushIndex;
         current.seed = System.nanoTime();
 
@@ -1030,7 +1038,7 @@ public class DrawingView extends View {
 
         rebuildLayer(stroke.layerId);
 
-        pendingLog.add(strokeEvent(stroke));
+        if (stroke.kind < TOOL_BLUR) { pendingLog.add(strokeEvent(stroke)); }
 
         trimHistory();
         markChanged();
@@ -1055,6 +1063,7 @@ public class DrawingView extends View {
     }
 
     private void drawStroke(Canvas canvas, Stroke stroke) {
+        if (stroke.kind >= TOOL_BLUR) { drawSpecialPreview(canvas, stroke); return; }
         if (stroke.brush >= 0 && !stroke.clear && stroke.n >= 2) {
             drawBrushStroke(canvas, stroke);
             return;
@@ -1110,6 +1119,7 @@ public class DrawingView extends View {
             return;
         }
 
+        if (stroke.kind >= TOOL_BLUR) { applySpecial(canvas, bitmap, stroke); return; }
         configurePaint(stroke, false);
         drawStroke(canvas, stroke);
         strokePaint.setXfermode(null);
@@ -1124,6 +1134,7 @@ public class DrawingView extends View {
         copy.eraser = source.eraser;
         copy.clear = source.clear;
         copy.brush = source.brush;
+        copy.kind = source.kind;
         copy.seed = source.seed;
         copy.pts = Arrays.copyOf(source.pts, source.pts.length);
         copy.n = source.n;
@@ -1246,5 +1257,303 @@ public class DrawingView extends View {
         invalidate();
 
         return true;
+    }
+
+    // =========================================================
+    // OUTILS : FLOU, ESTOMPE, REMPLISSAGE, LASSO, TRACÉ AUTOMATIQUE
+    // =========================================================
+
+    private static final int KIND_AUTO = 6;
+
+    private final android.os.Handler autoHandler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Paint fxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private boolean autoBusy;
+    private int autoToken;
+    private Stroke autoStroke;
+    private int autoPos;
+    private int autoStep;
+    private boolean autoHasPrev;
+    private float autoPrevX;
+    private float autoPrevY;
+    private float autoMidX;
+    private float autoMidY;
+
+    /** Applique un trait spécial (flou, estompe, remplissage, lasso, tracé auto) sur un calque. */
+    private void applySpecial(Canvas canvas, Bitmap bitmap, Stroke s) {
+        switch (s.kind) {
+            case TOOL_BLUR:
+                ToolFx.blur(bitmap, s.pts, s.n, s.width);
+                break;
+            case TOOL_SMUDGE:
+                ToolFx.smudge(bitmap, s.pts, s.n, s.width);
+                break;
+            case TOOL_FILL:
+                if (s.n >= 2) {
+                    ToolFx.fill(bitmap, s.pts[s.n - 2], s.pts[s.n - 1], s.color);
+                }
+                break;
+            case TOOL_LASSO:
+                fillLasso(canvas, s);
+                break;
+            case KIND_AUTO:
+                drawAuto(canvas, s);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void fillLasso(Canvas canvas, Stroke s) {
+        if (s.n < 6) {
+            return;
+        }
+        fxPaint.setStyle(Paint.Style.FILL);
+        fxPaint.setColor(s.color);
+        Path path = new Path();
+        path.moveTo(s.pts[0], s.pts[1]);
+        for (int i = 2; i + 1 < s.n; i += 2) {
+            path.lineTo(s.pts[i], s.pts[i + 1]);
+        }
+        path.close();
+        canvas.drawPath(path, fxPaint);
+    }
+
+    private void setupAutoPaint(Stroke s) {
+        fxPaint.setStyle(Paint.Style.STROKE);
+        fxPaint.setColor(s.color);
+        fxPaint.setStrokeWidth(Math.max(1f, s.width));
+        fxPaint.setStrokeCap(Paint.Cap.ROUND);
+        fxPaint.setStrokeJoin(Paint.Join.ROUND);
+    }
+
+    private void drawAuto(Canvas canvas, Stroke s) {
+        setupAutoPaint(s);
+        Path path = new Path();
+        boolean has = false;
+        float px = 0f;
+        float py = 0f;
+        for (int i = 0; i + 1 < s.n; i += 2) {
+            float x = s.pts[i];
+            float y = s.pts[i + 1];
+            if (Float.isNaN(x)) {
+                if (has) {
+                    path.lineTo(px, py);
+                }
+                has = false;
+                continue;
+            }
+            if (!has) {
+                path.moveTo(x, y);
+                has = true;
+            } else {
+                path.quadTo(px, py, (x + px) / 2f, (y + py) / 2f);
+            }
+            px = x;
+            py = y;
+        }
+        if (has) {
+            path.lineTo(px, py);
+        }
+        canvas.drawPath(path, fxPaint);
+    }
+
+    /** Aperçu pendant que le doigt dessine (le résultat réel est calculé au relâchement). */
+    private void drawSpecialPreview(Canvas canvas, Stroke s) {
+        if (s.n < 2) {
+            return;
+        }
+        if (s.kind == TOOL_FILL) {
+            fxPaint.setStyle(Paint.Style.STROKE);
+            fxPaint.setStrokeWidth(2f);
+            fxPaint.setColor(0xFFE8472B);
+            canvas.drawCircle(s.pts[s.n - 2], s.pts[s.n - 1], 10f, fxPaint);
+            return;
+        }
+        Path path = new Path();
+        path.moveTo(s.pts[0], s.pts[1]);
+        if (s.n == 2) {
+            path.lineTo(s.pts[0] + 0.01f, s.pts[1]);
+        }
+        for (int i = 2; i + 1 < s.n; i += 2) {
+            path.lineTo(s.pts[i], s.pts[i + 1]);
+        }
+        fxPaint.setStyle(Paint.Style.STROKE);
+        fxPaint.setStrokeCap(Paint.Cap.ROUND);
+        fxPaint.setStrokeJoin(Paint.Join.ROUND);
+        if (s.kind == TOOL_LASSO) {
+            fxPaint.setStrokeWidth(2f);
+            fxPaint.setColor(0xFFE8472B);
+            canvas.drawPath(path, fxPaint);
+            return;
+        }
+        fxPaint.setStrokeWidth(Math.max(8f, s.width * 2f));
+        fxPaint.setColor(0x33808080);
+        canvas.drawPath(path, fxPaint);
+    }
+
+    public boolean isAutoTracing() {
+        return autoBusy;
+    }
+
+    /**
+     * Tracé automatique : détecte les contours de ce qui est visible (l'image importée) et les
+     * dessine progressivement sur le calque sélectionné. Retourne false si c'est impossible.
+     */
+    public boolean startAutoTrace() {
+        if (autoBusy || current != null) {
+            return false;
+        }
+        DrawingLayer layer = getSelectedLayer();
+        if (layer == null || layer.locked || !layer.visible || !layer.isValid()) {
+            return false;
+        }
+        final Bitmap composite;
+        try {
+            composite = renderComposite();
+        } catch (OutOfMemoryError e) {
+            return false;
+        }
+        final String layerId = layer.id;
+        final int traceColor = color;
+        final float traceWidth = size;
+        final int pw = pageW;
+        final int ph = pageH;
+        autoBusy = true;
+        final int token = ++autoToken;
+        new Thread(() -> {
+            float[] result;
+            try {
+                result = AutoTracer.trace(composite, pw, ph);
+            } catch (Throwable t) {
+                result = new float[0];
+            }
+            composite.recycle();
+            final float[] pts = result;
+            autoHandler.post(() -> beginAutoAnimation(token, layerId, traceColor, traceWidth, pts));
+        }).start();
+        return true;
+    }
+
+    private void beginAutoAnimation(int token, String layerId, int c, float w, float[] pts) {
+        if (token != autoToken || !autoBusy) {
+            return;
+        }
+        DrawingLayer layer = findLayer(layerId);
+        if (pts.length == 0 || layer == null || layer.locked || !layer.isValid()) {
+            autoBusy = false;
+            if (pts.length == 0) {
+                android.widget.Toast.makeText(getContext(), "Aucun contour détecté.",
+                        android.widget.Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+        Stroke s = new Stroke();
+        s.layerId = layerId;
+        s.color = c;
+        s.width = w;
+        s.kind = KIND_AUTO;
+        s.pts = pts;
+        s.n = pts.length;
+        autoStroke = s;
+        autoPos = 0;
+        autoHasPrev = false;
+        autoStep = Math.max(3, (pts.length / 2) / 150);
+        autoHandler.post(autoTick);
+    }
+
+    private final Runnable autoTick = new Runnable() {
+        @Override
+        public void run() {
+            Stroke s = autoStroke;
+            if (!autoBusy || s == null) {
+                return;
+            }
+            DrawingLayer layer = findLayer(s.layerId);
+            if (layer == null || layer.locked || !layer.isValid()) {
+                cancelAutoTrace();
+                return;
+            }
+            Canvas canvas = new Canvas(layer.bitmap);
+            setupAutoPaint(s);
+            Path seg = new Path();
+            int budget = autoStep;
+            while (budget > 0 && autoPos + 1 < s.n) {
+                float x = s.pts[autoPos];
+                float y = s.pts[autoPos + 1];
+                autoPos += 2;
+                budget--;
+                if (Float.isNaN(x)) {
+                    if (autoHasPrev) {
+                        seg.reset();
+                        seg.moveTo(autoMidX, autoMidY);
+                        seg.lineTo(autoPrevX, autoPrevY);
+                        canvas.drawPath(seg, fxPaint);
+                    }
+                    autoHasPrev = false;
+                    continue;
+                }
+                if (!autoHasPrev) {
+                    autoPrevX = x;
+                    autoPrevY = y;
+                    autoMidX = x;
+                    autoMidY = y;
+                    autoHasPrev = true;
+                } else {
+                    float mx = (x + autoPrevX) / 2f;
+                    float my = (y + autoPrevY) / 2f;
+                    seg.reset();
+                    seg.moveTo(autoMidX, autoMidY);
+                    seg.quadTo(autoPrevX, autoPrevY, mx, my);
+                    canvas.drawPath(seg, fxPaint);
+                    autoMidX = mx;
+                    autoMidY = my;
+                    autoPrevX = x;
+                    autoPrevY = y;
+                }
+            }
+            if (autoPos + 1 >= s.n) {
+                finishAutoTrace();
+            } else {
+                invalidate();
+                autoHandler.postDelayed(this, 16);
+            }
+        }
+    };
+
+    private void finishAutoTrace() {
+        Stroke s = autoStroke;
+        autoStroke = null;
+        autoBusy = false;
+        if (s == null) {
+            return;
+        }
+        DrawingLayer layer = findLayer(s.layerId);
+        if (layer == null || layer.locked) {
+            invalidate();
+            return;
+        }
+        strokes.add(s);
+        redoStack.clear();
+        rebuildLayer(s.layerId);
+        trimHistory();
+        markChanged();
+        invalidate();
+    }
+
+    /** Arrête le tracé automatique et enlève ce qui était déjà dessiné. */
+    public void cancelAutoTrace() {
+        if (!autoBusy) {
+            return;
+        }
+        autoToken++;
+        autoHandler.removeCallbacks(autoTick);
+        String id = autoStroke != null ? autoStroke.layerId : null;
+        autoStroke = null;
+        autoBusy = false;
+        if (id != null) {
+            rebuildLayer(id);
+        }
+        invalidate();
     }
 }

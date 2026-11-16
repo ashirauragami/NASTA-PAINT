@@ -192,6 +192,7 @@ public class WorkspaceActivity extends Activity {
 
     /** Retourne false si l'outil n'est pas encore disponible (l'outil actuel ne change pas). */
     private boolean selectTool(int tool) {
+        if (handleExtraTool(tool)) { return true; }
         if (tool == T_PEN) {
             drawingView.setTool(DrawingView.TOOL_PEN);
         } else if (tool == T_ERASER) {
@@ -425,6 +426,7 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (drawingView != null) { drawingView.cancelAutoTrace(); }
         persist(true);
         super.onPause();
     }
@@ -462,5 +464,43 @@ public class WorkspaceActivity extends Activity {
         if (importer != null) {
             importer.start();
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Outils ajoutés : flou, estompe, remplissage, lasso, tracé automatique
+    // ------------------------------------------------------------------
+
+    private boolean handleExtraTool(int tool) {
+        if (tool == T_AUTO) {
+            if (drawingView.isAutoTracing()) {
+                drawingView.cancelAutoTrace();
+                Toast.makeText(this, "Tracé automatique annulé.", Toast.LENGTH_SHORT).show();
+            } else if (drawingView.startAutoTrace()) {
+                Toast.makeText(this, "Tracé automatique en cours…", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Choisis un calque visible et déverrouillé.",
+                        Toast.LENGTH_SHORT).show();
+            }
+            return true;
+        }
+        int drawingTool;
+        if (tool == T_BLUR) {
+            drawingTool = DrawingView.TOOL_BLUR;
+        } else if (tool == T_FILL) {
+            drawingTool = DrawingView.TOOL_FILL;
+        } else if (tool == T_LASSO) {
+            drawingTool = DrawingView.TOOL_LASSO;
+        } else if (tool == T_SMUDGE) {
+            drawingTool = DrawingView.TOOL_SMUDGE;
+        } else {
+            return false;
+        }
+        drawingView.setTool(drawingTool);
+        currentTool = tool;
+        styleToggle(btnPen, false);
+        for (int i = 0; i < menuButtons.length; i++) {
+            styleToggle(menuButtons[i], MENU_TOOLS[i] == tool);
+        }
+        return true;
     }
 }
