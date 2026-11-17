@@ -1,0 +1,606 @@
+package com.virtixstudio.nastapaint;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Mannequin 3D articulé : 240 poses, angle de vue libre. */
+final class MannequinTool {
+
+    private MannequinTool() { }
+
+    private static final float DEG = (float) (Math.PI / 180.0);
+
+    // Champs d'une pose (degrés) :
+    // py/pp/pr = bassin lacet/avant/roulis, sl/st/sb = buste penché/torsion/inclin.,
+    // hp/hy/ht = tête, a* = bras A, b* = bras B (f flexion, a écart, t torsion, e coude),
+    // l* = jambe A, m* = jambe B (f hanche, a écart, t torsion, k genou, p pied),
+    // gm = sol (0 corps, 1 pieds, 2 tout), up = hauteur en l'air.
+    private static final String[] KEYS = {"py", "pp", "pr", "sl", "st", "sb", "hp", "hy", "ht",
+            "af", "aa", "at", "ae", "bf", "ba", "bt", "be",
+            "lf", "la", "lt", "lk", "lp", "mf", "ma", "mt", "mk", "mp", "gm", "up"};
+    private static final int N = KEYS.length;
+
+    private static final String[] BASE = {
+            "Debout|",
+            "Debout, hanché|pr=-5 sb=4 la=7 ma=15 mf=12 mk=18 aa=10 ba=14 ae=14 be=24 hy=8 ht=-4",
+            "Poings sur les hanches|aa=30 ae=60 at=-65 ba=30 be=60 bt=65 la=6 ma=6 sl=-2",
+            "Bras croisés|af=28 aa=5 at=-80 ae=115 bf=28 ba=5 bt=80 be=115 la=5 ma=5 hp=3",
+            "Marche|lf=24 lk=6 lp=14 mf=-18 mk=22 mp=-24 af=-18 ae=14 bf=24 be=28 sl=3 st=-6 la=2 ma=2",
+            "Marche rapide|lf=34 lk=8 lp=20 mf=-26 mk=36 mp=-40 af=-32 ae=50 bf=38 be=72 sl=8 st=-10 la=2 ma=2 hp=-4",
+            "Course|lf=70 lk=100 lp=-12 mf=-28 mk=65 mp=-50 af=-42 ae=90 bf=52 be=98 sl=18 st=-12 hp=-12 up=0.3",
+            "Sprint|lf=88 lk=105 lp=-20 mf=-42 mk=45 mp=-60 af=-68 ae=85 bf=72 be=96 sl=26 pp=6 st=-16 hp=-18 up=0.55",
+            "Saut|lf=45 lk=70 mf=25 mk=55 aa=150 ba=150 ae=10 be=10 sl=-4 hp=-14 la=12 ma=12 up=1.5",
+            "Assis sur chaise|lf=90 lk=90 la=6 ma=6 af=28 aa=10 ae=12 bf=28 ba=10 be=12",
+            "Assis penché en avant|lf=90 lk=95 la=9 ma=9 sl=48 hp=-30 af=68 ae=100 bf=68 be=100",
+            "Assis, jambes croisées|lf=100 la=-12 lk=75 lp=-22 mf=90 mk=90 ma=5 af=28 aa=10 ae=15 bf=28 ba=10 be=15",
+            "Assis au sol, jambes tendues|gm=0 lf=88 lk=3 mf=88 mk=3 la=8 ma=8 lp=70 mp=70 af=-30 aa=14 ae=6 bf=-30 ba=14 be=6",
+            "Assis en tailleur|gm=0 lf=80 la=50 lk=130 mf=80 ma=50 mk=130 af=30 aa=15 ae=70 bf=30 ba=15 be=70 sl=8",
+            "Accroupi|lf=112 lk=140 la=20 ma=20 sl=18 af=45 aa=12 ae=60 bf=45 ba=12 be=60 hp=-12",
+            "Un genou à terre|gm=0 lf=80 lk=90 mf=5 mk=95 sl=6 af=45 ae=55 bf=-4 be=20 hp=-6 py=-12",
+            "À genoux|gm=0 lf=4 lk=95 mf=4 mk=95 af=10 aa=10 ae=15 bf=10 ba=10 be=15 la=4 ma=4",
+            "Allongé sur le dos|gm=0 pp=-90 aa=14 ba=14 ae=6 be=6 la=6 ma=6 lp=60 mp=60",
+            "Allongé sur le ventre|gm=0 pp=90 hy=70 aa=14 ba=14 ae=6 be=6 la=6 ma=6",
+            "Allongé sur le côté|gm=0 pr=90 lf=35 lk=75 mf=55 mk=100 aa=170 ae=15 bf=45 ba=10 be=75",
+            "Penché en avant|sl=100 hp=-35 af=102 aa=8 ae=5 bf=102 ba=8 be=5 lk=6 mk=6",
+            "Pose de mode|py=-18 pr=6 sb=-5 la=5 ma=14 mf=10 mk=16 aa=32 ae=62 at=-65 ba=8 be=14 hy=12 ht=7 hp=-3",
+            "Héroïque|la=14 ma=14 sl=-6 hp=-8 aa=32 ae=60 at=-65 ba=32 be=60 bt=65",
+            "T-pose|la=0 ma=0 aa=90 ae=0 ba=90 be=0",
+            "A-pose|aa=40 ae=0 ba=40 be=0 la=8 ma=8",
+            "Victoire|aa=150 ae=10 ba=150 be=10 hp=-22 sl=-8 la=11 ma=11",
+            "Pointer devant|py=-12 af=90 aa=0 ae=0 ba=8 be=12 hy=12 sl=3 mf=6 mk=8",
+            "Salut de la main|aa=75 at=90 ae=105 hy=14 ht=-5 sl=-1 ba=8 be=10",
+            "Main devant le visage|af=75 aa=15 ae=120 hy=-10 hp=3 ba=8 be=12",
+            "Penseur|af=70 aa=12 ae=140 bf=20 ba=5 bt=70 be=100 hp=14 hy=8 sl=6",
+            "Fente|lf=58 lk=80 mf=-35 mk=25 mp=-45 sl=3 af=20 ae=40 bf=20 be=40 la=4 ma=4",
+            "Garde de combat|py=-35 st=14 sl=8 hp=10 la=10 lf=14 lk=16 mf=-16 mk=16 ma=12 af=48 aa=15 ae=112 bf=62 ba=10 be=122",
+            "Coup de poing|py=-30 st=-28 sl=12 hp=8 lf=22 lk=28 la=8 mf=-28 mk=16 ma=10 af=88 aa=0 ae=4 bf=50 ba=12 be=125",
+            "Coup de pied|lf=88 lk=12 lp=40 mf=0 mk=6 sl=-18 aa=62 ae=18 ba=50 be=25 af=20 hp=4",
+            "Lancer|py=-50 st=26 sl=10 hp=6 af=-12 aa=88 at=80 ae=90 bf=82 ba=18 be=6 mf=32 mk=26 lf=-12 lk=16 la=8 ma=10",
+            "Danse|pr=6 sb=-8 st=10 hy=15 ht=8 hp=-6 aa=140 ae=15 ba=72 be=22 la=3 ma=16 mf=18 mk=24",
+            "Se baisser|lf=60 lk=75 mf=60 mk=75 la=10 ma=10 sl=50 hp=-28 af=68 ae=12 bf=68 be=12",
+            "S'étirer|af=170 aa=5 bf=170 ba=5 ae=3 be=3 sl=-8 hp=-16 la=2 ma=2",
+            "Assis, genoux relevés|gm=0 lf=128 lk=150 mf=128 mk=150 la=8 ma=8 sl=18 af=85 aa=8 ae=100 bf=85 ba=8 be=100 hp=-8",
+            "Regard par-dessus l'épaule|st=34 hy=-70 ht=-4 pr=3 la=3 ma=8 mf=8 mk=10 aa=12 ae=18 ba=10 be=20"
+    };
+
+    private static final List<float[]> POSES = new ArrayList<>();
+    private static final List<String> NAMES = new ArrayList<>();
+
+    static {
+        String[] sfx = {"", " · miroir", " · tête à gauche", " · tête à droite",
+                " · torsion", " · miroir + torsion"};
+        for (String row : BASE) {
+            int bar = row.indexOf('|');
+            String name = row.substring(0, bar);
+            float[] q0 = parse(row.substring(bar + 1));
+            for (int v = 0; v < 6; v++) {
+                float[] q = q0.clone();
+                if (v == 1 || v == 5) {
+                    mirror(q);
+                }
+                if (v == 2) {
+                    q[7] = cl(q[7] + 35, -80, 80);
+                } else if (v == 3) {
+                    q[7] = cl(q[7] - 35, -80, 80);
+                } else if (v >= 4) {
+                    q[4] += 20;
+                    q[0] -= 12;
+                }
+                POSES.add(q);
+                NAMES.add(name + sfx[v]);
+            }
+        }
+    }
+
+    private static float cl(float v, float lo, float hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
+
+    private static float[] parse(String s) {
+        float[] q = new float[N];
+        q[10] = 8;
+        q[12] = 10;
+        q[14] = 8;
+        q[16] = 10;
+        q[18] = 3;
+        q[23] = 3;
+        q[27] = 1;
+        for (String t : s.trim().split("\\s+")) {
+            int e = t.indexOf('=');
+            if (e < 0) {
+                continue;
+            }
+            String k = t.substring(0, e);
+            float v = Float.parseFloat(t.substring(e + 1));
+            for (int i = 0; i < N; i++) {
+                if (KEYS[i].equals(k)) {
+                    q[i] = v;
+                }
+            }
+        }
+        return q;
+    }
+
+    private static void mirror(float[] q) {
+        for (int i = 0; i < 4; i++) {
+            float t = q[9 + i];
+            q[9 + i] = q[13 + i];
+            q[13 + i] = t;
+        }
+        for (int i = 0; i < 5; i++) {
+            float t = q[17 + i];
+            q[17 + i] = q[22 + i];
+            q[22 + i] = t;
+        }
+        int[] neg = {0, 2, 4, 5, 7, 8, 11, 15, 19, 24};
+        for (int i : neg) {
+            q[i] = -q[i];
+        }
+    }
+
+    // ---------------- Maths 3D ----------------
+
+    private static float[] rx(float a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        return new float[]{1, 0, 0, 0, c, -s, 0, s, c};
+    }
+
+    private static float[] ry(float a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        return new float[]{c, 0, s, 0, 1, 0, -s, 0, c};
+    }
+
+    private static float[] rz(float a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        return new float[]{c, -s, 0, s, c, 0, 0, 0, 1};
+    }
+
+    private static float[] mul(float[] a, float[] b) {
+        float[] r = new float[9];
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j];
+            }
+        }
+        return r;
+    }
+
+    private static float[] mv(float[] m, float x, float y, float z) {
+        return new float[]{m[0] * x + m[1] * y + m[2] * z,
+                m[3] * x + m[4] * y + m[5] * z,
+                m[6] * x + m[7] * y + m[8] * z};
+    }
+
+    private static float[] add(float[] a, float[] b) {
+        return new float[]{a[0] + b[0], a[1] + b[1], a[2] + b[2]};
+    }
+
+    private static float[] cross(float[] a, float[] b) {
+        return new float[]{a[1] * b[2] - a[2] * b[1],
+                a[2] * b[0] - a[0] * b[2],
+                a[0] * b[1] - a[1] * b[0]};
+    }
+
+    private static float[] sc(float[] a, float k) {
+        return new float[]{a[0] * k, a[1] * k, a[2] * k};
+    }
+
+    // ---------------- Corps ----------------
+
+    private static final class Prim {
+        boolean cap;
+        int grp; // 0 corps, 1 pied, 2 bras, 3 visage
+        float[] c, e, ax;
+        float r0, r1;
+        float z, x0, y0, x1, y1, A, B, D, R0, R1;
+    }
+
+    private static Prim ell(float[] c, float[] a1, float[] a2, float[] a3, int grp) {
+        Prim p = new Prim();
+        p.grp = grp;
+        p.c = c.clone();
+        p.ax = new float[]{a1[0], a1[1], a1[2], a2[0], a2[1], a2[2], a3[0], a3[1], a3[2]};
+        return p;
+    }
+
+    private static Prim cap(float[] p0, float[] p1, float r0, float r1, int grp) {
+        Prim p = new Prim();
+        p.cap = true;
+        p.grp = grp;
+        p.c = p0.clone();
+        p.e = p1.clone();
+        p.r0 = r0;
+        p.r1 = r1;
+        return p;
+    }
+
+    private static List<Prim> build(float[] q) {
+        List<Prim> L = new ArrayList<>();
+        float[] P = mul(ry(q[0] * DEG), mul(rx(q[1] * DEG), rz(q[2] * DEG)));
+        float[] root = {0, 4.15f, 0};
+        float[] half = mul(rx(q[3] * DEG * 0.5f),
+                mul(ry(q[4] * DEG * 0.5f), rz(q[5] * DEG * 0.5f)));
+        float[] T1 = mul(P, half);
+        float[] T2 = mul(T1, half);
+        float[] waist = add(root, mv(T1, 0, 1.0f, 0));
+        float[] S = add(waist, mv(T2, 0, 1.3f, 0));
+
+        L.add(ell(root, mv(P, .72f, 0, 0), mv(P, 0, .45f, 0), mv(P, 0, 0, .45f), 0));
+        L.add(cap(add(root, mv(T1, 0, .3f, 0)), add(waist, mv(T2, 0, .25f, 0)), .46f, .5f, 0));
+        L.add(ell(add(waist, mv(T2, 0, .55f, 0)),
+                mv(T2, .9f, 0, 0), mv(T2, 0, .7f, 0), mv(T2, 0, 0, .5f), 0));
+
+        float[] H = mul(T2, mul(rx(q[6] * DEG), mul(ry(q[7] * DEG), rz(q[8] * DEG))));
+        float[] nb = add(S, mv(T2, 0, .1f, 0));
+        float[] hc = add(nb, mv(H, 0, .52f, 0));
+        L.add(cap(add(S, mv(T2, 0, -.05f, 0)), add(nb, mv(H, 0, .2f, 0)), .18f, .16f, 0));
+        L.add(ell(hc, mv(H, .38f, 0, 0), mv(H, 0, .5f, 0), mv(H, 0, 0, .45f), 0));
+        L.add(ell(add(hc, mv(H, 0, -.08f, .46f)),
+                mv(H, .07f, 0, 0), mv(H, 0, .1f, 0), mv(H, 0, 0, .07f), 3));
+
+        for (int s = 1; s >= -1; s -= 2) {
+            int b = s > 0 ? 9 : 13;
+            float[] sh = add(S, mv(T2, s * .95f, -.12f, 0));
+            float[] Mu = mul(T2, mul(rz(s * q[b + 1] * DEG),
+                    mul(rx(-q[b] * DEG), ry(q[b + 2] * DEG))));
+            float[] el = add(sh, mv(Mu, 0, -1.45f, 0));
+            float[] Mf = mul(Mu, rx(-q[b + 3] * DEG));
+            float[] wr = add(el, mv(Mf, 0, -1.2f, 0));
+            L.add(cap(sh, sh, .27f, .27f, 2));
+            L.add(cap(sh, el, .24f, .18f, 2));
+            L.add(cap(el, wr, .18f, .12f, 2));
+            L.add(ell(add(wr, mv(Mf, 0, -.4f, 0)),
+                    mv(Mf, 0, .42f, 0), mv(Mf, .17f, 0, 0), mv(Mf, 0, 0, .07f), 2));
+        }
+
+        for (int s = 1; s >= -1; s -= 2) {
+            int b = s > 0 ? 17 : 22;
+            float[] hip = add(root, mv(P, s * .42f, -.15f, 0));
+            float[] Mt = mul(P, mul(rx(-q[b] * DEG),
+                    mul(rz(s * q[b + 1] * DEG), ry(q[b + 2] * DEG))));
+            float[] kn = add(hip, mv(Mt, 0, -2.0f, 0));
+            float[] Ms = mul(Mt, rx(q[b + 3] * DEG));
+            float[] an = add(kn, mv(Ms, 0, -1.65f, 0));
+            float[] dsh = mv(Ms, 0, -1, 0);
+            float[] fw = mv(Ms, 0, 0, 1);
+            float yaw;
+            if (Math.hypot(fw[0], fw[2]) > .3) {
+                yaw = (float) Math.atan2(fw[0], fw[2]);
+            } else if (Math.hypot(dsh[0], dsh[2]) > .3) {
+                yaw = (float) Math.atan2(dsh[0], dsh[2]);
+            } else {
+                yaw = q[0] * DEG;
+            }
+            float[] fd = mv(ry(yaw), mv(rx(-q[b + 4] * DEG), 0, 0, 1)[0],
+                    mv(rx(-q[b + 4] * DEG), 0, 0, 1)[1], mv(rx(-q[b + 4] * DEG), 0, 0, 1)[2]);
+            float[] side = mv(ry(yaw), 1, 0, 0);
+            float[] upv = cross(fd, side);
+            L.add(cap(hip, kn, .38f, .27f, 0));
+            L.add(cap(kn, an, .27f, .16f, 0));
+            L.add(ell(add(add(an, sc(fd, .3f)), new float[]{0, -.1f, 0}),
+                    sc(fd, .55f), sc(upv, .17f), sc(side, .17f), 1));
+        }
+        return L;
+    }
+
+    // ---------------- Rendu ----------------
+
+    private static void capShape(Canvas cv, Paint p, float x0, float y0,
+                                 float x1, float y1, float r0, float r1) {
+        cv.drawCircle(x0, y0, r0, p);
+        cv.drawCircle(x1, y1, r1, p);
+        float dx = x1 - x0, dy = y1 - y0;
+        float len = (float) Math.hypot(dx, dy);
+        if (len < 0.5f) {
+            return;
+        }
+        float nx = -dy / len, ny = dx / len;
+        Path pa = new Path();
+        pa.moveTo(x0 + nx * r0, y0 + ny * r0);
+        pa.lineTo(x1 + nx * r1, y1 + ny * r1);
+        pa.lineTo(x1 - nx * r1, y1 - ny * r1);
+        pa.lineTo(x0 - nx * r0, y0 - ny * r0);
+        pa.close();
+        cv.drawPath(pa, p);
+    }
+
+    static void draw(Canvas cv, int w, int h, float[] q, float yaw, float pitch,
+                     int sizePct, int offX, int offY) {
+        List<Prim> L = build(q);
+
+        int gm = Math.round(q[27]);
+        float minY = 1e9f;
+        for (Prim p : L) {
+            if (p.grp == 3) {
+                continue;
+            }
+            if (gm == 1 && p.grp != 1) {
+                continue;
+            }
+            if (gm == 0 && p.grp == 2) {
+                continue;
+            }
+            float lo;
+            if (p.cap) {
+                lo = Math.min(p.c[1] - p.r0, p.e[1] - p.r1);
+            } else {
+                lo = p.c[1] - (float) Math.sqrt(p.ax[1] * p.ax[1] + p.ax[4] * p.ax[4]
+                        + p.ax[7] * p.ax[7]);
+            }
+            if (lo < minY) {
+                minY = lo;
+            }
+        }
+        float sh = -minY + q[28];
+
+        float[] C = mul(rx(pitch * DEG), ry(yaw * DEG));
+        final float D = 28f;
+        float bx0 = 1e9f, bx1 = -1e9f, by0 = 1e9f, by1 = -1e9f;
+        for (Prim p : L) {
+            if (p.cap) {
+                float[] a = mv(C, p.c[0], p.c[1] + sh - 4f, p.c[2]);
+                float[] b = mv(C, p.e[0], p.e[1] + sh - 4f, p.e[2]);
+                float sa = D / (D - a[2]), sb = D / (D - b[2]);
+                p.x0 = a[0] * sa;
+                p.y0 = a[1] * sa;
+                p.x1 = b[0] * sb;
+                p.y1 = b[1] * sb;
+                p.R0 = p.r0 * sa;
+                p.R1 = p.r1 * sb;
+                p.z = (a[2] + b[2]) / 2f;
+                bx0 = Math.min(bx0, Math.min(p.x0 - p.R0, p.x1 - p.R1));
+                bx1 = Math.max(bx1, Math.max(p.x0 + p.R0, p.x1 + p.R1));
+                by0 = Math.min(by0, Math.min(p.y0 - p.R0, p.y1 - p.R1));
+                by1 = Math.max(by1, Math.max(p.y0 + p.R0, p.y1 + p.R1));
+            } else {
+                float[] a = mv(C, p.c[0], p.c[1] + sh - 4f, p.c[2]);
+                float s = D / (D - a[2]);
+                p.x0 = a[0] * s;
+                p.y0 = a[1] * s;
+                p.z = a[2];
+                float sA = 0, sB = 0, sD = 0;
+                for (int k = 0; k < 3; k++) {
+                    float[] u = mv(C, p.ax[k * 3], p.ax[k * 3 + 1], p.ax[k * 3 + 2]);
+                    float ux = u[0] * s, uy = u[1] * s;
+                    sA += ux * ux;
+                    sB += ux * uy;
+                    sD += uy * uy;
+                }
+                p.A = sA;
+                p.B = sB;
+                p.D = sD;
+                float ex = (float) Math.sqrt(sA), ey = (float) Math.sqrt(sD);
+                bx0 = Math.min(bx0, p.x0 - ex);
+                bx1 = Math.max(bx1, p.x0 + ex);
+                by0 = Math.min(by0, p.y0 - ey);
+                by1 = Math.max(by1, p.y0 + ey);
+            }
+        }
+
+        float S = h * (Math.max(10, sizePct) / 100f) / 8.4f;
+        float tx = w / 2f + offX / 100f * w - (bx0 + bx1) / 2f * S;
+        float ty = h / 2f + offY / 100f * h + (by0 + by1) / 2f * S;
+
+        Collections.sort(L, (m, n) -> Float.compare(m.z, n.z));
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        line.setColor(0xFF1E1E22);
+        float ow = Math.max(1.2f, S * 0.05f);
+        RectF rc = new RectF();
+
+        for (Prim p : L) {
+            float t = Math.max(0f, Math.min(1f, (p.z + 3.5f) / 7f));
+            int g = (int) (120 + 100 * t);
+            if (p.grp == 3) {
+                g -= 55;
+            }
+            fill.setColor(0xFF000000 | (g << 16) | (g << 8) | Math.min(255, g + 10));
+            if (p.cap) {
+                float ax0 = tx + p.x0 * S, ay0 = ty - p.y0 * S;
+                float ax1 = tx + p.x1 * S, ay1 = ty - p.y1 * S;
+                capShape(cv, line, ax0, ay0, ax1, ay1, p.R0 * S + ow, p.R1 * S + ow);
+                capShape(cv, fill, ax0, ay0, ax1, ay1, p.R0 * S, p.R1 * S);
+            } else {
+                float sx = tx + p.x0 * S, sy = ty - p.y0 * S;
+                float A = p.A * S * S, B = -p.B * S * S, Dd = p.D * S * S;
+                double mean = (A + Dd) / 2.0, diff = (A - Dd) / 2.0;
+                double rad = Math.sqrt(diff * diff + B * B);
+                float r1 = (float) Math.sqrt(Math.max(mean + rad, 0.25));
+                float r2 = (float) Math.sqrt(Math.max(mean - rad, 0.25));
+                float ang = (float) Math.toDegrees(0.5 * Math.atan2(2.0 * B, A - Dd));
+                cv.save();
+                cv.translate(sx, sy);
+                cv.rotate(ang);
+                rc.set(-r1 - ow, -r2 - ow, r1 + ow, r2 + ow);
+                cv.drawOval(rc, line);
+                rc.set(-r1, -r2, r1, r2);
+                cv.drawOval(rc, fill);
+                cv.restore();
+            }
+        }
+    }
+
+    // ---------------- Fenêtre ----------------
+
+    private static int sPose = 0, sYaw = 35, sPitch = 0, sSize = 70, sOx = 0, sOy = 0;
+
+    private interface IntCb {
+        void on(int v);
+    }
+
+    private static SeekBar seek(Activity a, LinearLayout root, final String label,
+                                final String unit, int max, int init, final int shift,
+                                final IntCb cb) {
+        final TextView t = new TextView(a);
+        t.setTextColor(0xFF9E9E9E);
+        t.setText(label + " : " + (init - shift) + unit);
+        root.addView(t);
+        SeekBar s = new SeekBar(a);
+        s.setMax(max);
+        s.setProgress(init);
+        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int p, boolean user) {
+                t.setText(label + " : " + (p - shift) + unit);
+                cb.on(p - shift);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar sb) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar sb) { }
+        });
+        root.addView(s);
+        return s;
+    }
+
+    static void show(final Activity a, final DrawingView dv) {
+        final int pw = dv.importPageW();
+        final int ph = dv.importPageH();
+        if (pw <= 0 || ph <= 0) {
+            Toast.makeText(a, "Page non prête.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final float d = a.getResources().getDisplayMetrics().density;
+        int tw = Math.round(250 * d);
+        int th = Math.round(tw * (float) ph / pw);
+        int maxH = Math.round(300 * d);
+        if (th > maxH) {
+            th = maxH;
+            tw = Math.round(th * (float) pw / ph);
+        }
+        final Bitmap pv = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888);
+        final ImageView iv = new ImageView(a);
+        iv.setScaleType(ImageView.ScaleType.FIT_XY);
+        final TextView tvPose = new TextView(a);
+        tvPose.setGravity(Gravity.CENTER);
+        tvPose.setTextSize(14f);
+        tvPose.setPadding(0, Math.round(6 * d), 0, Math.round(6 * d));
+
+        final Runnable refresh = () -> {
+            pv.eraseColor(0xFFE9E6DF);
+            draw(new Canvas(pv), pv.getWidth(), pv.getHeight(), POSES.get(sPose),
+                    sYaw, sPitch, sSize, sOx, sOy);
+            iv.setImageBitmap(pv);
+            iv.invalidate();
+            tvPose.setText((sPose + 1) + " / " + POSES.size() + " · " + NAMES.get(sPose));
+        };
+
+        LinearLayout root = new LinearLayout(a);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(16 * d);
+        root.setPadding(pad, pad / 2, pad, 0);
+
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(tw, th);
+        ip.gravity = Gravity.CENTER_HORIZONTAL;
+        root.addView(iv, ip);
+        root.addView(tvPose);
+
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        Button prev = new Button(a);
+        prev.setText("◀");
+        Button list = new Button(a);
+        list.setText("Liste");
+        Button next = new Button(a);
+        next.setText("▶");
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        row.addView(prev, wl);
+        row.addView(list, wl);
+        row.addView(next, wl);
+        root.addView(row);
+
+        prev.setOnClickListener(v -> {
+            sPose = (sPose - 1 + POSES.size()) % POSES.size();
+            refresh.run();
+        });
+        next.setOnClickListener(v -> {
+            sPose = (sPose + 1) % POSES.size();
+            refresh.run();
+        });
+        list.setOnClickListener(v -> new AlertDialog.Builder(a)
+                .setTitle("Poses (" + POSES.size() + ")")
+                .setItems(NAMES.toArray(new String[0]), (dd, which) -> {
+                    sPose = which;
+                    refresh.run();
+                }).show());
+
+        final SeekBar yawBar = seek(a, root, "Rotation", "°", 360, sYaw, 0, v -> {
+            sYaw = v;
+            refresh.run();
+        });
+
+        LinearLayout pre = new LinearLayout(a);
+        pre.setOrientation(LinearLayout.HORIZONTAL);
+        String[] pn = {"Face", "¾", "Profil", "¾ dos", "Dos"};
+        final int[] pa = {0, 35, 90, 145, 180};
+        for (int i = 0; i < pn.length; i++) {
+            Button b = new Button(a);
+            b.setText(pn[i]);
+            b.setAllCaps(false);
+            final int val = pa[i];
+            b.setOnClickListener(v -> yawBar.setProgress(val));
+            pre.addView(b, wl);
+        }
+        root.addView(pre);
+
+        seek(a, root, "Hauteur de vue (dessus +, dessous −)", "°", 160, sPitch + 80, 80, v -> {
+            sPitch = v;
+            refresh.run();
+        });
+        seek(a, root, "Taille", " %", 100, sSize, 0, v -> {
+            sSize = v;
+            refresh.run();
+        });
+        seek(a, root, "Position horizontale", " %", 100, sOx + 50, 50, v -> {
+            sOx = v;
+            refresh.run();
+        });
+        seek(a, root, "Position verticale", " %", 100, sOy + 50, 50, v -> {
+            sOy = v;
+            refresh.run();
+        });
+
+        refresh.run();
+
+        ScrollView sv = new ScrollView(a);
+        sv.addView(root);
+        new AlertDialog.Builder(a)
+                .setTitle("Mannequin")
+                .setView(sv)
+                .setNegativeButton("Fermer", null)
+                .setPositiveButton("Insérer", (dd, i) -> insert(a, dv, pw, ph))
+                .show();
+    }
+
+    private static void insert(Activity a, DrawingView dv, int pw, int ph) {
+        Bitmap out = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
+        draw(new Canvas(out), pw, ph, POSES.get(sPose), sYaw, sPitch, sSize, sOx, sOy);
+        if (dv.addImageLayer("Mannequin", out)) {
+            Toast.makeText(a, "Calque « Mannequin » ajouté. Reprends ton calque de dessin.",
+                    Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(a, "Impossible d'ajouter le calque.", Toast.LENGTH_SHORT).show();
+        }
+    }
+}

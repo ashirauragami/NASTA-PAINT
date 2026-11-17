@@ -51,7 +51,7 @@ public class SidePanel {
         panel.setPadding(dp(8), dp(16), dp(8), dp(6));
         panel.setTranslationX(-panelWidth);
         overlay.addView(panel, new FrameLayout.LayoutParams(
-                panelWidth, (int) (screenH * 0.42f), Gravity.START | Gravity.CENTER_VERTICAL));
+                panelWidth, (int) (screenH * 0.48f), Gravity.START | Gravity.CENTER_VERTICAL));
 
         scrim.setOnClickListener(v -> close());
         panel.setOnTouchListener(new View.OnTouchListener() {
