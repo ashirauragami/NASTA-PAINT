@@ -44,33 +44,49 @@
             android:contentDescription="Image de référence"
             android:src="@drawable/ic_image" />
 
-        <ImageButton
-            android:id="@+id/btnUndo"
-            style="@style/BtnTool"
-            android:layout_width="44dp"
-            android:layout_height="40dp"
-            android:contentDescription="Annuler"
-            android:padding="9dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_undo" />
 
-        <ImageButton
-            android:id="@+id/btnRedo"
-            style="@style/BtnTool"
-            android:layout_width="44dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="6dp"
-            android:contentDescription="Rétablir"
-            android:padding="9dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_redo" />
     </LinearLayout>
 
-    <com.virtixstudio.nastapaint.DrawingView
-        android:id="@+id/drawingView"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1">
+
+        <com.virtixstudio.nastapaint.DrawingView
+            android:id="@+id/drawingView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|bottom"
+            android:layout_marginStart="8dp"
+            android:layout_marginBottom="96dp"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/btnUndo"
+                style="@style/BtnTool"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:contentDescription="Annuler"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_t_undo" />
+
+            <ImageButton
+                android:id="@+id/btnRedo"
+                style="@style/BtnTool"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:contentDescription="Rétablir"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_t_redo" />
+        </LinearLayout>
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/pageBar"
