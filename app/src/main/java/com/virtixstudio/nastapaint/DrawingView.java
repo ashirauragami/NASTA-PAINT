@@ -44,6 +44,7 @@ public class DrawingView extends View {
         int color;
         float width;
         boolean eraser;
+        int opacity = 255;
         boolean clear;
         int brush = -1;
         int kind;
@@ -78,6 +79,8 @@ public class DrawingView extends View {
     private int brushIndex = -1;
     private int color = Color.BLACK;
     private float size = 6f;
+    private float penSz = 6f, eraserSz = 6f;
+    private int penOp = 255, eraserOp = 255, toolOpacity = 255;
 
     private final Matrix matrix = new Matrix();
     private final Matrix inverse = new Matrix();
@@ -205,6 +208,7 @@ public class DrawingView extends View {
 
     public void setTool(int tool) {
         this.tool = tool;
+        applyToolValues();
     }
 
     public void setColor(int color) {
@@ -213,6 +217,11 @@ public class DrawingView extends View {
 
     public void setSize(float size) {
         this.size = Math.max(1f, size);
+        if (tool == TOOL_ERASER) {
+            eraserSz = this.size;
+        } else {
+            penSz = this.size;
+        }
     }
 
     public boolean isDirty() {
@@ -1020,6 +1029,7 @@ storePair(event, skipIndex);
         current.layerId = layer.id;
         current.color = color;
         current.width = size;
+        current.opacity = toolOpacity;
         current.eraser = tool == TOOL_ERASER;
         current.kind = tool >= TOOL_BLUR ? tool : 0;
         current.brush = brushIndex;
@@ -1095,13 +1105,20 @@ storePair(event, skipIndex);
             if (live) {
                 strokePaint.setXfermode(null);
                 strokePaint.setColor(Color.WHITE);
+                strokePaint.setAlpha(stroke.opacity);
             } else {
                 strokePaint.setXfermode(clearMode);
                 strokePaint.setColor(Color.TRANSPARENT);
+                if (stroke.opacity < 255) {
+                    strokePaint.setXfermode(dstOutMode);
+                    strokePaint.setColor(Color.BLACK);
+                    strokePaint.setAlpha(stroke.opacity);
+                }
             }
         } else {
             strokePaint.setXfermode(null);
             strokePaint.setColor(stroke.color);
+            strokePaint.setAlpha(Math.round(Color.alpha(stroke.color) * stroke.opacity / 255f));
         }
     }
 
@@ -1175,6 +1192,7 @@ storePair(event, skipIndex);
         copy.color = source.color;
         copy.width = source.width;
         copy.eraser = source.eraser;
+        copy.opacity = source.opacity;
         copy.clear = source.clear;
         copy.brush = source.brush;
         copy.kind = source.kind;
@@ -1750,5 +1768,60 @@ storePair(event, skipIndex);
         markChanged();
         invalidate();
         return true;
+    }
+
+    // =========================================================
+    // RÉGLAGES TAILLE / OPACITÉ PAR OUTIL (stylo, gomme)
+    // =========================================================
+
+    private void applyToolValues() {
+        if (tool == TOOL_ERASER) {
+            size = eraserSz;
+            toolOpacity = eraserOp;
+        } else {
+            size = penSz;
+            toolOpacity = penOp;
+        }
+    }
+
+    public void setToolOpacity(int value) {
+        toolOpacity = Math.max(1, Math.min(255, value));
+        if (tool == TOOL_ERASER) {
+            eraserOp = toolOpacity;
+        } else {
+            penOp = toolOpacity;
+        }
+    }
+
+    public int getToolOpacity() {
+        return toolOpacity;
+    }
+
+    public float getToolSize() {
+        return size;
+    }
+
+    public float getPenSize() {
+        return penSz;
+    }
+
+    public float getEraserSize() {
+        return eraserSz;
+    }
+
+    public int getPenOpacity() {
+        return penOp;
+    }
+
+    public int getEraserOpacity() {
+        return eraserOp;
+    }
+
+    public void setToolSettings(float pSize, int pOp, float eSize, int eOp) {
+        penSz = Math.max(1f, pSize);
+        eraserSz = Math.max(1f, eSize);
+        penOp = Math.max(1, Math.min(255, pOp));
+        eraserOp = Math.max(1, Math.min(255, eOp));
+        applyToolValues();
     }
 }

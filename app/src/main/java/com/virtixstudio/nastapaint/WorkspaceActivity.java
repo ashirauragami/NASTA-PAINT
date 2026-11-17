@@ -75,6 +75,10 @@ public class WorkspaceActivity extends Activity {
     private LinearLayout toolMenu;
     private final ImageButton[] menuButtons = new ImageButton[MENU_IDS.length];
     private SeekBar seekSize;
+    private SeekBar seekOpacity;
+    private TextView textOpacity;
+    private SeekBar seekOpacity;
+    private TextView textOpacity;
 
     private int selectedColor = Color.BLACK;
     private int currentTool = T_PEN;
@@ -120,6 +124,10 @@ public class WorkspaceActivity extends Activity {
             menuButtons[i] = findViewById(MENU_IDS[i]);
         }
         seekSize = findViewById(R.id.seekSize);
+        seekOpacity = findViewById(R.id.seekOpacity);
+        textOpacity = findViewById(R.id.textOpacity);
+        seekOpacity = findViewById(R.id.seekOpacity);
+        textOpacity = findViewById(R.id.textOpacity);
         View pageBar = findViewById(R.id.pageBar);
 
         textTitle.setText(project.title);
@@ -192,11 +200,15 @@ public class WorkspaceActivity extends Activity {
 
     /** Retourne false si l'outil n'est pas encore disponible (l'outil actuel ne change pas). */
     private boolean selectTool(int tool) {
-        if (handleExtraTool(tool)) { return true; }
+        if (handleExtraTool(tool)) { refreshToolSliders(); return true; }
         if (tool == T_PEN) {
             drawingView.setTool(DrawingView.TOOL_PEN);
+            refreshToolSliders();
+            refreshToolSliders();
         } else if (tool == T_ERASER) {
             drawingView.setTool(DrawingView.TOOL_ERASER);
+            refreshToolSliders();
+            refreshToolSliders();
         } else {
             Toast.makeText(this, "Cet outil arrive bientôt.", Toast.LENGTH_SHORT).show();
             return false;
@@ -257,27 +269,6 @@ public class WorkspaceActivity extends Activity {
         }
     }
 
-    private void setupSizeSlider() {
-        seekSize.setProgress(5);
-        drawingView.setSize(6f);
-        textSize.setText(getString(R.string.size_value, 6));
-        seekSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
-                int px = progress + 1;
-                drawingView.setSize(px);
-                textSize.setText(getString(R.string.size_value, px));
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar bar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar bar) {
-            }
-        });
-    }
 
     private void updateHistoryButtons() {
         boolean u = drawingView.canUndo();
@@ -519,5 +510,109 @@ public class WorkspaceActivity extends Activity {
             styleToggle(menuButtons[i], MENU_TOOLS[i] == tool);
         }
         return true;
+    }
+
+    // ------------------------------------------------------------------
+    // Taille et opacité (séparées pour le stylo et la gomme)
+    // ------------------------------------------------------------------
+
+
+    /** Affiche sur les curseurs les valeurs de l'outil actif. */
+    private void refreshToolSliders() {
+        if (seekSize == null || seekOpacity == null || drawingView == null) {
+            return;
+        }
+        int px = Math.round(drawingView.getToolSize());
+        int pct = Math.max(1, Math.round(drawingView.getToolOpacity() * 100f / 255f));
+        seekSize.setProgress(Math.max(0, px - 1));
+        textSize.setText(getString(R.string.size_value, px));
+        seekOpacity.setProgress(pct);
+        textOpacity.setText(pct + " %");
+    }
+
+    private void saveToolSettings(android.content.SharedPreferences prefs) {
+        prefs.edit()
+                .putFloat("pen_size", drawingView.getPenSize())
+                .putInt("pen_op", drawingView.getPenOpacity())
+                .putFloat("er_size", drawingView.getEraserSize())
+                .putInt("er_op", drawingView.getEraserOpacity())
+                .apply();
+    }
+
+    // ------------------------------------------------------------------
+    // Taille et opacité (séparées pour le stylo et la gomme)
+    // ------------------------------------------------------------------
+
+    private void setupSizeSlider() {
+        final android.content.SharedPreferences prefs =
+                getSharedPreferences("nasta_tools", MODE_PRIVATE);
+        drawingView.setToolSettings(
+                prefs.getFloat("pen_size", 6f), prefs.getInt("pen_op", 255),
+                prefs.getFloat("er_size", 6f), prefs.getInt("er_op", 255));
+        refreshToolSliders();
+
+        seekSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (!fromUser) {
+                    return;
+                }
+                int px = progress + 1;
+                drawingView.setSize(px);
+                textSize.setText(getString(R.string.size_value, px));
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+                saveToolSettings(prefs);
+            }
+        });
+
+        seekOpacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (!fromUser) {
+                    return;
+                }
+                int pct = Math.max(1, progress);
+                drawingView.setToolOpacity(Math.round(pct * 255f / 100f));
+                textOpacity.setText(pct + " %");
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+                saveToolSettings(prefs);
+            }
+        });
+    }
+
+    /** Affiche sur les curseurs les valeurs de l'outil actif. */
+    private void refreshToolSliders() {
+        if (seekSize == null || seekOpacity == null || drawingView == null) {
+            return;
+        }
+        int px = Math.round(drawingView.getToolSize());
+        int pct = Math.max(1, Math.round(drawingView.getToolOpacity() * 100f / 255f));
+        seekSize.setProgress(Math.max(0, px - 1));
+        textSize.setText(getString(R.string.size_value, px));
+        seekOpacity.setProgress(pct);
+        textOpacity.setText(pct + " %");
+    }
+
+    private void saveToolSettings(android.content.SharedPreferences prefs) {
+        prefs.edit()
+                .putFloat("pen_size", drawingView.getPenSize())
+                .putInt("pen_op", drawingView.getPenOpacity())
+                .putFloat("er_size", drawingView.getEraserSize())
+                .putInt("er_op", drawingView.getEraserOpacity())
+                .apply();
     }
 }
