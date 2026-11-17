@@ -209,10 +209,12 @@ public class WorkspaceActivity extends Activity {
         if (handleExtraTool(tool)) { refreshToolSliders(); return true; }
         if (tool == T_PEN) {
             drawingView.setTool(DrawingView.TOOL_PEN);
+            updatePenIcon(T_PEN);
             refreshToolSliders();
             refreshToolSliders();
         } else if (tool == T_ERASER) {
             drawingView.setTool(DrawingView.TOOL_ERASER);
+            updatePenIcon(T_ERASER);
             refreshToolSliders();
             refreshToolSliders();
         } else {
@@ -220,6 +222,7 @@ public class WorkspaceActivity extends Activity {
             return false;
         }
         currentTool = tool;
+        updatePenIcon(tool);
         styleToggle(btnPen, tool == T_PEN);
         for (int i = 0; i < menuButtons.length; i++) {
             styleToggle(menuButtons[i], MENU_TOOLS[i] == tool);
@@ -514,6 +517,7 @@ public class WorkspaceActivity extends Activity {
         }
         drawingView.setTool(drawingTool);
         currentTool = tool;
+        updatePenIcon(tool);
         styleToggle(btnPen, false);
         for (int i = 0; i < menuButtons.length; i++) {
             styleToggle(menuButtons[i], MENU_TOOLS[i] == tool);
@@ -710,5 +714,39 @@ public class WorkspaceActivity extends Activity {
             return;
         }
         fillBar.setVisibility(drawingView.isFillToolActive() ? View.VISIBLE : View.GONE);
+    }
+
+    // ------------------------------------------------------------------
+    // Le bouton du stylo prend l'icône de l'outil actif
+    // ------------------------------------------------------------------
+
+    private void updatePenIcon(int tool) {
+        if (btnPen == null) {
+            return;
+        }
+        int res;
+        String name;
+        if (tool == T_BLUR) {
+            res = R.drawable.ic_t_blur;
+            name = "Flou";
+        } else if (tool == T_FILL) {
+            res = R.drawable.ic_t_fill;
+            name = "Remplissage";
+        } else if (tool == T_LASSO) {
+            res = R.drawable.ic_t_lasso;
+            name = "Lasso";
+        } else if (tool == T_SMUDGE) {
+            res = R.drawable.ic_t_smudge;
+            name = "Estompe";
+        } else if (tool == T_ERASER) {
+            res = R.drawable.ic_t_eraser;
+            name = "Gomme";
+        } else {
+            res = R.drawable.ic_t_pen;
+            name = "Stylo";
+        }
+        btnPen.setImageResource(res);
+        btnPen.setContentDescription(name);
+        btnPen.post(() -> styleToggle(btnPen, true));
     }
 }
