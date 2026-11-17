@@ -36,15 +36,15 @@ public class TimelapseActivity extends Activity {
     public static final String EXTRA_KEY = "project_key";
     public static final String EXTRA_PAGE = "page";
 
-    private static final int KIND_STROKE = 0;
-    private static final int KIND_UNDO = 1;
-    private static final int KIND_REDO = 2;
-    private static final int KIND_CLEAR = 3;
+    static final int KIND_STROKE = 0;
+    static final int KIND_UNDO = 1;
+    static final int KIND_REDO = 2;
+    static final int KIND_CLEAR = 3;
 
     private static final int TARGET_FRAMES = 1200;
     private static final int MAX_SIDE = 1200;
 
-    private static class Ev {
+    static class Ev {
         int kind;
         String layer = "";
         boolean eraser;
@@ -55,6 +55,102 @@ public class TimelapseActivity extends Activity {
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private ReplayView view;
+
+    private Project exportProject;
+    private int exportPage;
+    private android.widget.TextView exportText;
+    private android.widget.ProgressBar exportBar;
+
+    private void beginExport(Project p, int page) {
+        exportProject = p;
+        exportPage = page;
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setGravity(android.view.Gravity.CENTER);
+        box.setBackgroundColor(0xFF1C1C1E);
+        box.setPadding(48, 48, 48, 48);
+
+        exportText = new android.widget.TextView(this);
+        exportText.setTextColor(0xFFFFFFFF);
+        exportText.setTextSize(16);
+        exportText.setGravity(android.view.Gravity.CENTER);
+        exportText.setText("Préparation de la vidéo…");
+        box.addView(exportText, new android.widget.LinearLayout.LayoutParams(-1, -2));
+
+        exportBar = new android.widget.ProgressBar(this, null,
+                android.R.attr.progressBarStyleHorizontal);
+        exportBar.setMax(100);
+        android.widget.LinearLayout.LayoutParams bp =
+                new android.widget.LinearLayout.LayoutParams(-1, -2);
+        bp.topMargin = 32;
+        box.addView(exportBar, bp);
+        setContentView(box);
+
+        if (android.os.Build.VERSION.SDK_INT >= 23 && android.os.Build.VERSION.SDK_INT < 29
+                && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{
+                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, 931);
+            return;
+        }
+        runExport();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == 931) {
+            if (res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                runExport();
+            } else {
+                Toast.makeText(this, "Autorisation de stockage refusée.",
+                        Toast.LENGTH_LONG).show();
+                finish();
+            }
+        }
+    }
+
+    private void runExport() {
+        final Project p = exportProject;
+        final int page = exportPage;
+        final ProjectStore st = new ProjectStore(this);
+        io.execute(() -> {
+            String err = null;
+            File tmp = new File(getCacheDir(), "timelapse_export.mp4");
+            try {
+                List<Ev> events = parse(new File(st.projectDir(p), "timelapse.log"), page);
+                if (events.isEmpty()) {
+                    err = "Aucun trait enregistré pour cette page.";
+                } else {
+                    TimelapseExporter.export(events, p.width, p.height, tmp, pct ->
+                            runOnUiThread(() -> {
+                                exportBar.setProgress(pct);
+                                exportText.setText("Création de la vidéo… " + pct + " %");
+                            }));
+                    String name = ProjectStore.sanitize(p.title) + "_timelapse"
+                            + (p.pageCount > 1 ? "_p" + (page + 1) : "");
+                    if (!SaveHelper.saveVideo(TimelapseActivity.this, tmp, name)) {
+                        err = "Impossible d'enregistrer la vidéo.";
+                    }
+                }
+            } catch (Throwable t) {
+                err = "Échec de l'export : " + t.getMessage();
+            }
+            tmp.delete();
+            final String fe = err;
+            runOnUiThread(() -> {
+                if (isFinishing()) {
+                    return;
+                }
+                Toast.makeText(TimelapseActivity.this,
+                        fe == null ? "Vidéo enregistrée dans Movies/NASTA-PAINT" : fe,
+                        Toast.LENGTH_LONG).show();
+                finish();
+            });
+        });
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,8 +164,32 @@ public class TimelapseActivity extends Activity {
             return;
         }
 
+        if (getIntent().getBooleanExtra("export", false)) { beginExport(p, page); return; }
         view = new ReplayView(this, p.width, p.height);
-        setContentView(view);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.addView(view, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        android.widget.TextView saveBtn = new android.widget.TextView(this);
+        saveBtn.setText("Enregistrer en vidéo");
+        saveBtn.setTextColor(0xFFFFFFFF);
+        saveBtn.setTextSize(14);
+        saveBtn.setPadding(32, 18, 32, 18);
+        android.graphics.drawable.GradientDrawable sg =
+                new android.graphics.drawable.GradientDrawable();
+        sg.setColor(0xCC000000);
+        sg.setCornerRadius(60f);
+        saveBtn.setBackground(sg);
+        android.widget.FrameLayout.LayoutParams sp =
+                new android.widget.FrameLayout.LayoutParams(-2, -2);
+        sp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
+        sp.bottomMargin = 64;
+        root.addView(saveBtn, sp);
+        saveBtn.setOnClickListener(v -> {
+            if (view != null) {
+                view.release();
+            }
+            beginExport(p, page);
+        });
+        setContentView(root);
 
         final File log = new File(store.projectDir(p), "timelapse.log");
         io.execute(() -> {
@@ -99,7 +219,7 @@ public class TimelapseActivity extends Activity {
         super.onDestroy();
     }
 
-    private static List<Ev> parse(File f, int page) {
+    static List<Ev> parse(File f, int page) {
         List<Ev> out = new ArrayList<>();
         if (!f.exists()) {
             return out;

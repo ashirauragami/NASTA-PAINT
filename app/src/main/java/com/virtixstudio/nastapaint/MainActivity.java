@@ -212,11 +212,14 @@ selectedKey = p.key();
         pm.getMenu().add(0, 1, 0, "Supprimer");
         pm.getMenu().add(0, 2, 1, "Partager");
         pm.getMenu().add(0, 4, 2, "Enregistrer sur l'appareil");
+pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
         pm.getMenu().add(0, 3, 3, "Informations sur l'œuvre");
         pm.setOnMenuItemClickListener(mi -> {
             int id = mi.getItemId();
             if (id == 1) {
                 confirmDelete(p);
+            } else if (id == 5) {
+                startTimelapseExport(p);
             } else if (id == 4) {
                 saveToDevice(p);
             } else if (id == 2) {
@@ -232,6 +235,29 @@ selectedKey = p.key();
     private Project pendingSave;
 
     private String selectedKey;
+
+    private void startTimelapseExport(final Project p) {
+        if (p.pageCount <= 1) {
+            openTimelapseExport(p, 0);
+            return;
+        }
+        String[] items = new String[p.pageCount];
+        for (int i = 0; i < items.length; i++) {
+            items[i] = "Page " + (i + 1);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Enregistrer le time-lapse : quelle page ?")
+                .setItems(items, (dd, which) -> openTimelapseExport(p, which))
+                .show();
+    }
+
+    private void openTimelapseExport(Project p, int page) {
+        Intent i = new Intent(this, TimelapseActivity.class);
+        i.putExtra(TimelapseActivity.EXTRA_KEY, p.key());
+        i.putExtra(TimelapseActivity.EXTRA_PAGE, page);
+        i.putExtra("export", true);
+        startActivity(i);
+    }
 
     private void decorateManga(View item, ImageView thumb, Project p, float d) {
         if (!"manga".equals(Project.dirOf(p.type))) {
