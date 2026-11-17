@@ -618,6 +618,44 @@ public class WorkspaceActivity extends Activity {
     // ------------------------------------------------------------------
 
     private boolean barsHidden = false;
+
+    // ------------------------------------------------------------------
+    // Panneau d'outils (glisser depuis le bord gauche)
+    // ------------------------------------------------------------------
+
+    private SidePanel sidePanel;
+
+    private void setupSidePanel() {
+        sidePanel = new SidePanel(this);
+        sidePanel.addItem("Dessin automatique", () -> findViewById(R.id.menuAuto).performClick());
+        sidePanel.addItem("Remplissage de trame", () ->
+                ExtraTools.showTrame(this, drawingView));
+        sidePanel.addItem("Filtres", () ->
+                ExtraTools.showFilters(this, drawingView));
+        sidePanel.addItem("Onomatopée", () ->
+                ExtraTools.showOnomatopees(this, importer));
+
+        final View edge = findViewById(R.id.edgeSwipe);
+        final float threshold = dp(48);
+        edge.setOnTouchListener(new View.OnTouchListener() {
+            private float downX;
+            private boolean fired;
+
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == android.view.MotionEvent.ACTION_DOWN) {
+                    downX = e.getRawX();
+                    fired = false;
+                } else if (a == android.view.MotionEvent.ACTION_MOVE
+                        && !fired && e.getRawX() - downX > threshold) {
+                    fired = true;
+                    sidePanel.open();
+                }
+                return true;
+            }
+        });
+    }
     private int[] barStates;
 
     private void setupToggleBars() {
