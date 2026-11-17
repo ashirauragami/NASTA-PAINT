@@ -312,7 +312,16 @@ public class WorkspaceActivity extends Activity {
             Toast.makeText(this, R.string.err_load, Toast.LENGTH_LONG).show();
             return false;
         }
-        drawingView.setPage(bmp, project.width, project.height, index);
+        ProjectStore.LayerSet set = null;
+        try {
+            set = store.readLayers(project, index, project.width, project.height);
+        } catch (IOException ignored) {
+        }
+        if (set != null) {
+            drawingView.setPageLayers(set.layers, set.selected, project.width, project.height, index);
+        } else {
+            drawingView.setPage(bmp, project.width, project.height, index);
+        }
         currentPage = index;
         updatePageUi();
         updateHistoryButtons();
@@ -386,6 +395,8 @@ public class WorkspaceActivity extends Activity {
 
         final boolean wasDirty = drawingView.isDirty();
         final Bitmap snap = wasDirty ? drawingView.snapshot() : null;
+        final List<DrawingLayer> layerSnap = wasDirty ? drawingView.snapshotLayers() : null;
+        final int selIdx = drawingView.getSelectedLayerIndex();
         final List<String> log = drawingView.drainLog();
         final int page = currentPage;
 
@@ -400,6 +411,12 @@ public class WorkspaceActivity extends Activity {
             try {
                 if (snap != null) {
                     store.writePage(copy, page, snap);
+                    if (layerSnap != null) {
+                        store.writeLayers(copy, page, layerSnap, selIdx);
+                        for (DrawingLayer dl : layerSnap) {
+                            dl.release();
+                        }
+                    }
                     snap.recycle();
                 }
                 store.save(copy);

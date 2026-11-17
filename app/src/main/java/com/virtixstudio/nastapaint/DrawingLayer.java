@@ -89,4 +89,39 @@ public class DrawingLayer {
         }
         bitmap = null;
     }
+
+    public static final String[] BLEND_NAMES = {
+            "Normal", "Multiplier", "Écran", "Superposition",
+            "Obscurcir", "Éclaircir", "Addition"
+    };
+
+    private static final android.graphics.PorterDuff.Mode[] BLEND_MODES = {
+            android.graphics.PorterDuff.Mode.SRC_OVER,
+            android.graphics.PorterDuff.Mode.MULTIPLY,
+            android.graphics.PorterDuff.Mode.SCREEN,
+            android.graphics.PorterDuff.Mode.OVERLAY,
+            android.graphics.PorterDuff.Mode.DARKEN,
+            android.graphics.PorterDuff.Mode.LIGHTEN,
+            android.graphics.PorterDuff.Mode.ADD
+    };
+
+    private android.graphics.PorterDuffXfermode cachedXfer;
+    private int cachedFor = -1;
+
+    /** Mode de fusion prêt pour un Paint (null = normal). */
+    public android.graphics.PorterDuffXfermode xfermode() {
+        if (blendMode <= 0 || blendMode >= BLEND_MODES.length) {
+            return null;
+        }
+        if (cachedXfer == null || cachedFor != blendMode) {
+            cachedXfer = new android.graphics.PorterDuffXfermode(BLEND_MODES[blendMode]);
+            cachedFor = blendMode;
+        }
+        return cachedXfer;
+    }
+
+    public String blendName() {
+        return (blendMode >= 0 && blendMode < BLEND_NAMES.length)
+                ? BLEND_NAMES[blendMode] : BLEND_NAMES[0];
+    }
 }

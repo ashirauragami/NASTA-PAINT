@@ -3,7 +3,9 @@ package com.virtixstudio.nastapaint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -312,6 +314,146 @@ public class ProjectStore {
             out.flush();
         } finally {
             out.close();
+        }
+    }
+
+    // =========================================================
+    // CALQUES (un PNG par calque + un fichier JSON par page)
+    // =========================================================
+
+    public static class LayerSet {
+        public final List<DrawingLayer> layers = new ArrayList<>();
+        public int selected = 0;
+    }
+
+    private File layersJson(Project p, int index) {
+        return new File(projectDir(p),
+                String.format(Locale.US, "page_%04d_layers.json", index + 1));
+    }
+
+    private String layerPrefix(int index) {
+        return String.format(Locale.US, "page_%04d_layer_", index + 1);
+    }
+
+    /** Enregistre tous les calques d'une page (ordre : bas vers haut). */
+    public void writeLayers(Project p, int index, List<DrawingLayer> layers,
+                            int selected) throws IOException {
+        synchronized (LOCK) {
+            File dir = projectDir(p);
+            List<String> keep = new ArrayList<>();
+            try {
+                JSONArray arr = new JSONArray();
+                for (DrawingLayer l : layers) {
+                    if (l == null || !l.isValid()) {
+                        continue;
+                    }
+                    String fn = layerPrefix(index) + sanitize(l.id) + ".png";
+                    File dest = new File(dir, fn);
+                    File tmp = new File(dir, fn + ".tmp");
+                    FileOutputStream out = new FileOutputStream(tmp);
+                    try {
+                        if (!l.bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                            throw new IOException("Compression du calque impossible");
+                        }
+                        out.flush();
+                    } finally {
+                        out.close();
+                    }
+                    if (!tmp.renameTo(dest)) {
+                        throw new IOException("Écriture du calque impossible");
+                    }
+                    keep.add(fn);
+
+                    JSONObject lo = new JSONObject();
+                    lo.put("id", l.id);
+                    lo.put("name", l.name);
+                    lo.put("file", fn);
+                    lo.put("visible", l.visible);
+                    lo.put("locked", l.locked);
+                    lo.put("alphaLocked", l.alphaLocked);
+                    lo.put("opacity", l.opacity);
+                    lo.put("blendMode", l.blendMode);
+                    arr.put(lo);
+                }
+                JSONObject root = new JSONObject();
+                root.put("version", 1);
+                root.put("selected", selected);
+                root.put("layers", arr);
+
+                File jf = layersJson(p, index);
+                File jtmp = new File(dir, jf.getName() + ".tmp");
+                writeText(jtmp, root.toString());
+                if (!jtmp.renameTo(jf)) {
+                    throw new IOException("Écriture de la liste des calques impossible");
+                }
+            } catch (org.json.JSONException e) {
+                throw new IOException(e.getMessage());
+            }
+
+            // Supprime les anciens fichiers de calques qui n'existent plus
+            File[] files = dir.listFiles();
+            if (files != null) {
+                String prefix = layerPrefix(index);
+                for (File f : files) {
+                    String n = f.getName();
+                    if (n.startsWith(prefix) && n.endsWith(".png") && !keep.contains(n)) {
+                        f.delete();
+                    }
+                }
+            }
+        }
+    }
+
+    /** Lit les calques d'une page. Retourne null si aucun n'est enregistré (ancien projet). */
+    public LayerSet readLayers(Project p, int index, int width, int height) throws IOException {
+        File jf = layersJson(p, index);
+        if (!jf.exists()) {
+            return null;
+        }
+        try {
+            JSONObject root = new JSONObject(readText(jf));
+            JSONArray arr = root.getJSONArray("layers");
+            LayerSet set = new LayerSet();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject lo = arr.getJSONObject(i);
+                File f = new File(projectDir(p), lo.getString("file"));
+                if (!f.exists()) {
+                    continue;
+                }
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                o.inMutable = true;
+                Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+                if (bmp == null) {
+                    continue;
+                }
+                if (bmp.getWidth() != width || bmp.getHeight() != height) {
+                    Bitmap fixed = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                    new Canvas(fixed).drawBitmap(bmp, 0f, 0f, null);
+                    bmp.recycle();
+                    bmp = fixed;
+                }
+                DrawingLayer l = new DrawingLayer(
+                        lo.optString("id", "layer_" + (i + 1)),
+                        lo.optString("name", "Calque " + (i + 1)),
+                        bmp);
+                l.visible = lo.optBoolean("visible", true);
+                l.locked = lo.optBoolean("locked", false);
+                l.alphaLocked = lo.optBoolean("alphaLocked", false);
+                l.setOpacity(lo.optInt("opacity", 255));
+                l.blendMode = lo.optInt("blendMode", 0);
+                set.layers.add(l);
+            }
+            if (set.layers.isEmpty()) {
+                return null;
+            }
+            set.selected = Math.max(0, Math.min(root.optInt("selected", 0),
+                    set.layers.size() - 1));
+            return set;
+        } catch (org.json.JSONException e) {
+            return null;
+        } catch (OutOfMemoryError e) {
+            throw new IOException("Mémoire insuffisante");
         }
     }
 }

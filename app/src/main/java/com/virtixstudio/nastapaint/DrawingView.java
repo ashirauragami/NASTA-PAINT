@@ -670,6 +670,7 @@ public class DrawingView extends View {
             }
 
             paint.setAlpha(layer.opacity);
+            paint.setXfermode(layer.xfermode());
             canvas.drawBitmap(layer.bitmap, 0f, 0f, paint);
         }
 
@@ -782,6 +783,7 @@ public class DrawingView extends View {
             }
 
             paint.setAlpha(layer.opacity);
+            paint.setXfermode(layer.xfermode());
             canvas.drawBitmap(layer.bitmap, 0f, 0f, paint);
         }
 
@@ -1596,5 +1598,157 @@ storePair(event, skipIndex);
             rebuildLayer(id);
         }
         invalidate();
+    }
+
+    // =========================================================
+    // SAUVEGARDE / CHARGEMENT DES CALQUES
+    // =========================================================
+
+    /** Charge une page avec tous ses calques (ordre : bas vers haut). */
+    public void setPageLayers(List<DrawingLayer> loaded, int selected,
+                              int width, int height, int pageIndex) {
+        cancelAutoTrace();
+        releaseLayers();
+
+        pageW = width;
+        pageH = height;
+        logPage = pageIndex;
+
+        if (loaded != null) {
+            for (DrawingLayer src : loaded) {
+                if (src == null || !src.isValid()) {
+                    continue;
+                }
+                addLayerInternal(src.id, src.name, src.bitmap);
+                DrawingLayer l = layers.get(layers.size() - 1);
+                l.visible = src.visible;
+                l.locked = src.locked;
+                l.alphaLocked = src.alphaLocked;
+                l.setOpacity(src.opacity);
+                l.blendMode = src.blendMode;
+            }
+        }
+        if (layers.isEmpty()) {
+            addLayerInternal("layer_1", "Calque 1",
+                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888));
+        }
+
+        selectedLayer = Math.max(0, Math.min(selected, layers.size() - 1));
+        strokes.clear();
+        redoStack.clear();
+        pendingLog.clear();
+        current = null;
+        mode = MODE_NONE;
+        dirty = false;
+
+        fitToView();
+        invalidate();
+    }
+
+    /** Copie indépendante de tous les calques, pour enregistrer sans bloquer le dessin. */
+    public List<DrawingLayer> snapshotLayers() {
+        try {
+            List<DrawingLayer> out = new ArrayList<>();
+            for (DrawingLayer l : layers) {
+                DrawingLayer c = l.duplicate(l.id, l.name);
+                if (c == null) {
+                    continue;
+                }
+                c.locked = l.locked;
+                out.add(c);
+            }
+            return out;
+        } catch (OutOfMemoryError e) {
+            return null;
+        }
+    }
+
+    // =========================================================
+    // OPTIONS SUPPLÉMENTAIRES DES CALQUES
+    // =========================================================
+
+    public boolean setLayerBlendMode(int index, int mode) {
+        if (!validLayer(index)) {
+            return false;
+        }
+        layers.get(index).blendMode = Math.max(0, mode);
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    private void dropStrokesOf(String id) {
+        java.util.Iterator<Stroke> it = strokes.iterator();
+        while (it.hasNext()) {
+            if (id.equals(it.next().layerId)) {
+                it.remove();
+            }
+        }
+        it = redoStack.iterator();
+        while (it.hasNext()) {
+            if (id.equals(it.next().layerId)) {
+                it.remove();
+            }
+        }
+    }
+
+    /** Efface tout le contenu d'un calque (non annulable). */
+    public boolean clearLayer(int index) {
+        if (!validLayer(index) || current != null) {
+            return false;
+        }
+        DrawingLayer layer = layers.get(index);
+        if (layer.locked || !layer.isValid()) {
+            return false;
+        }
+        dropStrokesOf(layer.id);
+        layer.bitmap.eraseColor(Color.TRANSPARENT);
+        Bitmap base = baseBitmaps.get(layer.id);
+        if (base != null && !base.isRecycled()) {
+            base.eraseColor(Color.TRANSPARENT);
+        }
+        pendingLog.add(simpleEvent("layer_clear"));
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    /** Fusionne le calque avec celui du dessous (non annulable). */
+    public boolean mergeLayerDown(int index) {
+        if (!validLayer(index) || index < 1 || current != null) {
+            return false;
+        }
+        DrawingLayer top = layers.get(index);
+        DrawingLayer low = layers.get(index - 1);
+        if (!top.isValid() || !low.isValid() || low.locked) {
+            return false;
+        }
+        if (top.visible) {
+            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+            p.setAlpha(top.opacity);
+            p.setXfermode(top.xfermode());
+            new Canvas(low.bitmap).drawBitmap(top.bitmap, 0f, 0f, p);
+        }
+        Bitmap newBase = low.bitmap.copy(Bitmap.Config.ARGB_8888, true);
+        if (newBase == null) {
+            return false;
+        }
+        dropStrokesOf(top.id);
+        dropStrokesOf(low.id);
+        Bitmap oldBase = baseBitmaps.put(low.id, newBase);
+        if (oldBase != null && !oldBase.isRecycled()) {
+            oldBase.recycle();
+        }
+        Bitmap topBase = baseBitmaps.remove(top.id);
+        if (topBase != null && !topBase.isRecycled()) {
+            topBase.recycle();
+        }
+        layers.remove(index);
+        top.release();
+        selectedLayer = index - 1;
+        pendingLog.add(simpleEvent("layer_merge"));
+        markChanged();
+        invalidate();
+        return true;
     }
 }
