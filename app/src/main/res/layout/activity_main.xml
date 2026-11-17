@@ -12,6 +12,15 @@
         android:paddingTop="24dp"
         android:paddingEnd="20dp">
 
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_logo_frame"
+            android:padding="3dp"
+            android:scaleType="fitCenter"
+            android:src="@mipmap/nasta_icon" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -28,6 +37,12 @@
             android:text="@string/studio_name"
             android:textColor="@color/dim"
             android:textSize="12sp" />
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:src="@drawable/crack_line" />
 
         <ScrollView
             android:id="@+id/projectScroll"
