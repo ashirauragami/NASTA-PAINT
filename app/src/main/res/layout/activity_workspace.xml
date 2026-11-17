@@ -67,8 +67,8 @@
             <ImageButton
                 android:id="@+id/btnUndo"
                 style="@style/BtnTool"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
                 android:contentDescription="Annuler"
                 android:padding="9dp"
                 android:scaleType="fitCenter"
@@ -77,8 +77,8 @@
             <ImageButton
                 android:id="@+id/btnRedo"
                 style="@style/BtnTool"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
                 android:layout_marginTop="8dp"
                 android:contentDescription="Rétablir"
                 android:padding="9dp"
@@ -89,8 +89,8 @@
         <ImageButton
             android:id="@+id/btnToggleBars"
             style="@style/BtnTool"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:layout_gravity="top|end"
             android:layout_marginStart="8dp"
             android:layout_marginTop="60dp"
@@ -120,9 +120,10 @@
 
                 <ImageButton
                     android:id="@+id/menuFill"
+            android:alpha="0.65"
                     style="@style/BtnTool"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_margin="3dp"
                     android:contentDescription="Remplissage"
                     android:padding="8dp"
@@ -131,9 +132,10 @@
 
                 <ImageButton
                     android:id="@+id/menuBlur"
+            android:alpha="0.65"
                     style="@style/BtnTool"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_margin="3dp"
                     android:contentDescription="Flou"
                     android:padding="8dp"
@@ -142,9 +144,10 @@
 
                 <ImageButton
                     android:id="@+id/menuSmudge"
+            android:alpha="0.65"
                     style="@style/BtnTool"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_margin="3dp"
                     android:contentDescription="Estompe"
                     android:padding="8dp"
@@ -159,9 +162,10 @@
 
                 <ImageButton
                     android:id="@+id/menuAuto"
+            android:alpha="0.65"
                     style="@style/BtnTool"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_margin="3dp"
                     android:contentDescription="Tracé automatique"
                     android:padding="8dp"
@@ -170,9 +174,10 @@
 
                 <ImageButton
                     android:id="@+id/menuLasso"
+            android:alpha="0.65"
                     style="@style/BtnTool"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_margin="3dp"
                     android:contentDescription="Lasso"
                     android:padding="8dp"
@@ -181,9 +186,10 @@
 
                 <ImageButton
                     android:id="@+id/menuEraser"
+            android:alpha="0.65"
                     style="@style/BtnTool"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_margin="3dp"
                     android:contentDescription="Gomme"
                     android:padding="8dp"
@@ -198,9 +204,10 @@
 
                 <ImageButton
                     android:id="@+id/menuText"
+            android:alpha="0.65"
                     style="@style/BtnTool"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_margin="3dp"
                     android:contentDescription="Texte"
                     android:padding="8dp"
@@ -413,7 +420,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="58dp"
+        android:layout_height="44dp"
         android:background="@color/surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -422,9 +429,10 @@
 
         <ImageButton
             android:id="@+id/btnSwap"
+            android:alpha="0.65"
             style="@style/BtnTool"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="32dp"
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
@@ -435,9 +443,10 @@
 
         <ImageButton
             android:id="@+id/btnBrush"
+            android:alpha="0.65"
             style="@style/BtnTool"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="32dp"
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
@@ -446,9 +455,10 @@
 
         <ImageButton
             android:id="@+id/btnPen"
+            android:alpha="0.65"
             style="@style/BtnTool"
             android:layout_width="0dp"
-            android:layout_height="50dp"
+            android:layout_height="38dp"
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1.3"
@@ -462,7 +472,7 @@
             android:id="@+id/btnClear"
             style="@style/BtnTool"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="32dp"
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
@@ -473,9 +483,10 @@
 
         <ImageButton
             android:id="@+id/btnLayers"
+            android:alpha="0.65"
             style="@style/BtnTool"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="32dp"
             android:layout_marginStart="3dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
