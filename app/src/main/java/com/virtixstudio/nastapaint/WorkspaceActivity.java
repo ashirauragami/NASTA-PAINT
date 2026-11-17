@@ -187,6 +187,7 @@ public class WorkspaceActivity extends Activity {
         });
 
         btnClear.setOnClickListener(v -> confirmClear());
+        findViewById(R.id.btnSwap).setOnClickListener(v -> selectTool(currentTool == T_ERASER ? T_PEN : T_ERASER));
         findViewById(R.id.btnBrush).setOnClickListener(v -> WorkspaceDialogs.showBrushes(this, drawingView));
         findViewById(R.id.btnLayers).setOnClickListener(v -> WorkspaceDialogs.showLayers(this, drawingView));
 

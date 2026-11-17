@@ -44,8 +44,6 @@
             android:layout_marginEnd="8dp"
             android:contentDescription="Image de référence"
             android:src="@drawable/ic_image" />
-
-
     </LinearLayout>
 
     <FrameLayout
@@ -87,6 +85,7 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_t_redo" />
         </LinearLayout>
+
         <ImageButton
             android:id="@+id/btnToggleBars"
             style="@style/BtnTool"
@@ -101,6 +100,114 @@
             android:padding="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_toggle_bars" />
+
+        <LinearLayout
+            android:id="@+id/toolMenu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="6dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/menuFill"
+                    style="@style/BtnTool"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_margin="3dp"
+                    android:contentDescription="Remplissage"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_t_fill" />
+
+                <ImageButton
+                    android:id="@+id/menuBlur"
+                    style="@style/BtnTool"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_margin="3dp"
+                    android:contentDescription="Flou"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_t_blur" />
+
+                <ImageButton
+                    android:id="@+id/menuSmudge"
+                    style="@style/BtnTool"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_margin="3dp"
+                    android:contentDescription="Estompe"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_t_smudge" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/menuAuto"
+                    style="@style/BtnTool"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_margin="3dp"
+                    android:contentDescription="Tracé automatique"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_t_auto" />
+
+                <ImageButton
+                    android:id="@+id/menuLasso"
+                    style="@style/BtnTool"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_margin="3dp"
+                    android:contentDescription="Lasso"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_t_lasso" />
+
+                <ImageButton
+                    android:id="@+id/menuEraser"
+                    style="@style/BtnTool"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_margin="3dp"
+                    android:contentDescription="Gomme"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_t_eraser" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/menuText"
+                    style="@style/BtnTool"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_margin="3dp"
+                    android:contentDescription="Texte"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_t_text" />
+            </LinearLayout>
+        </LinearLayout>
     </FrameLayout>
 
     <LinearLayout
@@ -140,248 +247,6 @@
             android:text="@string/arrow_next"
             android:textSize="20sp" />
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/toolMenu"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@color/surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
-        android:visibility="gone">
-
-        <ImageButton
-            android:id="@+id/menuBlur"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Flou"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_blur" />
-
-        <ImageButton
-            android:id="@+id/menuFill"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Remplissage"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_fill" />
-
-        <ImageButton
-            android:id="@+id/menuLasso"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Lasso"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_lasso" />
-
-        <ImageButton
-            android:id="@+id/menuSmudge"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Estompe"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_smudge" />
-
-        <ImageButton
-            android:id="@+id/menuEraser"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Gomme"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_eraser" />
-
-        <ImageButton
-            android:id="@+id/menuAuto"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Tracé automatique"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_auto" />
-
-        <ImageButton
-            android:id="@+id/menuText"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Texte"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_text" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@color/surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp">
-
-        <ImageButton
-            android:id="@+id/btnPen"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Stylo"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_pen" />
-
-        <ImageButton
-            android:visibility="gone"
-            android:id="@+id/btnClear"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Effacer tout"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_trash" />
-
-        <ImageButton
-            android:id="@+id/btnBrush"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Pinceaux"
-            android:src="@drawable/ic_brush" />
-
-        <ImageButton
-            android:id="@+id/btnLayers"
-            style="@style/BtnTool"
-            android:layout_width="0dp"
-            android:layout_height="38dp"
-            android:layout_marginStart="3dp"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:contentDescription="Calques"
-            android:src="@drawable/ic_layers" />
-    </LinearLayout>
-
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@color/surface"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:id="@+id/colorRow"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp" />
-    </HorizontalScrollView>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:background="@color/surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp">
-
-        <TextView
-            style="@style/FormLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/label_size" />
-
-        <SeekBar
-            android:id="@+id/seekSize"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:max="79" />
-
-        <TextView
-            android:id="@+id/textSize"
-            android:layout_width="56dp"
-            android:layout_height="wrap_content"
-            android:gravity="end"
-            android:textColor="@color/white"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:background="@color/surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp">
-
-        <TextView
-            style="@style/FormLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Opacité" />
-
-        <SeekBar
-            android:id="@+id/seekOpacity"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:max="100" />
-
-        <TextView
-            android:id="@+id/textOpacity"
-            android:layout_width="56dp"
-            android:layout_height="wrap_content"
-            android:gravity="end"
-            android:textColor="@color/white"
-            android:textSize="13sp" />
-    </LinearLayout>
-
 
     <LinearLayout
         android:id="@+id/fillBar"
@@ -473,6 +338,149 @@
                 android:textColor="@color/white"
                 android:textSize="13sp" />
         </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg"
+        android:orientation="vertical"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="120dp">
+
+            <TextView
+                android:id="@+id/textSize"
+                android:layout_width="56dp"
+                android:layout_height="wrap_content"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+
+            <SeekBar
+                android:id="@+id/seekSize"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="79" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="120dp">
+
+            <TextView
+                android:id="@+id/textOpacity"
+                android:layout_width="56dp"
+                android:layout_height="wrap_content"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+
+            <SeekBar
+                android:id="@+id/seekOpacity"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="100" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@color/surface"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/colorRow"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp" />
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:background="@color/surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
+
+        <ImageButton
+            android:id="@+id/btnSwap"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Stylo / Gomme"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_swap" />
+
+        <ImageButton
+            android:id="@+id/btnBrush"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Pinceaux"
+            android:src="@drawable/ic_brush" />
+
+        <ImageButton
+            android:id="@+id/btnPen"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1.3"
+            android:contentDescription="Stylo"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_pen" />
+
+        <ImageButton
+            android:visibility="gone"
+            android:id="@+id/btnClear"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Effacer tout"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_trash" />
+
+        <ImageButton
+            android:id="@+id/btnLayers"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Calques"
+            android:src="@drawable/ic_layers" />
     </LinearLayout>
 
 </LinearLayout>
