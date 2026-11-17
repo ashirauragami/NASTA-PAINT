@@ -155,6 +155,7 @@ public class WorkspaceActivity extends Activity {
 
     private void setupButtons() {
         findViewById(R.id.btnBack).setOnClickListener(v -> onBackPressed());
+        setupToggleBars();
 
         btnPen.setOnClickListener(v -> {
             selectTool(T_PEN);
@@ -588,6 +589,39 @@ public class WorkspaceActivity extends Activity {
             @Override
             public void onStopTrackingTouch(SeekBar bar) {
                 saveToolSettings(prefs);
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Masquer / afficher les barres d'outils
+    // ------------------------------------------------------------------
+
+    private boolean barsHidden = false;
+    private int[] barStates;
+
+    private void setupToggleBars() {
+        findViewById(R.id.btnToggleBars).setOnClickListener(v -> {
+            final View holder = (View) drawingView.getParent();
+            final android.view.ViewGroup root = (android.view.ViewGroup) holder.getParent();
+            if (!barsHidden) {
+                barStates = new int[root.getChildCount()];
+                for (int i = 0; i < root.getChildCount(); i++) {
+                    View c = root.getChildAt(i);
+                    barStates[i] = c.getVisibility();
+                    if (c != holder) {
+                        c.setVisibility(View.GONE);
+                    }
+                }
+                barsHidden = true;
+            } else {
+                for (int i = 0; i < root.getChildCount(); i++) {
+                    View c = root.getChildAt(i);
+                    if (c != holder && barStates != null && i < barStates.length) {
+                        c.setVisibility(barStates[i]);
+                    }
+                }
+                barsHidden = false;
             }
         });
     }
