@@ -1,0 +1,384 @@
+package com.virtixstudio.nastapaint;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PointF;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Diviseur de cases (comme Ibis Paint) : un trait coupe une case en deux. */
+final class PanelTool {
+
+    private static PanelTool current;
+
+    private final Activity a;
+    private final DrawingView dv;
+    private final float density;
+    private int[] vals = new int[3]; // contour, gouttière, marge
+    private ArrayList<ArrayList<PointF>> cases = new ArrayList<>();
+    private final ArrayList<ArrayList<ArrayList<PointF>>> history = new ArrayList<>();
+    private DrawingLayer layer;
+    private LinearLayout bar;
+    private float sx, sy;
+    private boolean multi;
+
+    static void start(Activity a, DrawingView dv) {
+        if (dv.importPageW() <= 0 || dv.importPageH() <= 0) {
+            Toast.makeText(a, "Page non prête.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (current != null) {
+            current.finish();
+        }
+        current = new PanelTool(a, dv);
+        current.showSettings();
+    }
+
+    private PanelTool(Activity a, DrawingView dv) {
+        this.a = a;
+        this.dv = dv;
+        this.density = a.getResources().getDisplayMetrics().density;
+    }
+
+    private int dp(int v) {
+        return (int) (v * density + 0.5f);
+    }
+
+    // ---------------- Réglages ----------------
+
+    private void showSettings() {
+        int w = dv.importPageW();
+        vals[0] = Math.max(3, w / 300);
+        vals[1] = Math.max(8, w / 60);
+        vals[2] = Math.max(10, w / 20);
+
+        LinearLayout root = new LinearLayout(a);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(20), dp(12), dp(20), 0);
+        addSeek(root, "Épaisseur du contour", Math.max(10, w / 60), 0);
+        addSeek(root, "Largeur de gouttière", Math.max(20, w / 12), 1);
+        addSeek(root, "Marge de la page", Math.max(40, w / 6), 2);
+
+        new AlertDialog.Builder(a)
+                .setTitle("Diviseur de cases")
+                .setView(root)
+                .setNegativeButton("Annuler", (d, i) -> current = null)
+                .setPositiveButton("Créer", (d, i) -> begin())
+                .show();
+    }
+
+    private void addSeek(LinearLayout root, final String label, int max, final int slot) {
+        final TextView t = new TextView(a);
+        t.setTextColor(0xFF9E9E9E);
+        t.setText(label + " : " + vals[slot] + " px");
+        t.setPadding(0, dp(10), 0, 0);
+        root.addView(t);
+        SeekBar s = new SeekBar(a);
+        s.setMax(max);
+        s.setProgress(Math.min(vals[slot], max));
+        s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int p, boolean user) {
+                vals[slot] = (slot == 0) ? Math.max(1, p) : p;
+                t.setText(label + " : " + vals[slot] + " px");
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar sb) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar sb) { }
+        });
+        root.addView(s);
+    }
+
+    // ---------------- Démarrage ----------------
+
+    private void begin() {
+        int w = dv.importPageW();
+        int h = dv.importPageH();
+        int m = Math.min(vals[2], Math.min(w, h) / 3);
+        ArrayList<PointF> r = new ArrayList<>();
+        r.add(new PointF(m, m));
+        r.add(new PointF(w - m, m));
+        r.add(new PointF(w - m, h - m));
+        r.add(new PointF(m, h - m));
+        cases.clear();
+        history.clear();
+        layer = null;
+        cases.add(r);
+        render();
+        arm();
+        showBar();
+        Toast.makeText(a, "Trace un trait à travers une case pour la couper.",
+                Toast.LENGTH_LONG).show();
+    }
+
+    // ---------------- Dessin du calque ----------------
+
+    private void render() {
+        int w = dv.importPageW();
+        int h = dv.importPageH();
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setColor(0xFF000000);
+        p.setStrokeWidth(vals[0]);
+        p.setStrokeJoin(Paint.Join.MITER);
+        for (ArrayList<PointF> poly : cases) {
+            Path path = new Path();
+            for (int i = 0; i < poly.size(); i++) {
+                PointF q = poly.get(i);
+                if (i == 0) {
+                    path.moveTo(q.x, q.y);
+                } else {
+                    path.lineTo(q.x, q.y);
+                }
+            }
+            path.close();
+            c.drawPath(path, p);
+        }
+        if (layer != null) {
+            List<DrawingLayer> ls = dv.getLayers();
+            int idx = ls.indexOf(layer);
+            if (idx >= 0) {
+                dv.deleteLayer(idx);
+            }
+        }
+        if (dv.addImageLayer("Cases", bmp)) {
+            layer = dv.getSelectedLayer();
+        } else {
+            Toast.makeText(a, "Impossible de créer le calque Cases.",
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    // ---------------- Toucher ----------------
+
+    private void arm() {
+        dv.setOnTouchListener((v, e) -> {
+            int act = e.getActionMasked();
+            if (e.getPointerCount() > 1 || act == MotionEvent.ACTION_POINTER_DOWN
+                    || act == MotionEvent.ACTION_POINTER_UP) {
+                multi = true;
+            }
+            if (multi) {
+                dv.onTouchEvent(e);
+                if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
+                    multi = false;
+                }
+                return true;
+            }
+            if (act == MotionEvent.ACTION_DOWN) {
+                sx = e.getX();
+                sy = e.getY();
+            } else if (act == MotionEvent.ACTION_UP) {
+                cut(sx, sy, e.getX(), e.getY());
+            }
+            return true;
+        });
+    }
+
+    private float[] toPage(float x0, float y0, float x1, float y1) {
+        Matrix m = dv.importViewMatrix();
+        if (m == null) {
+            return null;
+        }
+        int w = dv.importPageW();
+        int h = dv.importPageH();
+        float[] p = {x0, y0, x1, y1};
+        Matrix inv = new Matrix();
+        if (m.invert(inv)) {
+            inv.mapPoints(p);
+            float mx = (p[0] + p[2]) / 2f;
+            float my = (p[1] + p[3]) / 2f;
+            if (mx >= 0 && my >= 0 && mx < w && my < h) {
+                return p;
+            }
+        }
+        float[] f = {x0, y0, x1, y1};
+        m.mapPoints(f);
+        float fx = (f[0] + f[2]) / 2f;
+        float fy = (f[1] + f[3]) / 2f;
+        if (fx >= 0 && fy >= 0 && fx < w && fy < h) {
+            return f;
+        }
+        return p;
+    }
+
+    private void cut(float vx0, float vy0, float vx1, float vy1) {
+        if (Math.hypot(vx1 - vx0, vy1 - vy0) < dp(24)) {
+            return;
+        }
+        float[] p = toPage(vx0, vy0, vx1, vy1);
+        if (p == null) {
+            return;
+        }
+        float x0 = p[0], y0 = p[1], x1 = p[2], y1 = p[3];
+        float mx = (x0 + x1) / 2f;
+        float my = (y0 + y1) / 2f;
+        float dx = x1 - x0;
+        float dy = y1 - y0;
+        double ang = Math.abs(Math.toDegrees(Math.atan2(dy, dx)));
+        if (ang < 4 || ang > 176) {
+            dx = 1;
+            dy = 0;
+        } else if (Math.abs(ang - 90) < 4) {
+            dx = 0;
+            dy = 1;
+        }
+        float len = (float) Math.hypot(dx, dy);
+        if (len == 0) {
+            return;
+        }
+        float nx = -dy / len;
+        float ny = dx / len;
+
+        int idx = -1;
+        for (int i = 0; i < cases.size(); i++) {
+            if (contains(cases.get(i), x0, y0)) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx < 0) {
+            for (int i = 0; i < cases.size(); i++) {
+                if (contains(cases.get(i), mx, my)) {
+                    idx = i;
+                    break;
+                }
+            }
+        }
+        if (idx < 0) {
+            Toast.makeText(a, "Trace dans une case.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        ArrayList<PointF> src = cases.get(idx);
+        float off = vals[1] / 2f;
+        ArrayList<PointF> pa = clip(src, mx, my, nx, ny, off, 1);
+        ArrayList<PointF> pb = clip(src, mx, my, nx, ny, off, -1);
+        if (area(pa) < 400 || area(pb) < 400) {
+            Toast.makeText(a, "Le trait doit traverser la case.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        history.add(deepCopy(cases));
+        cases.set(idx, pa);
+        cases.add(idx + 1, pb);
+        render();
+    }
+
+    // ---------------- Géométrie ----------------
+
+    private static ArrayList<PointF> clip(List<PointF> poly, float ax, float ay,
+                                          float nx, float ny, float off, int sign) {
+        ArrayList<PointF> out = new ArrayList<>();
+        int n = poly.size();
+        for (int i = 0; i < n; i++) {
+            PointF p = poly.get(i);
+            PointF q = poly.get((i + 1) % n);
+            float fp = sign * ((p.x - ax) * nx + (p.y - ay) * ny) - off;
+            float fq = sign * ((q.x - ax) * nx + (q.y - ay) * ny) - off;
+            if (fp >= 0) {
+                out.add(new PointF(p.x, p.y));
+            }
+            if ((fp >= 0) != (fq >= 0)) {
+                float t = fp / (fp - fq);
+                out.add(new PointF(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t));
+            }
+        }
+        return out;
+    }
+
+    private static float area(List<PointF> poly) {
+        if (poly.size() < 3) {
+            return 0;
+        }
+        float s = 0;
+        for (int i = 0; i < poly.size(); i++) {
+            PointF p = poly.get(i);
+            PointF q = poly.get((i + 1) % poly.size());
+            s += p.x * q.y - q.x * p.y;
+        }
+        return Math.abs(s) / 2f;
+    }
+
+    private static boolean contains(List<PointF> poly, float x, float y) {
+        boolean in = false;
+        int n = poly.size();
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            PointF p = poly.get(i);
+            PointF q = poly.get(j);
+            if ((p.y > y) != (q.y > y)
+                    && x < (q.x - p.x) * (y - p.y) / (q.y - p.y) + p.x) {
+                in = !in;
+            }
+        }
+        return in;
+    }
+
+    private static ArrayList<ArrayList<PointF>> deepCopy(ArrayList<ArrayList<PointF>> src) {
+        ArrayList<ArrayList<PointF>> out = new ArrayList<>();
+        for (ArrayList<PointF> poly : src) {
+            ArrayList<PointF> c = new ArrayList<>();
+            for (PointF q : poly) {
+                c.add(new PointF(q.x, q.y));
+            }
+            out.add(c);
+        }
+        return out;
+    }
+
+    // ---------------- Barre Annuler / Terminer ----------------
+
+    private void showBar() {
+        ViewGroup content = (ViewGroup) a.findViewById(android.R.id.content);
+        bar = new LinearLayout(a);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        Button undo = new Button(a);
+        undo.setText("↩ Annuler coupe");
+        undo.setOnClickListener(v -> {
+            if (!history.isEmpty()) {
+                cases = history.remove(history.size() - 1);
+                render();
+            }
+        });
+        Button done = new Button(a);
+        done.setText("✓ Terminer");
+        done.setOnClickListener(v -> finish());
+        bar.addView(undo);
+        bar.addView(done);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        lp.topMargin = dp(80);
+        content.addView(bar, lp);
+    }
+
+    private void finish() {
+        dv.setOnTouchListener(null);
+        if (bar != null && bar.getParent() != null) {
+            ((ViewGroup) bar.getParent()).removeView(bar);
+        }
+        bar = null;
+        if (current == this) {
+            current = null;
+        }
+    }
+}
