@@ -32,6 +32,7 @@ public class SidePanel {
         this.activity = activity;
         this.density = activity.getResources().getDisplayMetrics().density;
         int screenW = activity.getResources().getDisplayMetrics().widthPixels;
+        int screenH = activity.getResources().getDisplayMetrics().heightPixels;
         this.panelWidth = (int) (screenW * 0.24f);
 
         overlay = new FrameLayout(activity);
@@ -45,12 +46,12 @@ public class SidePanel {
 
         panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.CENTER_HORIZONTAL);
+        panel.setGravity(Gravity.CENTER);
         panel.setBackgroundColor(0xFF1F1C17);
         panel.setPadding(dp(8), dp(16), dp(8), dp(6));
         panel.setTranslationX(-panelWidth);
         overlay.addView(panel, new FrameLayout.LayoutParams(
-                panelWidth, WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
+                panelWidth, (int) (screenH * 0.36f), Gravity.START | Gravity.CENTER_VERTICAL));
 
         scrim.setOnClickListener(v -> close());
         panel.setOnTouchListener(new View.OnTouchListener() {

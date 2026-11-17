@@ -627,6 +627,13 @@ public class WorkspaceActivity extends Activity {
 
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
+        sidePanel.addItem(R.drawable.ic_p_auto, "Dessin automatique", () -> findViewById(R.id.menuAuto).performClick());
+        sidePanel.addItem(R.drawable.ic_p_trame, "Remplissage de trame", () ->
+                ExtraTools.showTrame(this, drawingView));
+        sidePanel.addItem(R.drawable.ic_p_filter, "Filtres", () ->
+                ExtraTools.showFilters(this, drawingView));
+        sidePanel.addItem(R.drawable.ic_p_onoma, "Onomatopée", () ->
+                ExtraTools.showOnomatopees(this, importer));
 
         final View edge = findViewById(R.id.edgeSwipe);
         final float threshold = dp(48);
