@@ -147,16 +147,22 @@ decorateManga(item, thumb, p, d);
             btnEdit.setOnClickListener(v -> openProject(p));
             btnTime.setOnClickListener(v -> startTimelapse(p));
             btnMenu.setOnClickListener(v -> showMenu(btnMenu, p));
-            item.setOnClickListener(v -> {
-                if (p.key().equals(selectedKey)) {
-                    openPreview(p);
-                } else {
-                    selectedKey = p.key();
-                    applySelection();
-                }
-            });
+            item.setOnClickListener(v -> openProject(p));
             item.setOnLongClickListener(v -> {
-                confirmDelete(p);
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                        .setTitle(p.title)
+                        .setItems(new String[]{"Aperçu", "Time-lapse", "Autres options", "Supprimer"}, (dlg, which) -> {
+                            if (which == 0) {
+                                openPreview(p);
+                            } else if (which == 1) {
+                                startTimelapse(p);
+                            } else if (which == 2) {
+                                showMenu(v, p);
+                            } else {
+                                confirmDelete(p);
+                            }
+                        })
+                        .show();
                 return true;
             });
 
@@ -319,6 +325,9 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
     }
 
     private void applySelection() {
+        if (true) {
+            return;
+        }
         for (int r = 0; r < projectList.getChildCount(); r++) {
             View rowView = projectList.getChildAt(r);
             if (!(rowView instanceof LinearLayout)) { continue; }
