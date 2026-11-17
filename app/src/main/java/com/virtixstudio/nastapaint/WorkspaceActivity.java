@@ -142,6 +142,7 @@ public class WorkspaceActivity extends Activity {
         ColorPickerDialog.setup(this, colorRow, drawingView, selectedColor, () -> selectTool(T_PEN));
         setupSizeSlider();
         setupFillBar();
+        setupSidePanel();
 
         currentPage = Math.max(0, Math.min(project.currentPage, project.pageCount - 1));
         if (!loadPage(currentPage)) {
@@ -451,6 +452,9 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (sidePanel != null && sidePanel.closeIfOpen()) {
+            return;
+        }
         if (importer != null && importer.isActive()) {
             importer.cancel();
             return;
