@@ -27,10 +27,5 @@
         android:textSize="18sp"
         android:textStyle="bold" />
 
-    <ImageView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:src="@drawable/crack_line" />
 
 </LinearLayout>

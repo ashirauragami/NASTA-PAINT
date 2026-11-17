@@ -267,6 +267,7 @@
             android:src="@drawable/ic_t_pen" />
 
         <ImageButton
+            android:visibility="gone"
             android:id="@+id/btnClear"
             style="@style/BtnTool"
             android:layout_width="0dp"
