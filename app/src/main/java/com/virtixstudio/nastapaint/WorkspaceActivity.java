@@ -77,8 +77,6 @@ public class WorkspaceActivity extends Activity {
     private SeekBar seekSize;
     private SeekBar seekOpacity;
     private TextView textOpacity;
-    private SeekBar seekOpacity;
-    private TextView textOpacity;
 
     private int selectedColor = Color.BLACK;
     private int currentTool = T_PEN;
@@ -592,27 +590,5 @@ public class WorkspaceActivity extends Activity {
                 saveToolSettings(prefs);
             }
         });
-    }
-
-    /** Affiche sur les curseurs les valeurs de l'outil actif. */
-    private void refreshToolSliders() {
-        if (seekSize == null || seekOpacity == null || drawingView == null) {
-            return;
-        }
-        int px = Math.round(drawingView.getToolSize());
-        int pct = Math.max(1, Math.round(drawingView.getToolOpacity() * 100f / 255f));
-        seekSize.setProgress(Math.max(0, px - 1));
-        textSize.setText(getString(R.string.size_value, px));
-        seekOpacity.setProgress(pct);
-        textOpacity.setText(pct + " %");
-    }
-
-    private void saveToolSettings(android.content.SharedPreferences prefs) {
-        prefs.edit()
-                .putFloat("pen_size", drawingView.getPenSize())
-                .putInt("pen_op", drawingView.getPenOpacity())
-                .putFloat("er_size", drawingView.getEraserSize())
-                .putInt("er_op", drawingView.getEraserOpacity())
-                .apply();
     }
 }
