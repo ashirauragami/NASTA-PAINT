@@ -33,6 +33,7 @@ final class BrushPicker {
         final int ph = Math.round(100 * d);
         final LruCache<Integer, Bitmap> cache = new LruCache<>(40);
         final AlertDialog[] dlg = new AlertDialog[1];
+        final int sel = view.getBrush() + 1;
 
         GridView grid = new GridView(a);
         grid.setNumColumns(2);
@@ -91,6 +92,7 @@ final class BrushPicker {
                 }
                 img.setImageBitmap(bmp);
                 name.setText(i == 0 ? "Stylo lisse (classique)" : all.get(i - 1).name);
+                cell.setBackgroundColor(i == sel ? 0x66B3392B : 0);
                 return cell;
             }
         });
@@ -108,6 +110,7 @@ final class BrushPicker {
                 .setNegativeButton("Fermer", null)
                 .create();
         dlg[0].show();
+        grid.post(() -> grid.setSelection(sel));
     }
 
     /** Dessine un trait en S avec le pinceau demandé (null = stylo lisse). */
