@@ -35,6 +35,7 @@ public class ImageImporter {
     private final DrawingView drawing;
     private FrameLayout overlay;
     private TransformView transformView;
+    private String pendingName;
 
     public ImageImporter(Activity activity, DrawingView drawing) {
         this.activity = activity;
@@ -58,6 +59,7 @@ public class ImageImporter {
     }
 
     public void start() {
+        pendingName = null;
         if (drawing.importPageW() <= 0 || drawing.importPageH() <= 0) {
             return;
         }
@@ -287,7 +289,7 @@ public class ImageImporter {
         try {
             result = transformView.render();
             added = drawing.addImageLayer(
-                    "Image " + (drawing.getLayers().size() + 1), result);
+                    (pendingName != null ? pendingName : "Image ") + (drawing.getLayers().size() + 1), result);
         } catch (OutOfMemoryError e) {
             added = false;
         }
@@ -674,5 +676,14 @@ public class ImageImporter {
             }
             return out;
         }
+    }
+
+    /** Affiche directement une image déjà prête (ex. un texte) avec le cadre de transformation. */
+    public void startWithBitmap(Bitmap bmp, String name) {
+        if (bmp == null) {
+            return;
+        }
+        pendingName = name;
+        show(bmp);
     }
 }

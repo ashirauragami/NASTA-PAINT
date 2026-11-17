@@ -74,6 +74,7 @@ public class WorkspaceActivity extends Activity {
     private LinearLayout colorRow;
     private LinearLayout toolMenu;
     private final ImageButton[] menuButtons = new ImageButton[MENU_IDS.length];
+    private TextTool textTool;
     private SeekBar seekSize;
     private SeekBar seekOpacity;
     private TextView textOpacity;
@@ -195,6 +196,11 @@ public class WorkspaceActivity extends Activity {
         findViewById(R.id.btnReference).setOnClickListener(v -> reference.onClick());
         findViewById(R.id.btnReference).setVisibility(View.GONE);
         importer = new ImageImporter(this, drawingView);
+        textTool = new TextTool(this, drawingView, importer);
+        findViewById(R.id.menuText).setOnClickListener(v -> {
+            toolMenu.setVisibility(View.GONE);
+            textTool.start();
+        });
     }
 
     /** Retourne false si l'outil n'est pas encore disponible (l'outil actuel ne change pas). */
@@ -460,6 +466,9 @@ public class WorkspaceActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (importer != null) {
             importer.onActivityResult(requestCode, resultCode, data);
+        }
+        if (textTool != null) {
+            textTool.onActivityResult(requestCode, resultCode, data);
         }
         if (reference != null) {
             reference.onActivityResult(requestCode, resultCode, data);

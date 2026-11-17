@@ -1824,4 +1824,9 @@ storePair(event, skipIndex);
         eraserOp = Math.max(1, Math.min(255, eOp));
         applyToolValues();
     }
+
+    /** Couleur actuellement choisie pour dessiner. */
+    public int getToolColor() {
+        return color;
+    }
 }

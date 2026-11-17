@@ -226,6 +226,19 @@
             android:padding="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_t_auto" />
+
+        <ImageButton
+            android:id="@+id/menuText"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Texte"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_t_text" />
     </LinearLayout>
 
     <LinearLayout
