@@ -147,22 +147,9 @@ decorateManga(item, thumb, p, d);
             btnEdit.setOnClickListener(v -> openProject(p));
             btnTime.setOnClickListener(v -> startTimelapse(p));
             btnMenu.setOnClickListener(v -> showMenu(btnMenu, p));
-            item.setOnClickListener(v -> openProject(p));
+            item.setOnClickListener(v -> openPreview(p));
             item.setOnLongClickListener(v -> {
-                new android.app.AlertDialog.Builder(MainActivity.this)
-                        .setTitle(p.title)
-                        .setItems(new String[]{"Aperçu", "Time-lapse", "Autres options", "Supprimer"}, (dlg, which) -> {
-                            if (which == 0) {
-                                openPreview(p);
-                            } else if (which == 1) {
-                                startTimelapse(p);
-                            } else if (which == 2) {
-                                showMenu(v, p);
-                            } else {
-                                confirmDelete(p);
-                            }
-                        })
-                        .show();
+                confirmDelete(p);
                 return true;
             });
 
