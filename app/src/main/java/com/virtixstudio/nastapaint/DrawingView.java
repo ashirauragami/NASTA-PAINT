@@ -45,6 +45,7 @@ public class DrawingView extends View {
         float width;
         boolean eraser;
         int opacity = 255;
+        byte[] fillData;
         boolean clear;
         int brush = -1;
         int kind;
@@ -81,6 +82,8 @@ public class DrawingView extends View {
     private float size = 6f;
     private float penSz = 6f, eraserSz = 6f;
     private int penOp = 255, eraserOp = 255, toolOpacity = 255;
+    private int fillTolerance = 12, fillExpand = 1, fillGap = 0;
+    private boolean fillAllLayers = true;
 
     private final Matrix matrix = new Matrix();
     private final Matrix inverse = new Matrix();
@@ -1086,6 +1089,10 @@ storePair(event, skipIndex);
             return;
         }
 
+        if (stroke.kind == TOOL_FILL && !prepareFill(stroke, layer)) {
+            invalidate();
+            return;
+        }
         strokes.add(stroke);
         redoStack.clear();
 
@@ -1193,6 +1200,7 @@ storePair(event, skipIndex);
         copy.width = source.width;
         copy.eraser = source.eraser;
         copy.opacity = source.opacity;
+        copy.fillData = source.fillData;
         copy.clear = source.clear;
         copy.brush = source.brush;
         copy.kind = source.kind;
@@ -1351,7 +1359,11 @@ storePair(event, skipIndex);
                 break;
             case TOOL_FILL:
                 if (s.n >= 2) {
-                    ToolFx.fill(bitmap, s.pts[s.n - 2], s.pts[s.n - 1], s.color);
+                    if (s.fillData != null) {
+                        FillEngine.apply(bitmap, s.fillData, s.color, s.opacity);
+                    } else {
+                        ToolFx.fill(bitmap, s.pts[s.n - 2], s.pts[s.n - 1], s.color);
+                    }
                 }
                 break;
             case TOOL_LASSO:
@@ -1828,5 +1840,60 @@ storePair(event, skipIndex);
     /** Couleur actuellement choisie pour dessiner. */
     public int getToolColor() {
         return color;
+    }
+
+    // =========================================================
+    // REMPLISSAGE PRÉCIS
+    // =========================================================
+
+    public void setFillOptions(int tolerance, int expand, int gap, boolean allLayers) {
+        fillTolerance = Math.max(0, Math.min(100, tolerance));
+        fillExpand = Math.max(0, Math.min(5, expand));
+        fillGap = Math.max(0, Math.min(6, gap));
+        fillAllLayers = allLayers;
+    }
+
+    public boolean isFillToolActive() {
+        return tool == TOOL_FILL;
+    }
+
+    /** Calcule la zone à remplir une seule fois, au relâchement du doigt. */
+    private boolean prepareFill(Stroke stroke, DrawingLayer layer) {
+        if (stroke.n < 2 || !layer.isValid()) {
+            return false;
+        }
+        int sx = (int) Math.floor(stroke.pts[stroke.n - 2]);
+        int sy = (int) Math.floor(stroke.pts[stroke.n - 1]);
+        int w = pageW;
+        int h = pageH;
+        if (sx < 0 || sy < 0 || sx >= w || sy >= h
+                || layer.bitmap.getWidth() != w || layer.bitmap.getHeight() != h) {
+            return false;
+        }
+        Bitmap comp = null;
+        try {
+            int[] target = new int[w * h];
+            layer.bitmap.getPixels(target, 0, w, 0, 0, w, h);
+            int[] ref = target;
+            if (fillAllLayers) {
+                comp = renderComposite();
+                ref = new int[w * h];
+                comp.getPixels(ref, 0, w, 0, 0, w, h);
+            }
+            int tol = Math.round(fillTolerance * 2.55f);
+            byte[] data = FillEngine.compute(ref, target, w, h, sx, sy,
+                    tol, fillExpand, fillGap);
+            if (data == null) {
+                return false;
+            }
+            stroke.fillData = data;
+            return true;
+        } catch (OutOfMemoryError e) {
+            return false;
+        } finally {
+            if (comp != null) {
+                comp.recycle();
+            }
+        }
     }
 }

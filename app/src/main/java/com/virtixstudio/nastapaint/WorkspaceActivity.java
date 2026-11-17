@@ -141,6 +141,7 @@ public class WorkspaceActivity extends Activity {
         buildColors();
         ColorPickerDialog.setup(this, colorRow, drawingView, selectedColor, () -> selectTool(T_PEN));
         setupSizeSlider();
+        setupFillBar();
 
         currentPage = Math.max(0, Math.min(project.currentPage, project.pageCount - 1));
         if (!loadPage(currentPage)) {
@@ -536,6 +537,7 @@ public class WorkspaceActivity extends Activity {
         textSize.setText(getString(R.string.size_value, px));
         seekOpacity.setProgress(pct);
         textOpacity.setText(pct + " %");
+        updateFillBar();
     }
 
     private void saveToolSettings(android.content.SharedPreferences prefs) {
@@ -633,5 +635,80 @@ public class WorkspaceActivity extends Activity {
                 barsHidden = false;
             }
         });
+    }
+
+    // ------------------------------------------------------------------
+    // Réglages du remplissage
+    // ------------------------------------------------------------------
+
+    private View fillBar;
+    private SeekBar seekFillTol;
+    private SeekBar seekFillExp;
+    private TextView textFillTol;
+    private TextView textFillExp;
+    private android.widget.CheckBox chkFillAll;
+    private android.widget.CheckBox chkFillGap;
+
+    private void setupFillBar() {
+        final android.content.SharedPreferences prefs =
+                getSharedPreferences("nasta_tools", MODE_PRIVATE);
+        fillBar = findViewById(R.id.fillBar);
+        seekFillTol = findViewById(R.id.seekFillTol);
+        seekFillExp = findViewById(R.id.seekFillExp);
+        textFillTol = findViewById(R.id.textFillTol);
+        textFillExp = findViewById(R.id.textFillExp);
+        chkFillAll = findViewById(R.id.chkFillAll);
+        chkFillGap = findViewById(R.id.chkFillGap);
+
+        seekFillTol.setProgress(prefs.getInt("fill_tol", 12));
+        seekFillExp.setProgress(prefs.getInt("fill_exp", 1));
+        chkFillAll.setChecked(prefs.getBoolean("fill_all", true));
+        chkFillGap.setChecked(prefs.getInt("fill_gap", 0) > 0);
+        pushFillOptions(prefs);
+
+        SeekBar.OnSeekBarChangeListener l = new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    pushFillOptions(prefs);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+                pushFillOptions(prefs);
+            }
+        };
+        seekFillTol.setOnSeekBarChangeListener(l);
+        seekFillExp.setOnSeekBarChangeListener(l);
+        chkFillAll.setOnCheckedChangeListener((b, checked) -> pushFillOptions(prefs));
+        chkFillGap.setOnCheckedChangeListener((b, checked) -> pushFillOptions(prefs));
+    }
+
+    private void pushFillOptions(android.content.SharedPreferences prefs) {
+        int tol = seekFillTol.getProgress();
+        int exp = seekFillExp.getProgress();
+        int gap = chkFillGap.isChecked() ? 3 : 0;
+        boolean all = chkFillAll.isChecked();
+        textFillTol.setText(tol + " %");
+        textFillExp.setText(exp + " px");
+        drawingView.setFillOptions(tol, exp, gap, all);
+        prefs.edit()
+                .putInt("fill_tol", tol)
+                .putInt("fill_exp", exp)
+                .putInt("fill_gap", gap)
+                .putBoolean("fill_all", all)
+                .apply();
+    }
+
+    private void updateFillBar() {
+        if (fillBar == null || drawingView == null) {
+            return;
+        }
+        fillBar.setVisibility(drawingView.isFillToolActive() ? View.VISIBLE : View.GONE);
     }
 }
