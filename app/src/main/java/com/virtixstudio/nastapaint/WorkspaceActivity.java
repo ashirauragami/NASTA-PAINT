@@ -168,6 +168,10 @@ public class WorkspaceActivity extends Activity {
         setupButtons();
         buildColors();
         ColorPickerDialog.setup(this, colorRow, drawingView, selectedColor, () -> selectTool(T_PEN));
+        CircleControl.attach(this, drawingView, () -> {
+            saveToolSettings(getSharedPreferences("nasta_tools", MODE_PRIVATE));
+            refreshToolSliders();
+        });
         setupSizeSlider();
         setupFillBar();
         setupSidePanel();
