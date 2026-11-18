@@ -39,6 +39,7 @@ final class CircleControl extends View {
         dv = v;
         changed = r;
         d = a.getResources().getDisplayMetrics().density;
+        setAlpha(0.65f);
     }
 
     static void attach(Activity a, DrawingView dv, Runnable changed) {
