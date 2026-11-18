@@ -181,19 +181,72 @@ final class ExtraTools {
     private static final int[] T_PCT = {10, 20, 30, 50, 70, 30, 50, 30, 50};
 
     static void showTrame(final Activity a, final DrawingView dv) {
-        new AlertDialog.Builder(a)
+        final float d = a.getResources().getDisplayMetrics().density;
+        final int[] colors = new int[TRAMES.length];
+        java.util.Arrays.fill(colors, dv.getToolColor() | 0xFF000000);
+        final android.widget.ListView list = new android.widget.ListView(a);
+        final AlertDialog[] dlg = new AlertDialog[1];
+        list.setAdapter(new android.widget.BaseAdapter() {
+            @Override public int getCount() { return TRAMES.length; }
+            @Override public Object getItem(int i) { return TRAMES[i]; }
+            @Override public long getItemId(int i) { return i; }
+            @Override public android.view.View getView(int i, android.view.View v,
+                                                       android.view.ViewGroup p) {
+                android.widget.LinearLayout row = new android.widget.LinearLayout(a);
+                row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                row.setPadding((int) (12 * d), (int) (6 * d), (int) (12 * d), (int) (6 * d));
+                android.widget.ImageView iv = new android.widget.ImageView(a);
+                iv.setImageBitmap(tramePreview(i, colors[i]));
+                iv.setFocusable(false);
+                final int idx = i;
+                iv.setOnClickListener(x -> ColorPickerDialog.show(a, colors[idx], c -> {
+                    colors[idx] = c | 0xFF000000;
+                    ((android.widget.BaseAdapter) list.getAdapter()).notifyDataSetChanged();
+                }));
+                row.addView(iv, new android.widget.LinearLayout.LayoutParams(
+                        (int) (72 * d), (int) (72 * d)));
+                android.widget.TextView tv = new android.widget.TextView(a);
+                tv.setText(TRAMES[i]);
+                tv.setTextSize(16f);
+                tv.setPadding((int) (16 * d), 0, 0, 0);
+                row.addView(tv);
+                return row;
+            }
+        });
+        list.setOnItemClickListener((p, v, pos, id) -> {
+            if (dlg[0] != null) {
+                dlg[0].dismiss();
+            }
+            armTrame(a, dv, pos, colors[pos]);
+        });
+        dlg[0] = new AlertDialog.Builder(a)
                 .setTitle("Remplissage de trame")
-                .setItems(TRAMES, (d, which) -> armTrame(a, dv, which))
+                .setView(list)
                 .show();
     }
 
-    private static void armTrame(final Activity a, final DrawingView dv, final int which) {
+    private static Bitmap tramePreview(int which, int color) {
+        final int s = 96;
+        int[] out = new int[s * s];
+        for (int y = 0; y < s; y++) {
+            for (int x = 0; x < s; x++) {
+                out[y * s + x] = toneOn(T_TYPE[which], T_PCT[which], x, y, 8)
+                        ? color : android.graphics.Color.WHITE;
+            }
+        }
+        Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        b.setPixels(out, 0, s, 0, 0, s, s);
+        return b;
+    }
+
+    private static void armTrame(final Activity a, final DrawingView dv, final int which, final int color) {
         toast(a, "Touche la zone à remplir.");
         dv.setOnTouchListener((v, e) -> {
             int act = e.getActionMasked();
             if (act == MotionEvent.ACTION_UP) {
                 dv.setOnTouchListener(null);
-                fillTrame(a, dv, which, e.getX(), e.getY());
+                fillTrame(a, dv, which, color, e.getX(), e.getY());
             } else if (act == MotionEvent.ACTION_CANCEL) {
                 dv.setOnTouchListener(null);
             }
@@ -321,7 +374,7 @@ final class ExtraTools {
         }
     }
 
-    private static void fillTrame(final Activity a, final DrawingView dv, final int which,
+    private static void fillTrame(final Activity a, final DrawingView dv, final int which, final int color,
                                   float vx, float vy) {
         Bitmap src = dv.snapshot();
         if (src == null) {
@@ -339,7 +392,6 @@ final class ExtraTools {
         final int sy = (int) pt[1];
         final int[] px = new int[w * h];
         src.getPixels(px, 0, w, 0, 0, w, h);
-        final int color = dv.getToolColor() | 0xFF000000;
         toast(a, "Traitement…");
         new Thread(() -> {
             try {

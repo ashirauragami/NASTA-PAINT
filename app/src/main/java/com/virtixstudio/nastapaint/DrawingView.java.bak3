@@ -1,0 +1,2029 @@
+package com.virtixstudio.nastapaint;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
+import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
+import android.view.View;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+public class DrawingView extends View {
+
+    public interface Listener {
+        void onChanged();
+    }
+
+    public static final int TOOL_PEN = 0;
+    public static final int TOOL_ERASER = 1;
+    public static final int TOOL_BLUR = 2, TOOL_SMUDGE = 3, TOOL_FILL = 4, TOOL_LASSO = 5;
+
+    private static final int MODE_NONE = 0;
+    private static final int MODE_DRAW = 1;
+    private static final int MODE_TRANSFORM = 2;
+
+    private static final int MAX_HISTORY = 300;
+    private static final int FOLD_COUNT = 100;
+
+    private static class Stroke {
+        String layerId;
+        int color;
+        float width;
+        boolean eraser;
+        int opacity = 255;
+        byte[] fillData;
+        boolean clear;
+        int brush = -1;
+        int kind;
+        long seed;
+        float[] pts = new float[64];
+        int n;
+
+        void add(float x, float y) {
+            if (n + 2 > pts.length) {
+                pts = Arrays.copyOf(pts, pts.length * 2);
+            }
+            pts[n++] = x;
+            pts[n++] = y;
+        }
+    }
+
+    private final ArrayList<DrawingLayer> layers = new ArrayList<>();
+    private final Map<String, Bitmap> baseBitmaps = new HashMap<>();
+
+    private final ArrayList<Stroke> strokes = new ArrayList<>();
+    private final ArrayList<Stroke> redoStack = new ArrayList<>();
+    private final ArrayList<String> pendingLog = new ArrayList<>();
+
+    private int selectedLayer = 0;
+    private int pageW;
+    private int pageH;
+    private int logPage;
+
+    private Stroke current;
+
+    private int tool = TOOL_PEN;
+    private int brushIndex = -1;
+    private int color = Color.BLACK;
+    private float size = 6f;
+    private float penSz = 6f, eraserSz = 6f;
+    private int penOp = 255, eraserOp = 255, toolOpacity = 255;
+    private int fillTolerance = 12, fillExpand = 1, fillGap = 0;
+    private boolean fillAllLayers = true;
+
+    private final Matrix matrix = new Matrix();
+    private static final int KIND_LASSO_CUT = 9001;
+    private final Matrix inverse = new Matrix();
+    public interface LassoListener {
+        void onLasso(float[] pts, int n, String layerId);
+    }
+
+    private LassoListener lassoListener;
+
+    public void setLassoListener(LassoListener l) {
+        lassoListener = l;
+    }
+    private final Paint drawPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private float lastDist = 0f;
+    private float lastAng = 0f;
+
+    private void storePair(MotionEvent e, int skip) {
+        int a = -1;
+        int b = -1;
+        for (int i = 0; i < e.getPointerCount(); i++) {
+            if (i == skip) { continue; }
+            if (a < 0) { a = i; } else if (b < 0) { b = i; }
+        }
+        if (a >= 0 && b >= 0) {
+            float dx = e.getX(b) - e.getX(a);
+            float dy = e.getY(b) - e.getY(a);
+            lastDist = (float) Math.hypot(dx, dy);
+            lastAng = (float) Math.toDegrees(Math.atan2(dy, dx));
+        }
+    }
+
+    private void applyTwoFingers(MotionEvent e) {
+        float dx = e.getX(1) - e.getX(0);
+        float dy = e.getY(1) - e.getY(0);
+        float dist = (float) Math.hypot(dx, dy);
+        float ang = (float) Math.toDegrees(Math.atan2(dy, dx));
+        float cur = currentScale();
+        if (lastDist > 1f && dist > 1f && cur > 0f) {
+            float s = dist / lastDist;
+            float target = cur * s;
+            float max = fitScale * 4000f;
+            float min = fitScale * 0.5f;
+            if (target > max) { s = max / cur; }
+            if (target < min) { s = min / cur; }
+            float dAng = ang - lastAng;
+            if (dAng > 180f) { dAng -= 360f; }
+            if (dAng < -180f) { dAng += 360f; }
+            matrix.postScale(s, s, lastFocusX, lastFocusY);
+            matrix.postRotate(dAng, lastFocusX, lastFocusY);
+        }
+        lastDist = dist;
+        lastAng = ang;
+    }
+    private final float[] values = new float[9];
+    private final float[] pt = new float[2];
+
+    private float fitScale = 1f;
+
+    private final Paint bitmapPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint paperPaint = new Paint();
+    private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final PorterDuffXfermode clearMode =
+            new PorterDuffXfermode(PorterDuff.Mode.CLEAR);
+
+    private final Path scratchPath = new Path();
+    private final PorterDuffXfermode dstOutMode =
+            new PorterDuffXfermode(PorterDuff.Mode.DST_OUT);
+
+    private ScaleGestureDetector scaleDetector;
+    private int mode = MODE_NONE;
+    private float lastFocusX;
+    private float lastFocusY;
+
+    private Listener listener;
+    private boolean dirty;
+
+    public DrawingView(Context context) {
+        super(context);
+        init();
+    }
+
+    public DrawingView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        init();
+    }
+
+    private void init() {
+        paperPaint.setColor(Color.WHITE);
+
+        strokePaint.setStyle(Paint.Style.STROKE);
+        strokePaint.setStrokeCap(Paint.Cap.ROUND);
+        strokePaint.setStrokeJoin(Paint.Join.ROUND);
+
+        scaleDetector = new ScaleGestureDetector(
+                getContext(),
+                new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                    @Override
+                    public boolean onScale(ScaleGestureDetector detector) {
+                        if (mode != MODE_TRANSFORM) {
+                            return true;
+                        }
+
+                        float cur = currentScale();
+                        if (cur <= 0f) {
+                            return true;
+                        }
+
+                        float target = cur * detector.getScaleFactor();
+                        target = Math.max(fitScale * 0.5f,
+                                Math.min(fitScale * 10f, target));
+
+                        matrix.postScale(
+                                target / cur,
+                                target / cur,
+                                detector.getFocusX(),
+                                detector.getFocusY()
+                        );
+
+                        invalidate();
+                        return true;
+                    }
+                }
+        );
+
+        scaleDetector.setQuickScaleEnabled(false);
+    }
+
+    // =========================================================
+    // API EXISTANTE
+    // =========================================================
+
+    public void setListener(Listener listener) {
+        this.listener = listener;
+    }
+
+    public void setTool(int tool) {
+        this.tool = tool;
+        applyToolValues();
+    }
+
+    public void setColor(int color) {
+        this.color = color;
+    }
+
+    public void setSize(float size) {
+        this.size = Math.max(1f, size);
+        if (tool == TOOL_ERASER) {
+            eraserSz = this.size;
+        } else {
+            penSz = this.size;
+        }
+    }
+
+    public boolean isDirty() {
+        return dirty;
+    }
+
+    public void clearDirty() {
+        dirty = false;
+    }
+
+    public void setDirty() {
+        dirty = true;
+    }
+
+    public boolean canUndo() {
+        return current == null && !strokes.isEmpty();
+    }
+
+    public boolean canRedo() {
+        return current == null && !redoStack.isEmpty();
+    }
+
+    /**
+     * Charge une ancienne page PNG dans un premier calque.
+     * Compatible avec l'ancien système de projets.
+     */
+    public void setPage(Bitmap loaded, int width, int height, int pageIndex) {
+        cancelAutoTrace();
+        releaseLayers();
+
+        pageW = width;
+        pageH = height;
+        logPage = pageIndex;
+
+        if (loaded != null
+                && loaded.getWidth() == width
+                && loaded.getHeight() == height) {
+
+            Bitmap bitmap;
+
+            if (loaded.isMutable()
+                    && loaded.getConfig() == Bitmap.Config.ARGB_8888) {
+                bitmap = loaded;
+            } else {
+                bitmap = loaded.copy(Bitmap.Config.ARGB_8888, true);
+            }
+
+            addLayerInternal("layer_1", "Calque 1", bitmap);
+
+        } else {
+            addLayerInternal(
+                    "layer_1",
+                    "Calque 1",
+                    Bitmap.createBitmap(
+                            width,
+                            height,
+                            Bitmap.Config.ARGB_8888
+                    )
+            );
+        }
+
+        selectedLayer = 0;
+        strokes.clear();
+        redoStack.clear();
+        pendingLog.clear();
+        current = null;
+        mode = MODE_NONE;
+        dirty = false;
+
+        fitToView();
+        invalidate();
+    }
+
+    /**
+     * Retourne une image composée de tous les calques visibles.
+     */
+    public Bitmap snapshot() {
+        if (pageW <= 0 || pageH <= 0) {
+            return null;
+        }
+
+        try {
+            return renderComposite();
+        } catch (OutOfMemoryError e) {
+            return null;
+        }
+    }
+
+    public List<String> drainLog() {
+        List<String> result = new ArrayList<>(pendingLog);
+        pendingLog.clear();
+        return result;
+    }
+
+    // =========================================================
+    // GESTION DES CALQUES
+    // =========================================================
+
+    private void addLayerInternal(String id, String name, Bitmap bitmap) {
+        DrawingLayer layer = new DrawingLayer(id, name, bitmap);
+        layers.add(layer);
+
+        Bitmap base = bitmap.copy(Bitmap.Config.ARGB_8888, true);
+        baseBitmaps.put(id, base);
+    }
+
+    public boolean addLayer(String name) {
+        if (pageW <= 0 || pageH <= 0) {
+            return false;
+        }
+
+        String id = UUID.randomUUID().toString();
+
+        DrawingLayer layer = new DrawingLayer(
+                id,
+                name == null || name.trim().isEmpty()
+                        ? "Nouveau calque"
+                        : name.trim(),
+                pageW,
+                pageH
+        );
+
+        layers.add(layer);
+
+        baseBitmaps.put(
+                id,
+                Bitmap.createBitmap(
+                        pageW,
+                        pageH,
+                        Bitmap.Config.ARGB_8888
+                )
+        );
+
+        selectedLayer = layers.size() - 1;
+
+        pendingLog.add(simpleEvent("layer_add"));
+        markChanged();
+        invalidate();
+
+        return true;
+    }
+
+    public boolean selectLayer(int index) {
+        if (index < 0 || index >= layers.size()) {
+            return false;
+        }
+
+        if (current != null) {
+            cancelStroke();
+        }
+
+        selectedLayer = index;
+        invalidate();
+        return true;
+    }
+
+    public int getSelectedLayerIndex() {
+        return selectedLayer;
+    }
+
+    public DrawingLayer getSelectedLayer() {
+        if (selectedLayer < 0 || selectedLayer >= layers.size()) {
+            return null;
+        }
+        return layers.get(selectedLayer);
+    }
+
+    public List<DrawingLayer> getLayers() {
+        return new ArrayList<>(layers);
+    }
+
+    public boolean renameLayer(int index, String name) {
+        if (!validLayer(index) || name == null || name.trim().isEmpty()) {
+            return false;
+        }
+
+        layers.get(index).name = name.trim();
+
+        pendingLog.add(simpleEvent("layer_rename"));
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    public boolean setLayerVisibility(int index, boolean visible) {
+        if (!validLayer(index)) {
+            return false;
+        }
+
+        layers.get(index).visible = visible;
+
+        pendingLog.add(simpleEvent("layer_visibility"));
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    public boolean setLayerLocked(int index, boolean locked) {
+        if (!validLayer(index)) {
+            return false;
+        }
+
+        layers.get(index).locked = locked;
+
+        if (index == selectedLayer && locked && current != null) {
+            cancelStroke();
+        }
+
+        pendingLog.add(simpleEvent("layer_lock"));
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    public boolean setLayerAlphaLocked(int index, boolean locked) {
+        if (!validLayer(index)) {
+            return false;
+        }
+
+        layers.get(index).alphaLocked = locked;
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    public boolean setLayerOpacity(int index, int opacity) {
+        if (!validLayer(index)) {
+            return false;
+        }
+
+        layers.get(index).setOpacity(opacity);
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    public boolean duplicateLayer(int index) {
+        if (!validLayer(index)) {
+            return false;
+        }
+
+        DrawingLayer source = layers.get(index);
+        String id = UUID.randomUUID().toString();
+
+        DrawingLayer copy = source.duplicate(
+                id,
+                source.name + " copie"
+        );
+
+        if (copy == null) {
+            return false;
+        }
+
+        layers.add(index + 1, copy);
+
+        Bitmap base = baseBitmaps.get(source.id);
+        if (base != null) {
+            baseBitmaps.put(
+                    id,
+                    base.copy(Bitmap.Config.ARGB_8888, true)
+            );
+        }
+        ArrayList<Stroke> copiedStrokes = new ArrayList<>();
+        for (Stroke stroke : strokes) {
+            if (source.id.equals(stroke.layerId)) {
+                Stroke duplicate = copyStroke(stroke);
+                duplicate.layerId = id;
+                copiedStrokes.add(duplicate);
+            }
+        }
+        strokes.addAll(copiedStrokes);
+        selectedLayer = index + 1;
+
+        rebuildAll();
+        markChanged();
+        invalidate();
+
+        return true;
+    }
+
+    public boolean deleteLayer(int index) {
+        if (!validLayer(index) || layers.size() <= 1) {
+            return false;
+        }
+
+        DrawingLayer removed = layers.remove(index);
+
+        Bitmap base = baseBitmaps.remove(removed.id);
+        if (base != null && !base.isRecycled()) {
+            base.recycle();
+        }
+
+        Iterator<Stroke> iterator = strokes.iterator();
+        while (iterator.hasNext()) {
+            if (removed.id.equals(iterator.next().layerId)) {
+                iterator.remove();
+            }
+        }
+
+        iterator = redoStack.iterator();
+        while (iterator.hasNext()) {
+            if (removed.id.equals(iterator.next().layerId)) {
+                iterator.remove();
+            }
+        }
+
+        removed.release();
+
+        if (selectedLayer > index) {
+            selectedLayer--;
+        } else if (selectedLayer == index) {
+            selectedLayer = Math.max(0, index - 1);
+        }
+
+        pendingLog.add(simpleEvent("layer_delete"));
+        rebuildAll();
+        markChanged();
+        invalidate();
+
+        return true;
+    }
+
+    /**
+     * Déplace un calque dans la pile.
+     * L'index 0 correspond au calque inférieur.
+     */
+    public boolean moveLayer(int from, int to) {
+        if (!validLayer(from) || !validLayer(to) || from == to) {
+            return false;
+        }
+
+        DrawingLayer layer = layers.remove(from);
+        layers.add(to, layer);
+
+        if (selectedLayer == from) {
+            selectedLayer = to;
+        } else if (from < selectedLayer && to >= selectedLayer) {
+            selectedLayer--;
+        } else if (from > selectedLayer && to <= selectedLayer) {
+            selectedLayer++;
+        }
+
+        pendingLog.add(simpleEvent("layer_move"));
+        markChanged();
+        invalidate();
+
+        return true;
+    }
+
+    private boolean validLayer(int index) {
+        return index >= 0 && index < layers.size();
+    }
+
+    private void releaseLayers() {
+        for (DrawingLayer layer : layers) {
+            layer.release();
+        }
+
+        layers.clear();
+
+        for (Bitmap bitmap : baseBitmaps.values()) {
+            if (bitmap != null && !bitmap.isRecycled()) {
+                bitmap.recycle();
+            }
+        }
+
+        baseBitmaps.clear();
+    }
+
+    // =========================================================
+    // ANNULER / RÉTABLIR
+    // =========================================================
+
+    public boolean undo() {
+        if (autoBusy) { return false; }
+        if (!canUndo()) {
+            return false;
+        }
+
+        Stroke stroke = strokes.remove(strokes.size() - 1);
+        redoStack.add(stroke);
+
+        rebuildAll();
+
+        if (stroke.kind < TOOL_BLUR) { pendingLog.add(simpleEvent("undo")); }
+        markChanged();
+        invalidate();
+
+        return true;
+    }
+
+    public boolean redo() {
+        if (autoBusy) { return false; }
+        if (!canRedo()) {
+            return false;
+        }
+
+        Stroke stroke = redoStack.remove(redoStack.size() - 1);
+
+        if (findLayer(stroke.layerId) == null) {
+            return false;
+        }
+
+        strokes.add(stroke);
+        rebuildLayer(stroke.layerId);
+
+        if (stroke.kind < TOOL_BLUR) { pendingLog.add(simpleEvent("redo")); }
+        markChanged();
+        invalidate();
+
+        return true;
+    }
+
+    public void clearAll() {
+        if (autoBusy) { return; }
+        DrawingLayer layer = getSelectedLayer();
+
+        if (layer == null || layer.locked || current != null) {
+            return;
+        }
+
+        Stroke stroke = new Stroke();
+        stroke.layerId = layer.id;
+        stroke.clear = true;
+
+        strokes.add(stroke);
+        redoStack.clear();
+
+        rebuildLayer(layer.id);
+
+        pendingLog.add(simpleEvent("clear"));
+        markChanged();
+        invalidate();
+    }
+
+    // =========================================================
+    // COMPOSITION ET RENDU
+    // =========================================================
+
+    private Bitmap renderComposite() {
+        Bitmap result = Bitmap.createBitmap(
+                pageW,
+                pageH,
+                Bitmap.Config.ARGB_8888
+        );
+
+        Canvas canvas = new Canvas(result);
+        canvas.drawColor(Color.WHITE);
+
+        Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+
+        for (DrawingLayer layer : layers) {
+            if (!layer.visible || !layer.isValid()) {
+                continue;
+            }
+
+            paint.setAlpha(layer.opacity);
+            paint.setXfermode(layer.xfermode());
+            canvas.drawBitmap(layer.bitmap, 0f, 0f, paint);
+        }
+
+        paint.setAlpha(255);
+
+        if (current != null) {
+            DrawingLayer active = getSelectedLayer();
+
+            if (active != null && active.visible) {
+                configurePaint(current, true);
+                drawStroke(canvas, current);
+                strokePaint.setXfermode(null);
+            }
+        }
+
+        return result;
+    }
+
+    private DrawingLayer findLayer(String id) {
+        for (DrawingLayer layer : layers) {
+            if (layer.id.equals(id)) {
+                return layer;
+            }
+        }
+        return null;
+    }
+
+    private void rebuildAll() {
+        for (DrawingLayer layer : layers) {
+            rebuildLayer(layer.id);
+        }
+    }
+
+    private void rebuildLayer(String id) {
+        DrawingLayer layer = findLayer(id);
+        Bitmap base = baseBitmaps.get(id);
+
+        if (layer == null || base == null || !layer.isValid()) {
+            return;
+        }
+
+        Canvas canvas = new Canvas(layer.bitmap);
+        layer.bitmap.eraseColor(Color.TRANSPARENT);
+        canvas.drawBitmap(base, 0f, 0f, null);
+
+        for (Stroke stroke : strokes) {
+            if (id.equals(stroke.layerId)) {
+                applyStroke(canvas, layer.bitmap, stroke);
+            }
+        }
+    }
+
+    // =========================================================
+    // ZOOM ET AFFICHAGE
+    // =========================================================
+
+    public void fitToView() {
+        if (getWidth() <= 0 || getHeight() <= 0
+                || pageW <= 0 || pageH <= 0) {
+            return;
+        }
+
+        float margin = 12f * getResources()
+                .getDisplayMetrics().density;
+
+        float sx = (getWidth() - 2f * margin) / pageW;
+        float sy = (getHeight() - 2f * margin) / pageH;
+
+        fitScale = Math.min(sx, sy);
+
+        if (fitScale <= 0f) {
+            fitScale = 0.01f;
+        }
+
+        matrix.reset();
+        matrix.postScale(fitScale, fitScale);
+        matrix.postTranslate(
+                (getWidth() - pageW * fitScale) / 2f,
+                (getHeight() - pageH * fitScale) / 2f
+        );
+
+        invalidate();
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        fitToView();
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        canvas.drawColor(0xFF000000);
+
+        if (layers.isEmpty()) {
+            return;
+        }
+
+        canvas.save();
+        canvas.concat(matrix);
+
+        canvas.drawRect(0f, 0f, pageW, pageH, paperPaint);
+
+        Paint paint = drawPaint;
+        paint.setFilterBitmap(mode != MODE_TRANSFORM);
+
+        for (DrawingLayer layer : layers) {
+            if (!layer.visible || !layer.isValid()) {
+                continue;
+            }
+
+            paint.setAlpha(layer.opacity);
+            paint.setXfermode(layer.xfermode());
+            canvas.drawBitmap(layer.bitmap, 0f, 0f, paint);
+        }
+
+        paint.setAlpha(255);
+
+        if (current != null) {
+            DrawingLayer active = getSelectedLayer();
+
+            if (active != null && active.visible) {
+                configurePaint(current, true);
+                canvas.save();
+                canvas.clipRect(0f, 0f, pageW, pageH);
+                drawStroke(canvas, current);
+                canvas.restore();
+                strokePaint.setXfermode(null);
+            }
+        }
+
+        canvas.restore();
+    }
+
+    // =========================================================
+    // GESTES TACTILES
+    // =========================================================
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (autoBusy) { return true; }
+        if (layers.isEmpty()) {
+            return false;
+        }
+
+
+        switch (event.getActionMasked()) {
+
+            case MotionEvent.ACTION_DOWN:
+                mode = MODE_DRAW;
+                startStroke(event.getX(), event.getY());
+                break;
+
+            case MotionEvent.ACTION_POINTER_DOWN:
+                if (mode == MODE_DRAW) {
+                    cancelStroke();
+                }
+
+                mode = MODE_TRANSFORM;
+                updateFocus(event, -1);
+                break;
+
+            case MotionEvent.ACTION_MOVE:
+                if (mode == MODE_DRAW && current != null) {
+                    for (int i = 0; i < event.getHistorySize(); i++) {
+                        addPoint(
+                                event.getHistoricalX(i),
+                                event.getHistoricalY(i)
+                        );
+                    }
+
+                    addPoint(event.getX(), event.getY());
+                    invalidate();
+
+                } else if (mode == MODE_TRANSFORM
+                        && event.getPointerCount() >= 2) {
+
+                    float fx = (event.getX(0) + event.getX(1)) / 2f;
+                    float fy = (event.getY(0) + event.getY(1)) / 2f;
+applyTwoFingers(event);
+
+                    matrix.postTranslate(
+                            fx - lastFocusX,
+                            fy - lastFocusY
+                    );
+
+                    lastFocusX = fx;
+                    lastFocusY = fy;
+
+                    invalidate();
+                }
+                break;
+
+            case MotionEvent.ACTION_POINTER_UP:
+                if (mode == MODE_TRANSFORM) {
+                    updateFocus(event, event.getActionIndex());
+                }
+                break;
+
+            case MotionEvent.ACTION_UP:
+                if (mode == MODE_TRANSFORM) { postInvalidateDelayed(60); }
+                if (mode == MODE_DRAW && current != null) {
+                    addPoint(event.getX(), event.getY());
+                    commitStroke();
+                    performClick();
+                }
+
+                mode = MODE_NONE;
+                break;
+
+            case MotionEvent.ACTION_CANCEL:
+                if (mode == MODE_TRANSFORM) { postInvalidateDelayed(60); }
+                if (mode == MODE_DRAW) {
+                    cancelStroke();
+                }
+
+                mode = MODE_NONE;
+                break;
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean performClick() {
+        super.performClick();
+        return true;
+    }
+
+    private void updateFocus(MotionEvent event, int skipIndex) {
+        float sx = 0f;
+        float sy = 0f;
+        int count = 0;
+
+        for (int i = 0;
+             i < event.getPointerCount() && count < 2;
+             i++) {
+
+            if (i == skipIndex) {
+                continue;
+            }
+
+            sx += event.getX(i);
+            sy += event.getY(i);
+            count++;
+        }
+
+        if (count > 0) {
+            lastFocusX = sx / count;
+            lastFocusY = sy / count;
+storePair(event, skipIndex);
+        }
+    }
+
+    private float currentScale() {
+        matrix.getValues(values);
+        return (float) Math.hypot(values[Matrix.MSCALE_X], values[Matrix.MSKEW_Y]);
+    }
+
+    // =========================================================
+    // TRAITS
+
+    public void setBrush(int index) {
+        brushIndex = index;
+    }
+
+    public int getBrush() {
+        return brushIndex;
+    }
+
+    private void drawBrushStroke(Canvas canvas, Stroke stroke) {
+        java.util.List<Brush> all = BrushLibrary.all();
+        if (stroke.brush < 0 || stroke.brush >= all.size()) {
+            return;
+        }
+        Brush b = all.get(stroke.brush);
+        java.util.Random rnd = new java.util.Random(stroke.seed);
+
+        if (stroke.eraser && strokePaint.getXfermode() == clearMode) {
+            strokePaint.setXfermode(dstOutMode);
+            strokePaint.setColor(Color.BLACK);
+        }
+        strokePaint.setAlpha(Math.round(Color.alpha(strokePaint.getColor()) * b.opacity));
+
+        Paint.Style oldStyle = strokePaint.getStyle();
+        strokePaint.setStyle(Paint.Style.FILL);
+
+        float size = Math.max(1f, stroke.width * b.sizeScale);
+        float step = Math.max(1f, size * b.spacing);
+        float carry = 0f;
+        float lastX = stroke.pts[0];
+        float lastY = stroke.pts[1];
+
+        brushStamp(canvas, stroke, b, rnd, lastX, lastY, 0f);
+
+        for (int i = 2; i + 1 < stroke.n; i += 2) {
+            float x = stroke.pts[i];
+            float y = stroke.pts[i + 1];
+            float dx = x - lastX;
+            float dy = y - lastY;
+            float dist = (float) Math.hypot(dx, dy);
+            if (dist > 0f) {
+                float angle = (float) Math.toDegrees(Math.atan2(dy, dx));
+                float d = step - carry;
+                while (d <= dist) {
+                    float t = d / dist;
+                    brushStamp(canvas, stroke, b, rnd,
+                            lastX + dx * t, lastY + dy * t, angle);
+                    d += step;
+                }
+                carry = dist - (d - step);
+                lastX = x;
+                lastY = y;
+            }
+        }
+
+        strokePaint.setStyle(oldStyle);
+    }
+
+    private void brushStamp(Canvas canvas, Stroke stroke, Brush b,
+                            java.util.Random rnd, float x, float y, float angle) {
+        float base = Math.max(1f, stroke.width);
+        float s = base * b.sizeScale;
+        if (b.sizeJitter > 0f) {
+            s *= 1f - b.sizeJitter * rnd.nextFloat();
+        }
+        s = Math.max(1f, s);
+        float ox = 0f;
+        float oy = 0f;
+        if (b.scatter > 0f) {
+            ox = (rnd.nextFloat() - 0.5f) * 2f * base * b.scatter;
+            oy = (rnd.nextFloat() - 0.5f) * 2f * base * b.scatter;
+        }
+        float a = b.followStroke ? angle : (b.randomAngle ? rnd.nextFloat() * 360f : 0f);
+        b.drawStamp(canvas, strokePaint, x + ox, y + oy, s, a);
+    }
+
+    // =========================================================
+
+    private void startStroke(float sx, float sy) {
+        DrawingLayer layer = getSelectedLayer();
+
+        if (layer == null || layer.locked || !layer.visible) {
+            current = null;
+            return;
+        }
+
+        current = new Stroke();
+        current.layerId = layer.id;
+        current.color = color;
+        current.width = size;
+        current.opacity = toolOpacity;
+        current.eraser = tool == TOOL_ERASER;
+        current.kind = tool >= TOOL_BLUR ? tool : 0;
+        current.brush = brushIndex;
+        current.seed = System.nanoTime();
+
+        if (!matrix.invert(inverse)) {
+            current = null;
+            return;
+        }
+
+        addPoint(sx, sy);
+        invalidate();
+    }
+
+    private void addPoint(float sx, float sy) {
+        if (current == null) {
+            return;
+        }
+
+        pt[0] = sx;
+        pt[1] = sy;
+        inverse.mapPoints(pt);
+
+        if (current.n >= 2) {
+            float dx = pt[0] - current.pts[current.n - 2];
+            float dy = pt[1] - current.pts[current.n - 1];
+
+            if (dx * dx + dy * dy < 0.0001f) {
+                return;
+            }
+        }
+
+        current.add(pt[0], pt[1]);
+    }
+
+    private void cancelStroke() {
+        current = null;
+        invalidate();
+    }
+
+    private void commitStroke() {
+        Stroke stroke = current;
+        current = null;
+
+        if (stroke == null || stroke.n == 0) {
+            invalidate();
+            return;
+        }
+
+        DrawingLayer layer = findLayer(stroke.layerId);
+
+        if (layer == null || layer.locked) {
+            invalidate();
+            return;
+        }
+
+        if (stroke.kind == TOOL_LASSO) {
+            if (lassoListener != null && stroke.n >= 6) {
+                lassoListener.onLasso(stroke.pts.clone(), stroke.n, stroke.layerId);
+            }
+            invalidate();
+            return;
+        }
+
+        if (stroke.kind == TOOL_FILL && !prepareFill(stroke, layer)) {
+            invalidate();
+            return;
+        }
+        strokes.add(stroke);
+        redoStack.clear();
+
+        rebuildLayer(stroke.layerId);
+
+        if (stroke.kind < TOOL_BLUR) { pendingLog.add(strokeEvent(stroke)); }
+
+        trimHistory();
+        markChanged();
+        invalidate();
+    }
+
+    private void configurePaint(Stroke stroke, boolean live) {
+        strokePaint.setStrokeWidth(stroke.width);
+
+        if (stroke.eraser) {
+            if (live) {
+                strokePaint.setXfermode(null);
+                strokePaint.setColor(Color.WHITE);
+                strokePaint.setAlpha(stroke.opacity);
+            } else {
+                strokePaint.setXfermode(clearMode);
+                strokePaint.setColor(Color.TRANSPARENT);
+                if (stroke.opacity < 255) {
+                    strokePaint.setXfermode(dstOutMode);
+                    strokePaint.setColor(Color.BLACK);
+                    strokePaint.setAlpha(stroke.opacity);
+                }
+            }
+        } else {
+            strokePaint.setXfermode(null);
+            strokePaint.setColor(stroke.color);
+            strokePaint.setAlpha(Math.round(Color.alpha(stroke.color) * stroke.opacity / 255f));
+        }
+    }
+
+    private void drawStroke(Canvas canvas, Stroke stroke) {
+        if (stroke.kind >= TOOL_BLUR) { drawSpecialPreview(canvas, stroke); return; }
+        if (stroke.brush >= 0 && !stroke.clear && stroke.n >= 2) {
+            drawBrushStroke(canvas, stroke);
+            return;
+        }
+        if (stroke.clear || stroke.n < 2) {
+            return;
+        }
+
+        if (stroke.n == 2) {
+            Paint.Style old = strokePaint.getStyle();
+
+            strokePaint.setStyle(Paint.Style.FILL);
+            canvas.drawCircle(
+                    stroke.pts[0],
+                    stroke.pts[1],
+                    stroke.width / 2f,
+                    strokePaint
+            );
+
+            strokePaint.setStyle(old);
+            return;
+        }
+
+        scratchPath.reset();
+
+        float px = stroke.pts[0];
+        float py = stroke.pts[1];
+
+        scratchPath.moveTo(px, py);
+
+        for (int i = 2; i < stroke.n; i += 2) {
+            float x = stroke.pts[i];
+            float y = stroke.pts[i + 1];
+
+            scratchPath.quadTo(
+                    px,
+                    py,
+                    (x + px) / 2f,
+                    (y + py) / 2f
+            );
+
+            px = x;
+            py = y;
+        }
+
+        scratchPath.lineTo(px, py);
+        canvas.drawPath(scratchPath, strokePaint);
+    }
+
+    private void applyStroke(Canvas canvas, Bitmap bitmap, Stroke stroke) {
+        if (stroke.clear) {
+            bitmap.eraseColor(Color.TRANSPARENT);
+            return;
+        }
+
+        if (stroke.kind >= TOOL_BLUR) { applySpecial(canvas, bitmap, stroke); return; }
+        configurePaint(stroke, false);
+        drawStroke(canvas, stroke);
+        strokePaint.setXfermode(null);
+    }
+
+    private Stroke copyStroke(Stroke source) {
+        Stroke copy = new Stroke();
+
+        copy.layerId = source.layerId;
+        copy.color = source.color;
+        copy.width = source.width;
+        copy.eraser = source.eraser;
+        copy.opacity = source.opacity;
+        copy.fillData = source.fillData;
+        copy.clear = source.clear;
+        copy.brush = source.brush;
+        copy.kind = source.kind;
+        copy.seed = source.seed;
+        copy.pts = Arrays.copyOf(source.pts, source.pts.length);
+        copy.n = source.n;
+
+        return copy;
+    }
+
+    private void trimHistory() {
+        if (strokes.size() <= MAX_HISTORY) {
+            return;
+        }
+
+        for (int i = 0; i < FOLD_COUNT && !strokes.isEmpty(); i++) {
+            Stroke stroke = strokes.remove(0);
+
+            Bitmap base = baseBitmaps.get(stroke.layerId);
+            if (base == null || base.isRecycled()) {
+                continue;
+            }
+
+            Canvas canvas = new Canvas(base);
+            applyStroke(canvas, base, stroke);
+        }
+
+        rebuildAll();
+    }
+
+    private void markChanged() {
+        dirty = true;
+
+        if (listener != null) {
+            listener.onChanged();
+        }
+    }
+
+    // =========================================================
+    // TIMELAPSE
+    // =========================================================
+
+    private String simpleEvent(String action) {
+        return "{\"t\":" + System.currentTimeMillis()
+                + ",\"p\":" + logPage
+                + ",\"a\":\"" + action + "\"}";
+    }
+
+    private String strokeEvent(Stroke stroke) {
+        StringBuilder sb = new StringBuilder(80 + stroke.n * 8);
+
+        sb.append("{\"t\":").append(System.currentTimeMillis());
+        sb.append(",\"p\":").append(logPage);
+        sb.append(",\"a\":\"stroke\"");
+        sb.append(",\"layer\":\"").append(stroke.layerId).append("\"");
+        sb.append(",\"tool\":\"")
+                .append(stroke.eraser ? "eraser" : "pen");
+        sb.append("\",\"c\":").append(stroke.color);
+        sb.append(",\"w\":").append(stroke.width);
+        sb.append(",\"pts\":[");
+
+        for (int i = 0; i < stroke.n; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+
+            sb.append(
+                    Math.round(stroke.pts[i] * 10f) / 10f
+            );
+        }
+
+        sb.append("]}");
+        return sb.toString();
+    }
+
+    // =========================================================
+    // IMPORT D'IMAGE (ajout)
+    // =========================================================
+
+    public Matrix importViewMatrix() {
+        return new Matrix(matrix);
+    }
+
+    public int importPageW() {
+        return pageW;
+    }
+
+    public int importPageH() {
+        return pageH;
+    }
+
+    /** Découpe la zone du lasso dans le calque et retourne son contenu (rogné à la zone). */
+    public Bitmap cutLasso(float[] pts, int n, String layerId) {
+        DrawingLayer layer = findLayer(layerId);
+        if (layer == null || layer.locked || !layer.isValid() || n < 6 || current != null) {
+            return null;
+        }
+        float minX = Float.MAX_VALUE;
+        float minY = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE;
+        float maxY = -Float.MAX_VALUE;
+        for (int i = 0; i + 1 < n; i += 2) {
+            minX = Math.min(minX, pts[i]);
+            maxX = Math.max(maxX, pts[i]);
+            minY = Math.min(minY, pts[i + 1]);
+            maxY = Math.max(maxY, pts[i + 1]);
+        }
+        int l = Math.max(0, (int) Math.floor(minX));
+        int t = Math.max(0, (int) Math.floor(minY));
+        int r = Math.min(layer.bitmap.getWidth(), (int) Math.ceil(maxX));
+        int b = Math.min(layer.bitmap.getHeight(), (int) Math.ceil(maxY));
+        if (r - l < 2 || b - t < 2) {
+            return null;
+        }
+        Bitmap out;
+        try {
+            out = Bitmap.createBitmap(r - l, b - t, Bitmap.Config.ARGB_8888);
+        } catch (OutOfMemoryError e) {
+            return null;
+        }
+        Path path = new Path();
+        path.moveTo(pts[0], pts[1]);
+        for (int i = 2; i + 1 < n; i += 2) {
+            path.lineTo(pts[i], pts[i + 1]);
+        }
+        path.close();
+        path.offset(-l, -t);
+        Canvas c = new Canvas(out);
+        c.save();
+        c.clipPath(path);
+        c.drawBitmap(layer.bitmap, -l, -t, null);
+        c.restore();
+
+        Stroke s = new Stroke();
+        s.layerId = layerId;
+        s.kind = KIND_LASSO_CUT;
+        s.pts = Arrays.copyOf(pts, n);
+        s.n = n;
+        strokes.add(s);
+        redoStack.clear();
+        rebuildLayer(layerId);
+        trimHistory();
+        markChanged();
+        invalidate();
+        return out;
+    }
+
+    public boolean addImageLayer(String name, Bitmap content) {
+        if (pageW <= 0 || pageH <= 0 || content == null || content.isRecycled()
+                || content.getWidth() != pageW || content.getHeight() != pageH
+                || current != null) {
+            return false;
+        }
+
+        Bitmap layerBitmap = content;
+        if (!content.isMutable()
+                || content.getConfig() != Bitmap.Config.ARGB_8888) {
+            layerBitmap = content.copy(Bitmap.Config.ARGB_8888, true);
+        }
+        if (layerBitmap == null) {
+            return false;
+        }
+
+        Bitmap base = layerBitmap.copy(Bitmap.Config.ARGB_8888, true);
+        if (base == null) {
+            return false;
+        }
+
+        String id = UUID.randomUUID().toString();
+        DrawingLayer layer = new DrawingLayer(id, name, layerBitmap);
+
+        int index = Math.min(layers.size(), selectedLayer + 1);
+        layers.add(index, layer);
+        baseBitmaps.put(id, base);
+        selectedLayer = index;
+
+        pendingLog.add(simpleEvent("layer_add"));
+        markChanged();
+        invalidate();
+
+        return true;
+    }
+
+    // =========================================================
+    // OUTILS : FLOU, ESTOMPE, REMPLISSAGE, LASSO, TRACÉ AUTOMATIQUE
+    // =========================================================
+
+    private static final int KIND_AUTO = 6;
+
+    private final android.os.Handler autoHandler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Paint fxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private boolean autoBusy;
+    private int autoToken;
+    private Stroke autoStroke;
+    private int autoPos;
+    private int autoStep;
+    private boolean autoHasPrev;
+    private float autoPrevX;
+    private float autoPrevY;
+    private float autoMidX;
+    private float autoMidY;
+
+    /** Applique un trait spécial (flou, estompe, remplissage, lasso, tracé auto) sur un calque. */
+    private void applySpecial(Canvas canvas, Bitmap bitmap, Stroke s) {
+        switch (s.kind) {
+            case TOOL_BLUR:
+                ToolFx.blur(bitmap, s.pts, s.n, s.width);
+                break;
+            case TOOL_SMUDGE:
+                ToolFx.smudge(bitmap, s.pts, s.n, s.width);
+                break;
+            case TOOL_FILL:
+                if (s.n >= 2) {
+                    if (s.fillData != null) {
+                        FillEngine.apply(bitmap, s.fillData, s.color, s.opacity);
+                    } else {
+                        ToolFx.fill(bitmap, s.pts[s.n - 2], s.pts[s.n - 1], s.color);
+                    }
+                }
+                break;
+            case KIND_LASSO_CUT:
+                cutPath(canvas, s);
+                break;
+            case TOOL_LASSO:
+                fillLasso(canvas, s);
+                break;
+            case KIND_AUTO:
+                drawAuto(canvas, s);
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void cutPath(Canvas canvas, Stroke s) {
+        if (s.n < 6) {
+            return;
+        }
+        Path path = new Path();
+        path.moveTo(s.pts[0], s.pts[1]);
+        for (int i = 2; i + 1 < s.n; i += 2) {
+            path.lineTo(s.pts[i], s.pts[i + 1]);
+        }
+        path.close();
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.FILL);
+        p.setXfermode(clearMode);
+        canvas.drawPath(path, p);
+    }
+
+    private void fillLasso(Canvas canvas, Stroke s) {
+        if (s.n < 6) {
+            return;
+        }
+        fxPaint.setStyle(Paint.Style.FILL);
+        fxPaint.setColor(s.color);
+        Path path = new Path();
+        path.moveTo(s.pts[0], s.pts[1]);
+        for (int i = 2; i + 1 < s.n; i += 2) {
+            path.lineTo(s.pts[i], s.pts[i + 1]);
+        }
+        path.close();
+        canvas.drawPath(path, fxPaint);
+    }
+
+    private void setupAutoPaint(Stroke s) {
+        fxPaint.setStyle(Paint.Style.STROKE);
+        fxPaint.setColor(s.color);
+        fxPaint.setStrokeWidth(Math.max(1f, s.width));
+        fxPaint.setStrokeCap(Paint.Cap.ROUND);
+        fxPaint.setStrokeJoin(Paint.Join.ROUND);
+    }
+
+    private void drawAuto(Canvas canvas, Stroke s) {
+        setupAutoPaint(s);
+        Path path = new Path();
+        boolean has = false;
+        float px = 0f;
+        float py = 0f;
+        for (int i = 0; i + 1 < s.n; i += 2) {
+            float x = s.pts[i];
+            float y = s.pts[i + 1];
+            if (Float.isNaN(x)) {
+                if (has) {
+                    path.lineTo(px, py);
+                }
+                has = false;
+                continue;
+            }
+            if (!has) {
+                path.moveTo(x, y);
+                has = true;
+            } else {
+                path.quadTo(px, py, (x + px) / 2f, (y + py) / 2f);
+            }
+            px = x;
+            py = y;
+        }
+        if (has) {
+            path.lineTo(px, py);
+        }
+        canvas.drawPath(path, fxPaint);
+    }
+
+    /** Aperçu pendant que le doigt dessine (le résultat réel est calculé au relâchement). */
+    private void drawSpecialPreview(Canvas canvas, Stroke s) {
+        if (s.n < 2) {
+            return;
+        }
+        if (s.kind == TOOL_FILL) {
+            fxPaint.setStyle(Paint.Style.STROKE);
+            fxPaint.setStrokeWidth(2f);
+            fxPaint.setColor(0xFFE8472B);
+            canvas.drawCircle(s.pts[s.n - 2], s.pts[s.n - 1], 10f, fxPaint);
+            return;
+        }
+        Path path = new Path();
+        path.moveTo(s.pts[0], s.pts[1]);
+        if (s.n == 2) {
+            path.lineTo(s.pts[0] + 0.01f, s.pts[1]);
+        }
+        for (int i = 2; i + 1 < s.n; i += 2) {
+            path.lineTo(s.pts[i], s.pts[i + 1]);
+        }
+        fxPaint.setStyle(Paint.Style.STROKE);
+        fxPaint.setStrokeCap(Paint.Cap.ROUND);
+        fxPaint.setStrokeJoin(Paint.Join.ROUND);
+        if (s.kind == TOOL_LASSO) {
+            fxPaint.setStrokeWidth(2f);
+            fxPaint.setColor(0xFFE8472B);
+            canvas.drawPath(path, fxPaint);
+            return;
+        }
+        fxPaint.setStrokeWidth(Math.max(8f, s.width * 2f));
+        fxPaint.setColor(0x33808080);
+        canvas.drawPath(path, fxPaint);
+    }
+
+    public boolean isAutoTracing() {
+        return autoBusy;
+    }
+
+    /**
+     * Tracé automatique : détecte les contours de ce qui est visible (l'image importée) et les
+     * dessine progressivement sur le calque sélectionné. Retourne false si c'est impossible.
+     */
+    public boolean startAutoTrace() {
+        if (autoBusy || current != null) {
+            return false;
+        }
+        DrawingLayer layer = getSelectedLayer();
+        if (layer == null || layer.locked || !layer.visible || !layer.isValid()) {
+            return false;
+        }
+        final Bitmap composite;
+        try {
+            composite = renderComposite();
+        } catch (OutOfMemoryError e) {
+            return false;
+        }
+        final String layerId = layer.id;
+        final int traceColor = color;
+        final float traceWidth = size;
+        final int pw = pageW;
+        final int ph = pageH;
+        autoBusy = true;
+        final int token = ++autoToken;
+        final android.graphics.Path zoneCopy = autoZone == null ? null : new android.graphics.Path(autoZone);
+        final boolean zoneIn = autoZoneInside;
+        autoZone = null;
+        new Thread(() -> {
+            float[] result;
+            try {
+                result = AutoTracer.trace(composite, pw, ph);
+                if (zoneCopy != null) {
+                    try {
+                        result = ZoneFilter.filter(result, zoneCopy, pw, ph, zoneIn);
+                    } catch (Throwable t2) {
+                        result = new float[0];
+                    }
+                }
+            } catch (Throwable t) {
+                result = new float[0];
+            }
+            composite.recycle();
+            final float[] pts = result;
+            autoHandler.post(() -> beginAutoAnimation(token, layerId, traceColor, traceWidth, pts));
+        }).start();
+        return true;
+    }
+
+    private void beginAutoAnimation(int token, String layerId, int c, float w, float[] pts) {
+        if (token != autoToken || !autoBusy) {
+            return;
+        }
+        DrawingLayer layer = findLayer(layerId);
+        if (pts.length == 0 || layer == null || layer.locked || !layer.isValid()) {
+            autoBusy = false;
+            if (pts.length == 0) {
+                android.widget.Toast.makeText(getContext(), "Aucun contour détecté.",
+                        android.widget.Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+        Stroke s = new Stroke();
+        s.layerId = layerId;
+        s.color = c;
+        s.width = w;
+        s.kind = KIND_AUTO;
+        s.pts = pts;
+        s.n = pts.length;
+        autoStroke = s;
+        autoPos = 0;
+        autoHasPrev = false;
+        autoStep = Math.max(3, (pts.length / 2) / 150);
+        autoHandler.post(autoTick);
+    }
+
+    private android.graphics.Path autoZone;
+    private boolean autoZoneInside = true;
+
+    /** Limite le prochain tracé automatique à l'intérieur ou à l'extérieur d'une zone (coordonnées page). */
+    public void setAutoZone(float[] xy, int n, boolean inside) {
+        if (xy == null || n < 6) {
+            autoZone = null;
+            return;
+        }
+        android.graphics.Path z = new android.graphics.Path();
+        z.moveTo(xy[0], xy[1]);
+        for (int i = 2; i + 1 < n; i += 2) {
+            z.lineTo(xy[i], xy[i + 1]);
+        }
+        z.close();
+        autoZone = z;
+        autoZoneInside = inside;
+    }
+
+    public void clearAutoZone() {
+        autoZone = null;
+    }
+
+    private final Runnable autoTick = new Runnable() {
+        @Override
+        public void run() {
+            Stroke s = autoStroke;
+            if (!autoBusy || s == null) {
+                return;
+            }
+            DrawingLayer layer = findLayer(s.layerId);
+            if (layer == null || layer.locked || !layer.isValid()) {
+                cancelAutoTrace();
+                return;
+            }
+            Canvas canvas = new Canvas(layer.bitmap);
+            setupAutoPaint(s);
+            Path seg = new Path();
+            int budget = autoStep;
+            while (budget > 0 && autoPos + 1 < s.n) {
+                float x = s.pts[autoPos];
+                float y = s.pts[autoPos + 1];
+                autoPos += 2;
+                budget--;
+                if (Float.isNaN(x)) {
+                    if (autoHasPrev) {
+                        seg.reset();
+                        seg.moveTo(autoMidX, autoMidY);
+                        seg.lineTo(autoPrevX, autoPrevY);
+                        canvas.drawPath(seg, fxPaint);
+                    }
+                    autoHasPrev = false;
+                    continue;
+                }
+                if (!autoHasPrev) {
+                    autoPrevX = x;
+                    autoPrevY = y;
+                    autoMidX = x;
+                    autoMidY = y;
+                    autoHasPrev = true;
+                } else {
+                    float mx = (x + autoPrevX) / 2f;
+                    float my = (y + autoPrevY) / 2f;
+                    seg.reset();
+                    seg.moveTo(autoMidX, autoMidY);
+                    seg.quadTo(autoPrevX, autoPrevY, mx, my);
+                    canvas.drawPath(seg, fxPaint);
+                    autoMidX = mx;
+                    autoMidY = my;
+                    autoPrevX = x;
+                    autoPrevY = y;
+                }
+            }
+            if (autoPos + 1 >= s.n) {
+                finishAutoTrace();
+            } else {
+                invalidate();
+                autoHandler.postDelayed(this, 16);
+            }
+        }
+    };
+
+    private void finishAutoTrace() {
+        Stroke s = autoStroke;
+        autoStroke = null;
+        autoBusy = false;
+        if (s == null) {
+            return;
+        }
+        DrawingLayer layer = findLayer(s.layerId);
+        if (layer == null || layer.locked) {
+            invalidate();
+            return;
+        }
+        strokes.add(s);
+        redoStack.clear();
+        rebuildLayer(s.layerId);
+        trimHistory();
+        markChanged();
+        invalidate();
+    }
+
+    /** Arrête le tracé automatique et enlève ce qui était déjà dessiné. */
+    public void cancelAutoTrace() {
+        if (!autoBusy) {
+            return;
+        }
+        autoToken++;
+        autoHandler.removeCallbacks(autoTick);
+        String id = autoStroke != null ? autoStroke.layerId : null;
+        autoStroke = null;
+        autoBusy = false;
+        if (id != null) {
+            rebuildLayer(id);
+        }
+        invalidate();
+    }
+
+    // =========================================================
+    // SAUVEGARDE / CHARGEMENT DES CALQUES
+    // =========================================================
+
+    /** Charge une page avec tous ses calques (ordre : bas vers haut). */
+    public void setPageLayers(List<DrawingLayer> loaded, int selected,
+                              int width, int height, int pageIndex) {
+        cancelAutoTrace();
+        releaseLayers();
+
+        pageW = width;
+        pageH = height;
+        logPage = pageIndex;
+
+        if (loaded != null) {
+            for (DrawingLayer src : loaded) {
+                if (src == null || !src.isValid()) {
+                    continue;
+                }
+                addLayerInternal(src.id, src.name, src.bitmap);
+                DrawingLayer l = layers.get(layers.size() - 1);
+                l.visible = src.visible;
+                l.locked = src.locked;
+                l.alphaLocked = src.alphaLocked;
+                l.setOpacity(src.opacity);
+                l.blendMode = src.blendMode;
+            }
+        }
+        if (layers.isEmpty()) {
+            addLayerInternal("layer_1", "Calque 1",
+                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888));
+        }
+
+        selectedLayer = Math.max(0, Math.min(selected, layers.size() - 1));
+        strokes.clear();
+        redoStack.clear();
+        pendingLog.clear();
+        current = null;
+        mode = MODE_NONE;
+        dirty = false;
+
+        fitToView();
+        invalidate();
+    }
+
+    /** Copie indépendante de tous les calques, pour enregistrer sans bloquer le dessin. */
+    public List<DrawingLayer> snapshotLayers() {
+        try {
+            List<DrawingLayer> out = new ArrayList<>();
+            for (DrawingLayer l : layers) {
+                DrawingLayer c = l.duplicate(l.id, l.name);
+                if (c == null) {
+                    continue;
+                }
+                c.locked = l.locked;
+                out.add(c);
+            }
+            return out;
+        } catch (OutOfMemoryError e) {
+            return null;
+        }
+    }
+
+    // =========================================================
+    // OPTIONS SUPPLÉMENTAIRES DES CALQUES
+    // =========================================================
+
+    public boolean setLayerBlendMode(int index, int mode) {
+        if (!validLayer(index)) {
+            return false;
+        }
+        layers.get(index).blendMode = Math.max(0, mode);
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    private void dropStrokesOf(String id) {
+        java.util.Iterator<Stroke> it = strokes.iterator();
+        while (it.hasNext()) {
+            if (id.equals(it.next().layerId)) {
+                it.remove();
+            }
+        }
+        it = redoStack.iterator();
+        while (it.hasNext()) {
+            if (id.equals(it.next().layerId)) {
+                it.remove();
+            }
+        }
+    }
+
+    /** Efface tout le contenu d'un calque (non annulable). */
+    public boolean clearLayer(int index) {
+        if (!validLayer(index) || current != null) {
+            return false;
+        }
+        DrawingLayer layer = layers.get(index);
+        if (layer.locked || !layer.isValid()) {
+            return false;
+        }
+        dropStrokesOf(layer.id);
+        layer.bitmap.eraseColor(Color.TRANSPARENT);
+        Bitmap base = baseBitmaps.get(layer.id);
+        if (base != null && !base.isRecycled()) {
+            base.eraseColor(Color.TRANSPARENT);
+        }
+        pendingLog.add(simpleEvent("layer_clear"));
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    /** Fusionne le calque avec celui du dessous (non annulable). */
+    public boolean mergeLayerDown(int index) {
+        if (!validLayer(index) || index < 1 || current != null) {
+            return false;
+        }
+        DrawingLayer top = layers.get(index);
+        DrawingLayer low = layers.get(index - 1);
+        if (!top.isValid() || !low.isValid() || low.locked) {
+            return false;
+        }
+        if (top.visible) {
+            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+            p.setAlpha(top.opacity);
+            p.setXfermode(top.xfermode());
+            new Canvas(low.bitmap).drawBitmap(top.bitmap, 0f, 0f, p);
+        }
+        Bitmap newBase = low.bitmap.copy(Bitmap.Config.ARGB_8888, true);
+        if (newBase == null) {
+            return false;
+        }
+        dropStrokesOf(top.id);
+        dropStrokesOf(low.id);
+        Bitmap oldBase = baseBitmaps.put(low.id, newBase);
+        if (oldBase != null && !oldBase.isRecycled()) {
+            oldBase.recycle();
+        }
+        Bitmap topBase = baseBitmaps.remove(top.id);
+        if (topBase != null && !topBase.isRecycled()) {
+            topBase.recycle();
+        }
+        layers.remove(index);
+        top.release();
+        selectedLayer = index - 1;
+        pendingLog.add(simpleEvent("layer_merge"));
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    // =========================================================
+    // RÉGLAGES TAILLE / OPACITÉ PAR OUTIL (stylo, gomme)
+    // =========================================================
+
+    private void applyToolValues() {
+        if (tool == TOOL_ERASER) {
+            size = eraserSz;
+            toolOpacity = eraserOp;
+        } else {
+            size = penSz;
+            toolOpacity = penOp;
+        }
+    }
+
+    public void setToolOpacity(int value) {
+        toolOpacity = Math.max(1, Math.min(255, value));
+        if (tool == TOOL_ERASER) {
+            eraserOp = toolOpacity;
+        } else {
+            penOp = toolOpacity;
+        }
+    }
+
+    public int getToolOpacity() {
+        return toolOpacity;
+    }
+
+    public float getToolSize() {
+        return size;
+    }
+
+    public float getPenSize() {
+        return penSz;
+    }
+
+    public float getEraserSize() {
+        return eraserSz;
+    }
+
+    public int getPenOpacity() {
+        return penOp;
+    }
+
+    public int getEraserOpacity() {
+        return eraserOp;
+    }
+
+    public void setToolSettings(float pSize, int pOp, float eSize, int eOp) {
+        penSz = Math.max(1f, pSize);
+        eraserSz = Math.max(1f, eSize);
+        penOp = Math.max(1, Math.min(255, pOp));
+        eraserOp = Math.max(1, Math.min(255, eOp));
+        applyToolValues();
+    }
+
+    /** Couleur actuellement choisie pour dessiner. */
+    public int getToolColor() {
+        return color;
+    }
+
+    // =========================================================
+    // REMPLISSAGE PRÉCIS
+    // =========================================================
+
+    public void setFillOptions(int tolerance, int expand, int gap, boolean allLayers) {
+        fillTolerance = Math.max(0, Math.min(100, tolerance));
+        fillExpand = Math.max(0, Math.min(5, expand));
+        fillGap = Math.max(0, Math.min(6, gap));
+        fillAllLayers = allLayers;
+    }
+
+    public boolean isFillToolActive() {
+        return tool == TOOL_FILL;
+    }
+
+    /** Calcule la zone à remplir une seule fois, au relâchement du doigt. */
+    private boolean prepareFill(Stroke stroke, DrawingLayer layer) {
+        if (stroke.n < 2 || !layer.isValid()) {
+            return false;
+        }
+        int sx = (int) Math.floor(stroke.pts[stroke.n - 2]);
+        int sy = (int) Math.floor(stroke.pts[stroke.n - 1]);
+        int w = pageW;
+        int h = pageH;
+        if (sx < 0 || sy < 0 || sx >= w || sy >= h
+                || layer.bitmap.getWidth() != w || layer.bitmap.getHeight() != h) {
+            return false;
+        }
+        Bitmap comp = null;
+        try {
+            int[] target = new int[w * h];
+            layer.bitmap.getPixels(target, 0, w, 0, 0, w, h);
+            int[] ref = target;
+            if (fillAllLayers) {
+                comp = renderComposite();
+                ref = new int[w * h];
+                comp.getPixels(ref, 0, w, 0, 0, w, h);
+            }
+            int tol = Math.round(fillTolerance * 2.55f);
+            byte[] data = FillEngine.compute(ref, target, w, h, sx, sy,
+                    tol, fillExpand, fillGap);
+            if (data == null) {
+                return false;
+            }
+            stroke.fillData = data;
+            return true;
+        } catch (OutOfMemoryError e) {
+            return false;
+        } finally {
+            if (comp != null) {
+                comp.recycle();
+            }
+        }
+    }
+}

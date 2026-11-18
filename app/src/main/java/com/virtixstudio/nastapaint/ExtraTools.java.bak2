@@ -1,0 +1,639 @@
+package com.virtixstudio.nastapaint;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.view.MotionEvent;
+import android.widget.GridLayout;
+import android.widget.ImageView;
+import android.widget.ScrollView;
+import android.widget.Toast;
+
+import java.util.Arrays;
+
+/** Filtres, remplissage de trame et onomatopées (résultat : un nouveau calque ou une image à placer). */
+final class ExtraTools {
+
+    private ExtraTools() {
+    }
+
+    private static void toast(Activity a, String s) {
+        Toast.makeText(a, s, Toast.LENGTH_SHORT).show();
+    }
+
+    // ------------------------------------------------------------------
+    // Filtres
+    // ------------------------------------------------------------------
+
+    private static final String[] FILTERS = {
+            "Noir et blanc", "Sépia", "Négatif", "Seuil (noir / blanc purs)",
+            "Postérisation", "Contraste +", "Flou", "Contours"
+    };
+
+    static void showFilters(final Activity a, final DrawingView dv) {
+        new AlertDialog.Builder(a)
+                .setTitle("Filtres")
+                .setItems(FILTERS, (d, which) -> applyFilter(a, dv, which))
+                .show();
+    }
+
+    private static void applyFilter(final Activity a, final DrawingView dv, final int which) {
+        Bitmap src = dv.snapshot();
+        if (src == null) {
+            toast(a, "Rien à filtrer.");
+            return;
+        }
+        final int w = src.getWidth();
+        final int h = src.getHeight();
+        final int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        toast(a, "Traitement…");
+        new Thread(() -> {
+            try {
+                final Bitmap out = filter(px, w, h, which);
+                a.runOnUiThread(() -> {
+                    if (!dv.addImageLayer("Filtre " + FILTERS[which], out)) {
+                        toast(a, "Impossible d'ajouter le calque.");
+                    }
+                });
+            } catch (Throwable t) {
+                a.runOnUiThread(() -> toast(a, "Échec du traitement (mémoire ?)."));
+            }
+        }).start();
+    }
+
+    private static int clamp(int v) {
+        return v < 0 ? 0 : (v > 255 ? 255 : v);
+    }
+
+    private static int post(int v) {
+        return Math.min(255, (v * 4 / 256) * 255 / 3);
+    }
+
+    private static Bitmap filter(int[] px, int w, int h, int which) {
+        int n = w * h;
+        int[] out = new int[n];
+        Bitmap res = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+
+        if (which == 6) {
+            Bitmap b = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
+            int f = Math.max(4, Math.min(w, h) / 150);
+            Bitmap small = Bitmap.createScaledBitmap(b, Math.max(1, w / f), Math.max(1, h / f), true);
+            Canvas c = new Canvas(res);
+            Paint pt = new Paint(Paint.FILTER_BITMAP_FLAG);
+            c.drawBitmap(small, new Rect(0, 0, small.getWidth(), small.getHeight()),
+                    new Rect(0, 0, w, h), pt);
+            return res;
+        }
+
+        if (which == 7) {
+            int[] lum = new int[n];
+            for (int i = 0; i < n; i++) {
+                int c = px[i];
+                lum[i] = (((c >> 16) & 255) * 299 + ((c >> 8) & 255) * 587 + (c & 255) * 114) / 1000;
+            }
+            Arrays.fill(out, 0xFFFFFFFF);
+            for (int y = 1; y < h - 1; y++) {
+                for (int x = 1; x < w - 1; x++) {
+                    int i = y * w + x;
+                    int gx = -lum[i - w - 1] - 2 * lum[i - 1] - lum[i + w - 1]
+                            + lum[i - w + 1] + 2 * lum[i + 1] + lum[i + w + 1];
+                    int gy = -lum[i - w - 1] - 2 * lum[i - w] - lum[i - w + 1]
+                            + lum[i + w - 1] + 2 * lum[i + w] + lum[i + w + 1];
+                    int v = 255 - Math.min(255, Math.abs(gx) + Math.abs(gy));
+                    out[i] = 0xFF000000 | (v << 16) | (v << 8) | v;
+                }
+            }
+            res.setPixels(out, 0, w, 0, 0, w, h);
+            return res;
+        }
+
+        for (int i = 0; i < n; i++) {
+            int c = px[i];
+            int a = c >>> 24;
+            int r = (c >> 16) & 255;
+            int g = (c >> 8) & 255;
+            int b = c & 255;
+            int l = (r * 299 + g * 587 + b * 114) / 1000;
+            switch (which) {
+                case 0:
+                    r = l;
+                    g = l;
+                    b = l;
+                    break;
+                case 1: {
+                    int nr = (r * 393 + g * 769 + b * 189) / 1000;
+                    int ng = (r * 349 + g * 686 + b * 168) / 1000;
+                    int nb = (r * 272 + g * 534 + b * 131) / 1000;
+                    r = Math.min(255, nr);
+                    g = Math.min(255, ng);
+                    b = Math.min(255, nb);
+                    break;
+                }
+                case 2:
+                    r = 255 - r;
+                    g = 255 - g;
+                    b = 255 - b;
+                    break;
+                case 3: {
+                    int v = l >= 128 ? 255 : 0;
+                    r = v;
+                    g = v;
+                    b = v;
+                    break;
+                }
+                case 4:
+                    r = post(r);
+                    g = post(g);
+                    b = post(b);
+                    break;
+                case 5:
+                    r = clamp((r - 128) * 3 / 2 + 128);
+                    g = clamp((g - 128) * 3 / 2 + 128);
+                    b = clamp((b - 128) * 3 / 2 + 128);
+                    break;
+                default:
+                    break;
+            }
+            out[i] = (a << 24) | (r << 16) | (g << 8) | b;
+        }
+        res.setPixels(out, 0, w, 0, 0, w, h);
+        return res;
+    }
+
+    // ------------------------------------------------------------------
+    // Remplissage de trame
+    // ------------------------------------------------------------------
+
+    private static final String[] TRAMES = {
+            "Pois 10 %", "Pois 20 %", "Pois 30 %", "Pois 50 %", "Pois 70 %",
+            "Lignes 30 %", "Lignes 50 %", "Hachures croisées", "Damier"
+    };
+    private static final int[] T_TYPE = {0, 0, 0, 0, 0, 1, 1, 2, 3};
+    private static final int[] T_PCT = {10, 20, 30, 50, 70, 30, 50, 30, 50};
+
+    static void showTrame(final Activity a, final DrawingView dv) {
+        final float d = a.getResources().getDisplayMetrics().density;
+        final int[] colors = new int[TRAMES.length];
+        java.util.Arrays.fill(colors, dv.getToolColor() | 0xFF000000);
+        final android.widget.ListView list = new android.widget.ListView(a);
+        final AlertDialog[] dlg = new AlertDialog[1];
+        list.setAdapter(new android.widget.BaseAdapter() {
+            @Override public int getCount() { return TRAMES.length; }
+            @Override public Object getItem(int i) { return TRAMES[i]; }
+            @Override public long getItemId(int i) { return i; }
+            @Override public android.view.View getView(int i, android.view.View v,
+                                                       android.view.ViewGroup p) {
+                android.widget.LinearLayout row = new android.widget.LinearLayout(a);
+                row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                row.setPadding((int) (12 * d), (int) (6 * d), (int) (12 * d), (int) (6 * d));
+                android.widget.ImageView iv = new android.widget.ImageView(a);
+                iv.setImageBitmap(tramePreview(i, colors[i]));
+                row.addView(iv, new android.widget.LinearLayout.LayoutParams(
+                        (int) (72 * d), (int) (72 * d)));
+                android.widget.TextView tv = new android.widget.TextView(a);
+                tv.setText(TRAMES[i]);
+                tv.setTextSize(16f);
+                tv.setPadding((int) (16 * d), 0, 0, 0);
+                row.addView(tv);
+                return row;
+            }
+        });
+        list.setOnItemClickListener((p, v, pos, id) -> {
+            if (dlg[0] != null) {
+                dlg[0].dismiss();
+            }
+            armTrame(a, dv, pos);
+        });
+        dlg[0] = new AlertDialog.Builder(a)
+                .setTitle("Remplissage de trame")
+                .setView(list)
+                .show();
+    }
+
+    private static Bitmap tramePreview(int which, int color) {
+        final int s = 96;
+        int[] out = new int[s * s];
+        for (int y = 0; y < s; y++) {
+            for (int x = 0; x < s; x++) {
+                out[y * s + x] = toneOn(T_TYPE[which], T_PCT[which], x, y, 8)
+                        ? color : android.graphics.Color.WHITE;
+            }
+        }
+        Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        b.setPixels(out, 0, s, 0, 0, s, s);
+        return b;
+    }
+
+    private static void armTrame(final Activity a, final DrawingView dv, final int which) {
+        toast(a, "Touche la zone à remplir.");
+        dv.setOnTouchListener((v, e) -> {
+            int act = e.getActionMasked();
+            if (act == MotionEvent.ACTION_UP) {
+                dv.setOnTouchListener(null);
+                fillTrame(a, dv, which, e.getX(), e.getY());
+            } else if (act == MotionEvent.ACTION_CANCEL) {
+                dv.setOnTouchListener(null);
+            }
+            return true;
+        });
+    }
+
+    private static float[] toPage(DrawingView dv, float vx, float vy, int w, int h) {
+        Matrix m = dv.importViewMatrix();
+        if (m == null) {
+            return null;
+        }
+        float[] p = {vx, vy};
+        Matrix inv = new Matrix();
+        if (m.invert(inv)) {
+            inv.mapPoints(p);
+            if (p[0] >= 0 && p[1] >= 0 && p[0] < w && p[1] < h) {
+                return p;
+            }
+        }
+        p[0] = vx;
+        p[1] = vy;
+        m.mapPoints(p);
+        if (p[0] >= 0 && p[1] >= 0 && p[0] < w && p[1] < h) {
+            return p;
+        }
+        return null;
+    }
+
+    private static boolean near(int c, int c0, int tol) {
+        int da = Math.abs((c >>> 24) - (c0 >>> 24));
+        int dr = Math.abs(((c >> 16) & 255) - ((c0 >> 16) & 255));
+        int dg = Math.abs(((c >> 8) & 255) - ((c0 >> 8) & 255));
+        int db = Math.abs((c & 255) - (c0 & 255));
+        return da + dr + dg + db <= tol * 4;
+    }
+
+    private static byte[] flood(int[] px, int w, int h, int sx, int sy, int tol) {
+        byte[] mark = new byte[w * h];
+        int c0 = px[sy * w + sx];
+        int[] stack = new int[4096];
+        int sp = 0;
+        stack[sp++] = sy * w + sx;
+        while (sp > 0) {
+            int p = stack[--sp];
+            int y = p / w;
+            int x = p - y * w;
+            if (mark[p] != 0 || !near(px[p], c0, tol)) {
+                continue;
+            }
+            int xl = x;
+            int xr = x;
+            while (xl > 0 && mark[y * w + xl - 1] == 0 && near(px[y * w + xl - 1], c0, tol)) {
+                xl--;
+            }
+            while (xr < w - 1 && mark[y * w + xr + 1] == 0 && near(px[y * w + xr + 1], c0, tol)) {
+                xr++;
+            }
+            for (int i = xl; i <= xr; i++) {
+                mark[y * w + i] = 1;
+            }
+            for (int yy = y - 1; yy <= y + 1; yy += 2) {
+                if (yy < 0 || yy >= h) {
+                    continue;
+                }
+                boolean in = false;
+                for (int i = xl; i <= xr; i++) {
+                    int q = yy * w + i;
+                    boolean ok = mark[q] == 0 && near(px[q], c0, tol);
+                    if (ok && !in) {
+                        if (sp == stack.length) {
+                            stack = Arrays.copyOf(stack, sp * 2);
+                        }
+                        stack[sp++] = q;
+                        in = true;
+                    } else if (!ok) {
+                        in = false;
+                    }
+                }
+            }
+        }
+        return mark;
+    }
+
+    private static byte[] grow(byte[] src, int w, int h) {
+        byte[] g = src.clone();
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int p = y * w + x;
+                if (src[p] != 0) {
+                    continue;
+                }
+                if ((x > 0 && src[p - 1] != 0) || (x < w - 1 && src[p + 1] != 0)
+                        || (y > 0 && src[p - w] != 0) || (y < h - 1 && src[p + w] != 0)) {
+                    g[p] = 1;
+                }
+            }
+        }
+        return g;
+    }
+
+    private static boolean toneOn(int type, int pct, int x, int y, int cell) {
+        float f = pct / 100f;
+        switch (type) {
+            case 0: {
+                float u = (x + y) * 0.70710678f / cell;
+                float v = (x - y) * 0.70710678f / cell;
+                float du = (u - (float) Math.floor(u)) - 0.5f;
+                float dv = (v - (float) Math.floor(v)) - 0.5f;
+                return du * du + dv * dv <= f / (float) Math.PI;
+            }
+            case 1: {
+                float u = (x + y) * 0.70710678f / cell;
+                return (u - (float) Math.floor(u)) < f;
+            }
+            case 2: {
+                float u = (x + y) * 0.70710678f / cell;
+                float v = (x - y) * 0.70710678f / cell;
+                return (u - (float) Math.floor(u)) < 0.2f || (v - (float) Math.floor(v)) < 0.2f;
+            }
+            default: {
+                int c = Math.max(2, cell / 2);
+                return (((x / c) + (y / c)) % 2) == 0;
+            }
+        }
+    }
+
+    private static void fillTrame(final Activity a, final DrawingView dv, final int which,
+                                  float vx, float vy) {
+        Bitmap src = dv.snapshot();
+        if (src == null) {
+            toast(a, "Rien à remplir.");
+            return;
+        }
+        final int w = src.getWidth();
+        final int h = src.getHeight();
+        float[] pt = toPage(dv, vx, vy, w, h);
+        if (pt == null) {
+            toast(a, "Touche à l'intérieur de la page.");
+            return;
+        }
+        final int sx = (int) pt[0];
+        final int sy = (int) pt[1];
+        final int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        final int color = dv.getToolColor() | 0xFF000000;
+        toast(a, "Traitement…");
+        new Thread(() -> {
+            try {
+                byte[] r0 = flood(px, w, h, sx, sy, 40);
+                final byte[] region = grow(r0, w, h);
+                int cell = Math.max(6, Math.min(w, h) / 120);
+                int[] out = new int[w * h];
+                for (int y = 0; y < h; y++) {
+                    for (int x = 0; x < w; x++) {
+                        int p = y * w + x;
+                        if (region[p] != 0 && toneOn(T_TYPE[which], T_PCT[which], x, y, cell)) {
+                            out[p] = color;
+                        }
+                    }
+                }
+                final Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                bmp.setPixels(out, 0, w, 0, 0, w, h);
+                a.runOnUiThread(() -> {
+                    if (!dv.addImageLayer("Trame", bmp)) {
+                        toast(a, "Impossible d'ajouter le calque.");
+                    }
+                });
+            } catch (Throwable t) {
+                a.runOnUiThread(() -> toast(a, "Échec du traitement (mémoire ?)."));
+            }
+        }).start();
+    }
+
+    // ------------------------------------------------------------------
+    // Onomatopées (100 modèles dessinés en vectoriel, insérés comme une image)
+    // ------------------------------------------------------------------
+
+    private static final String[] WORDS = {
+            "BOUM", "BANG", "POW", "CRASH", "SPLASH", "ZOOM", "BZZZ", "TIC TAC", "DRING", "PAF",
+            "CLAC", "SLAM", "BAM", "WHAM", "KABOOM", "BOOM", "SPLAT", "SMASH", "CRACK", "SNAP",
+            "THUD", "WHOOSH", "VROOM", "SCREECH", "BEEP", "DING", "DONG", "KNOCK", "TOC TOC", "PLOP",
+            "DRIP", "SPLOSH", "FLASH", "ZAP", "BZZT", "HISS", "GRRR", "ARGH", "HAHA", "HIHI",
+            "SNIF", "ATCHOUM", "HOP", "PIM PAM", "PAN", "TCHAC", "VLAN", "CLING", "CLONK", "BADABOUM",
+            "FLOP", "POUF", "CRAC", "TAC", "TOC", "PLAF", "SPLOTCH", "ZIP", "FWOOSH", "RUMBLE",
+            "STOMP", "KICK", "PUNCH", "BONK", "CLANG", "TING", "TCHIC", "BIP", "RING", "BLAM",
+            "BLAST", "ZING", "SWISH", "SLASH", "CHOMP", "GULP", "BURP", "HIC", "ZZZ", "TIC",
+            "BRRR", "YAHOO", "WOW", "OUF", "HMM", "BOING", "SPROING", "TWANG", "POP", "FIZZ",
+            "ドン", "ゴゴゴ", "ザワザワ", "ドキドキ", "ガシャン", "バキッ", "シーン", "キラキラ", "ビュン", "ドドド",
+            "CLIC", "CLAP", "PSCHITT", "GLOUP", "SPLOUCH", "VROUM", "TUUT", "POUET", "DRIIING", "TCHOUF",
+            "BRAOUM", "KRAK", "CRAAAC", "KLANG", "DONG DONG", "TCHAK", "SHHH", "CHUT", "PFFF", "HOURRA",
+            "AÏE", "OUILLE", "BEURK", "MIAM", "SLURP", "CRUNCH", "MUNCH", "GLOUGLOU", "TCHIN", "SPLOUF",
+            "VLOUF", "FLAP", "FLAP FLAP", "BATAPLAN", "PATATRAS", "TCHAF", "WHAP", "THWACK", "KLONK", "BONG",
+            "RATATA", "TATATA", "PEW PEW", "BZZZT", "CRRRK", "SKRRR", "VRRRR", "SHING", "SLICE", "CHOP",
+            "SWOOSH", "ZOUM", "TCHOUM", "FROUF", "FRRR", "SSSS", "PSSSS", "GRAOU", "WOUAF", "MIAOU",
+            "COUIN", "BEEEH", "MEUH", "COCORICO", "CUI CUI", "CROA", "TCHIP", "GRRRR", "RRROAR", "ROAR",
+            "LOL", "HAHAHA", "HEHE", "SNIFF", "BOUHOU", "SNIF SNIF", "HEIN", "EH", "OH", "AH",
+            "ドーン", "バーン", "ガタン", "ゴロゴロ", "ピカッ", "ズキュン", "ニヤリ", "ワクワク", "ふわふわ", "ぷるぷる",
+            "グサッ", "バシッ", "ズドン", "カチッ", "ガチャ", "ピンポン", "ゾワゾワ", "ハッ", "ギクッ", "メラメラ",
+    };
+
+    static void showOnomatopees(final Activity a, final ImageImporter imp) {
+        final AlertDialog[] box = new AlertDialog[1];
+        ScrollView sv = new ScrollView(a);
+        GridLayout grid = new GridLayout(a);
+        grid.setColumnCount(3);
+        int cellW = (int) (a.getResources().getDisplayMetrics().widthPixels * 0.84f / 3f);
+        int cellH = cellW * 3 / 4;
+        for (int i = 0; i < WORDS.length; i++) {
+            final int idx = i;
+            ImageView iv = new ImageView(a);
+            iv.setImageBitmap(render(idx, 240, 180));
+            iv.setBackgroundColor(0xFFFFFFFF);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = cellW - 8;
+            lp.height = cellH - 8;
+            lp.setMargins(4, 4, 4, 4);
+            iv.setLayoutParams(lp);
+            iv.setOnClickListener(v -> {
+                if (box[0] != null) {
+                    box[0].dismiss();
+                }
+                imp.startWithBitmap(render(idx, 1200, 900), "Onomatopée ");
+            });
+            grid.addView(iv);
+        }
+        sv.addView(grid);
+        box[0] = new AlertDialog.Builder(a)
+                .setTitle("Onomatopées (200)")
+                .setView(sv)
+                .setNegativeButton("Fermer", null)
+                .show();
+    }
+
+    private static Path burst(RectF a, int pts, float inner, int seed) {
+        Path p = new Path();
+        float cx = a.centerX();
+        float cy = a.centerY();
+        float rx = a.width() / 2f;
+        float ry = a.height() / 2f;
+        for (int i = 0; i < pts * 2; i++) {
+            double ang = Math.PI * i / pts - Math.PI / 2;
+            float k = (i % 2 == 0) ? 1f : inner;
+            if (i % 2 == 0) {
+                k *= 0.88f + 0.12f * (((i * 37 + seed * 11) % 10) / 9f);
+            }
+            float x = cx + (float) Math.cos(ang) * rx * k;
+            float y = cy + (float) Math.sin(ang) * ry * k;
+            if (i == 0) {
+                p.moveTo(x, y);
+            } else {
+                p.lineTo(x, y);
+            }
+        }
+        p.close();
+        return p;
+    }
+
+    private static Path wavy(RectF a, int freq, float amp) {
+        Path p = new Path();
+        float cx = a.centerX();
+        float cy = a.centerY();
+        float rx = a.width() / 2f;
+        float ry = a.height() / 2f;
+        int n = 120;
+        for (int i = 0; i <= n; i++) {
+            double ang = 2 * Math.PI * i / n;
+            float k = 1f - amp + amp * (float) Math.sin(freq * ang);
+            float x = cx + (float) Math.cos(ang) * rx * k;
+            float y = cy + (float) Math.sin(ang) * ry * k;
+            if (i == 0) {
+                p.moveTo(x, y);
+            } else {
+                p.lineTo(x, y);
+            }
+        }
+        p.close();
+        return p;
+    }
+
+    private static Path shapePath(int shape, RectF a, int idx) {
+        switch (shape) {
+            case 0:
+                return burst(a, 14 + (idx % 5) * 2, 0.62f, idx);
+            case 1:
+                return wavy(a, 10, 0.09f);
+            case 2: {
+                Path p = new Path();
+                float amp = Math.min(a.width(), a.height()) * 0.06f;
+                float l = a.left + amp;
+                float t = a.top + amp;
+                float r = a.right - amp;
+                float b = a.bottom - amp;
+                int sx = 12;
+                int sy = 8;
+                p.moveTo(l, t);
+                for (int i = 1; i <= sx; i++) {
+                    p.lineTo(l + (r - l) * i / sx, t + ((i % 2 == 1) ? -amp : 0));
+                }
+                for (int i = 1; i <= sy; i++) {
+                    p.lineTo(r + ((i % 2 == 1) ? amp : 0), t + (b - t) * i / sy);
+                }
+                for (int i = 1; i <= sx; i++) {
+                    p.lineTo(r - (r - l) * i / sx, b + ((i % 2 == 1) ? amp : 0));
+                }
+                for (int i = 1; i <= sy; i++) {
+                    p.lineTo(l + ((i % 2 == 1) ? -amp : 0), b - (b - t) * i / sy);
+                }
+                p.close();
+                return p;
+            }
+            case 3: {
+                float cx = a.centerX();
+                float cy = a.centerY();
+                float rx = a.width() / 2f;
+                float ry = a.height() / 2f;
+                Path cloud = new Path();
+                cloud.addOval(new RectF(cx - rx * 0.62f, cy - ry * 0.62f, cx + rx * 0.62f, cy + ry * 0.62f),
+                        Path.Direction.CW);
+                for (int i = 0; i < 9; i++) {
+                    double ang = 2 * Math.PI * i / 9;
+                    Path ci = new Path();
+                    ci.addCircle(cx + (float) Math.cos(ang) * rx * 0.62f,
+                            cy + (float) Math.sin(ang) * ry * 0.62f,
+                            Math.min(rx, ry) * 0.42f, Path.Direction.CW);
+                    cloud.op(ci, Path.Op.UNION);
+                }
+                return cloud;
+            }
+            case 4:
+                return wavy(a, 5, 0.07f);
+            case 5:
+                return burst(a, 9, 0.42f, idx);
+            case 6: {
+                Path p = new Path();
+                float skew = a.width() * 0.12f;
+                p.moveTo(a.left + skew, a.top);
+                p.lineTo(a.right, a.top);
+                p.lineTo(a.right - skew, a.bottom);
+                p.lineTo(a.left, a.bottom);
+                p.close();
+                return p;
+            }
+            default:
+                return null;
+        }
+    }
+
+    static Bitmap render(int idx, int bw, int bh) {
+        Bitmap bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        String word = WORDS[idx];
+        int shape = idx % 8;
+        boolean dark = (idx % 4 == 3) && shape != 7;
+        RectF area = new RectF(bw * 0.05f, bh * 0.05f, bw * 0.95f, bh * 0.95f);
+        Path p = shapePath(shape, area, idx);
+        float sw = Math.max(2f, bw * 0.012f);
+        if (p != null) {
+            Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fill.setStyle(Paint.Style.FILL);
+            fill.setColor(dark ? Color.BLACK : Color.WHITE);
+            c.drawPath(p, fill);
+            Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+            line.setStyle(Paint.Style.STROKE);
+            line.setColor(Color.BLACK);
+            line.setStrokeWidth(sw * 2f);
+            line.setStrokeJoin(Paint.Join.ROUND);
+            c.drawPath(p, line);
+        }
+        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tp.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD_ITALIC));
+        tp.setTextAlign(Paint.Align.CENTER);
+        tp.setTextSize(100f);
+        float tw = Math.max(1f, tp.measureText(word));
+        float size = 100f * (p != null ? 0.60f : 0.88f) * bw / tw;
+        float maxH = (p != null ? 0.40f : 0.60f) * bh;
+        tp.setTextSize(Math.min(size, maxH));
+        float baseY = bh / 2f - (tp.ascent() + tp.descent()) / 2f;
+        float tilt = ((idx * 5) % 13) - 6;
+        c.save();
+        c.rotate(tilt, bw / 2f, bh / 2f);
+        if (p == null) {
+            Paint halo = new Paint(tp);
+            halo.setStyle(Paint.Style.STROKE);
+            halo.setStrokeJoin(Paint.Join.ROUND);
+            halo.setStrokeWidth(tp.getTextSize() * 0.2f);
+            halo.setColor(Color.WHITE);
+            c.drawText(word, bw / 2f, baseY, halo);
+        }
+        tp.setColor(dark ? Color.WHITE : Color.BLACK);
+        c.drawText(word, bw / 2f, baseY, tp);
+        c.restore();
+        return bmp;
+    }
+}

@@ -77,7 +77,7 @@ final class ColorPickerDialog {
         view.setColor(cur[0]);
     }
 
-    private static void show(final Activity a, int initial, final OnColor done) {
+    static void show(final Activity a, int initial, final OnColor done) {
         final WheelView wheel = new WheelView(a);
         wheel.setColor(initial);
 

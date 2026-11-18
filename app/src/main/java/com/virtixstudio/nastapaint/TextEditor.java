@@ -192,7 +192,7 @@ public class TextEditor {
         if (hiddenId != null) {
             int idx = indexOf(hiddenId);
             if (idx >= 0) {
-                drawing.setLayerVisibility(idx, true);
+                drawing.setLayerVisibilitySilent(idx, true);
             }
             hiddenId = null;
         }
@@ -369,7 +369,7 @@ public class TextEditor {
                 Item copy = it.copy();
                 int idx = indexOf(copy.layerId);
                 if (idx >= 0) {
-                    drawing.setLayerVisibility(idx, false);
+                    drawing.setLayerVisibilitySilent(idx, false);
                     hiddenId = copy.layerId;
                 }
                 beginBox(copy, true);
@@ -826,32 +826,35 @@ public class TextEditor {
         final String oldId = it.layerId;
         int oldIdx = (editing && oldId != null) ? indexOf(oldId) : -1;
         hiddenId = null;
+        drawing.beginGroup();
         if (!drawing.addImageLayer("Texte : " + shorten(it.text), bmp)) {
-            toast("Impossible d'ajouter le texte pour l'instant");
+            drawing.endGroup(); toast("Impossible d'ajouter le texte pour l'instant");
             if (oldId != null) {
                 int i0 = indexOf(oldId);
                 if (i0 >= 0) {
-                    drawing.setLayerVisibility(i0, true);
+                    drawing.setLayerVisibilitySilent(i0, true);
                 }
             }
             return;
         }
         DrawingLayer nl = drawing.getSelectedLayer();
+        if (nl == null) { drawing.endGroup(); return; }
         if (nl == null) {
             return;
         }
         if (oldIdx >= 0) {
             int o2 = indexOf(oldId);
             if (o2 >= 0) {
+                drawing.setLayerVisibilitySilent(o2, true);
                 drawing.deleteLayer(o2);
             }
-            items.remove(oldId);
             int ni = indexOf(nl.id);
             int target = Math.min(oldIdx, drawing.getLayers().size() - 1);
             if (ni >= 0 && ni != target) {
                 drawing.moveLayer(ni, target);
             }
         }
+        drawing.endGroup();
         it.layerId = nl.id;
         items.put(nl.id, it);
         last = it.copy();
@@ -865,7 +868,6 @@ public class TextEditor {
             if (idx >= 0) {
                 drawing.deleteLayer(idx);
             }
-            items.remove(it.layerId);
             save();
         }
     }

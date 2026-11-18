@@ -50,6 +50,7 @@ public class DrawingView extends View {
         int brush = -1;
         int kind;
         long seed;
+        long seq;
         float[] pts = new float[64];
         int n;
 
@@ -75,6 +76,298 @@ public class DrawingView extends View {
     private int logPage;
 
     private Stroke current;
+
+    // =========================================================
+    // HISTORIQUE D'ACTIONS (undo/redo universel)
+    // =========================================================
+    private static final int ACT_ADD = 1, ACT_DEL = 2, ACT_MOVE = 3,
+            ACT_OPACITY = 4, ACT_VIS = 5, ACT_LOCK = 6;
+    private static final int MAX_ACTIONS = 25;
+
+    private static class Action {
+        int type;
+        long seq;
+        int group;
+        String id;
+        int a;
+        int b;
+        int index;
+        long time;
+        boolean held;
+        DrawingLayer layer;
+        Bitmap base;
+        ArrayList<Stroke> strokes;
+    }
+
+    private final ArrayList<Action> actions = new ArrayList<>();
+    private final ArrayList<Action> redoActions = new ArrayList<>();
+    private long seqCounter = 0;
+    private int groupId = 0;
+    private int groupCounter = 0;
+
+    /** Regroupe plusieurs actions en un seul pas d'annulation. */
+    public void beginGroup() {
+        groupId = ++groupCounter;
+    }
+
+    public void endGroup() {
+        groupId = 0;
+    }
+
+    /** Change la visibilité sans toucher à l'historique (masquage temporaire). */
+    public boolean setLayerVisibilitySilent(int index, boolean v) {
+        if (!validLayer(index)) {
+            return false;
+        }
+        layers.get(index).visible = v;
+        invalidate();
+        return true;
+    }
+
+    private void pushAction(int type, String id, int a, int b) {
+        Action x = new Action();
+        x.type = type;
+        x.id = id;
+        x.a = a;
+        x.b = b;
+        x.seq = ++seqCounter;
+        x.group = groupId;
+        x.time = System.currentTimeMillis();
+        commitAction(x);
+    }
+
+    private void pushOpacity(String id, int oldV, int newV) {
+        newV = Math.max(0, Math.min(255, newV));
+        long now = System.currentTimeMillis();
+        if (!actions.isEmpty()) {
+            Action l = actions.get(actions.size() - 1);
+            if (l.type == ACT_OPACITY && l.id.equals(id) && l.seq == seqCounter
+                    && l.group == groupId && now - l.time < 2000) {
+                l.b = newV;
+                l.time = now;
+                return;
+            }
+        }
+        if (oldV != newV) {
+            pushAction(ACT_OPACITY, id, oldV, newV);
+        }
+    }
+
+    private void commitAction(Action x) {
+        actions.add(x);
+        clearRedo();
+        while (actions.size() > MAX_ACTIONS) {
+            discard(actions.remove(0));
+        }
+    }
+
+    private void clearRedo() {
+        redoStack.clear();
+        for (Action r : redoActions) {
+            discard(r);
+        }
+        redoActions.clear();
+    }
+
+    private void clearActions() {
+        for (Action a : actions) {
+            discard(a);
+        }
+        actions.clear();
+        clearRedo();
+    }
+
+    private void discard(Action x) {
+        if (x.held) {
+            if (x.layer != null) {
+                x.layer.release();
+            }
+            if (x.base != null && !x.base.isRecycled()) {
+                x.base.recycle();
+            }
+        }
+        x.layer = null;
+        x.base = null;
+        x.strokes = null;
+        x.held = false;
+    }
+
+    private int layerIndexOf(String id) {
+        for (int i = 0; i < layers.size(); i++) {
+            if (layers.get(i).id.equals(id)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void insertBySeq(Stroke s) {
+        int i = strokes.size();
+        while (i > 0 && strokes.get(i - 1).seq > s.seq) {
+            i--;
+        }
+        strokes.add(i, s);
+    }
+
+    private void removeLayerInto(Action x) {
+        int idx = layerIndexOf(x.id);
+        if (idx < 0 || layers.size() <= 1) {
+            return;
+        }
+        x.index = idx;
+        x.layer = layers.remove(idx);
+        x.base = baseBitmaps.remove(x.id);
+        ArrayList<Stroke> mine = new ArrayList<>();
+        java.util.Iterator<Stroke> it = strokes.iterator();
+        while (it.hasNext()) {
+            Stroke s = it.next();
+            if (x.id.equals(s.layerId)) {
+                mine.add(s);
+                it.remove();
+            }
+        }
+        x.strokes = mine;
+        x.held = true;
+        if (selectedLayer > idx) {
+            selectedLayer--;
+        } else if (selectedLayer == idx) {
+            selectedLayer = Math.max(0, idx - 1);
+        }
+        if (selectedLayer >= layers.size()) {
+            selectedLayer = Math.max(0, layers.size() - 1);
+        }
+    }
+
+    private void restoreLayerFrom(Action x) {
+        if (x.layer == null) {
+            return;
+        }
+        int idx = Math.max(0, Math.min(x.index, layers.size()));
+        layers.add(idx, x.layer);
+        if (x.base != null) {
+            baseBitmaps.put(x.id, x.base);
+        }
+        if (x.strokes != null) {
+            for (Stroke s : x.strokes) {
+                insertBySeq(s);
+            }
+        }
+        x.layer = null;
+        x.base = null;
+        x.strokes = null;
+        x.held = false;
+        selectedLayer = idx;
+        rebuildLayer(x.id);
+    }
+
+    private void moveRaw(int from, int to) {
+        if (!validLayer(from) || !validLayer(to) || from == to) {
+            return;
+        }
+        DrawingLayer l = layers.remove(from);
+        layers.add(to, l);
+        if (selectedLayer == from) {
+            selectedLayer = to;
+        } else if (from < selectedLayer && to >= selectedLayer) {
+            selectedLayer--;
+        } else if (from > selectedLayer && to <= selectedLayer) {
+            selectedLayer++;
+        }
+    }
+
+    private void revertAction(Action x) {
+        int i = layerIndexOf(x.id);
+        switch (x.type) {
+            case ACT_ADD: removeLayerInto(x); break;
+            case ACT_DEL: restoreLayerFrom(x); break;
+            case ACT_MOVE: moveRaw(x.b, x.a); break;
+            case ACT_OPACITY: if (i >= 0) { layers.get(i).setOpacity(x.a); } break;
+            case ACT_VIS: if (i >= 0) { layers.get(i).visible = (x.a == 1); } break;
+            case ACT_LOCK: if (i >= 0) { layers.get(i).locked = (x.a == 1); } break;
+            default: break;
+        }
+    }
+
+    private void applyAction(Action x) {
+        int i = layerIndexOf(x.id);
+        switch (x.type) {
+            case ACT_ADD: restoreLayerFrom(x); break;
+            case ACT_DEL: removeLayerInto(x); break;
+            case ACT_MOVE: moveRaw(x.a, x.b); break;
+            case ACT_OPACITY: if (i >= 0) { layers.get(i).setOpacity(x.b); } break;
+            case ACT_VIS: if (i >= 0) { layers.get(i).visible = (x.b == 1); } break;
+            case ACT_LOCK: if (i >= 0) { layers.get(i).locked = (x.b == 1); } break;
+            default: break;
+        }
+    }
+
+    public boolean deleteLayer(int index) {
+        if (!validLayer(index) || layers.size() <= 1) {
+            return false;
+        }
+        Action x = new Action();
+        x.type = ACT_DEL;
+        x.id = layers.get(index).id;
+        x.seq = ++seqCounter;
+        x.group = groupId;
+        x.time = System.currentTimeMillis();
+        removeLayerInto(x);
+        if (!x.held) {
+            return false;
+        }
+        commitAction(x);
+        pendingLog.add(simpleEvent("layer_delete"));
+        rebuildAll();
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    public boolean undo() {
+        if (autoBusy || !canUndo()) {
+            return false;
+        }
+        Stroke st = strokes.isEmpty() ? null : strokes.get(strokes.size() - 1);
+        Action ac = actions.isEmpty() ? null : actions.get(actions.size() - 1);
+        if (ac == null || (st != null && ac.seq < st.seq)) {
+            return undoStroke();
+        }
+        int g = ac.group;
+        while (!actions.isEmpty()) {
+            Action x = actions.remove(actions.size() - 1);
+            revertAction(x);
+            redoActions.add(x);
+            if (g == 0 || actions.isEmpty() || actions.get(actions.size() - 1).group != g) {
+                break;
+            }
+        }
+        markChanged();
+        invalidate();
+        return true;
+    }
+
+    public boolean redo() {
+        if (autoBusy || !canRedo()) {
+            return false;
+        }
+        Stroke st = redoStack.isEmpty() ? null : redoStack.get(redoStack.size() - 1);
+        Action ac = redoActions.isEmpty() ? null : redoActions.get(redoActions.size() - 1);
+        if (ac == null || (st != null && st.seq < ac.seq)) {
+            return redoStroke();
+        }
+        int g = ac.group;
+        while (!redoActions.isEmpty()) {
+            Action x = redoActions.remove(redoActions.size() - 1);
+            applyAction(x);
+            actions.add(x);
+            if (g == 0 || redoActions.isEmpty() || redoActions.get(redoActions.size() - 1).group != g) {
+                break;
+            }
+        }
+        markChanged();
+        invalidate();
+        return true;
+    }
 
     private int tool = TOOL_PEN;
     private int brushIndex = -1;
@@ -251,11 +544,11 @@ public class DrawingView extends View {
     }
 
     public boolean canUndo() {
-        return current == null && !strokes.isEmpty();
+        return current == null && (!strokes.isEmpty() || !actions.isEmpty());
     }
 
     public boolean canRedo() {
-        return current == null && !redoStack.isEmpty();
+        return current == null && (!redoStack.isEmpty() || !redoActions.isEmpty());
     }
 
     /**
@@ -298,8 +591,8 @@ public class DrawingView extends View {
         }
 
         selectedLayer = 0;
-        strokes.clear();
-        redoStack.clear();
+        strokes.clear(); clearActions();
+        clearRedo();
         pendingLog.clear();
         current = null;
         mode = MODE_NONE;
@@ -371,6 +664,7 @@ public class DrawingView extends View {
 
         selectedLayer = layers.size() - 1;
 
+        pushAction(ACT_ADD, id, 0, 0);
         pendingLog.add(simpleEvent("layer_add"));
         markChanged();
         invalidate();
@@ -425,6 +719,7 @@ public class DrawingView extends View {
             return false;
         }
 
+        if (layers.get(index).visible != visible) { pushAction(ACT_VIS, layers.get(index).id, visible ? 0 : 1, visible ? 1 : 0); }
         layers.get(index).visible = visible;
 
         pendingLog.add(simpleEvent("layer_visibility"));
@@ -438,6 +733,7 @@ public class DrawingView extends View {
             return false;
         }
 
+        if (layers.get(index).locked != locked) { pushAction(ACT_LOCK, layers.get(index).id, locked ? 0 : 1, locked ? 1 : 0); }
         layers.get(index).locked = locked;
 
         if (index == selectedLayer && locked && current != null) {
@@ -466,6 +762,7 @@ public class DrawingView extends View {
             return false;
         }
 
+        pushOpacity(layers.get(index).id, layers.get(index).opacity, opacity);
         layers.get(index).setOpacity(opacity);
         markChanged();
         invalidate();
@@ -503,6 +800,7 @@ public class DrawingView extends View {
             if (source.id.equals(stroke.layerId)) {
                 Stroke duplicate = copyStroke(stroke);
                 duplicate.layerId = id;
+                duplicate.seq = ++seqCounter;
                 copiedStrokes.add(duplicate);
             }
         }
@@ -516,7 +814,7 @@ public class DrawingView extends View {
         return true;
     }
 
-    public boolean deleteLayer(int index) {
+    private boolean deleteLayerOld(int index) {
         if (!validLayer(index) || layers.size() <= 1) {
             return false;
         }
@@ -578,6 +876,7 @@ public class DrawingView extends View {
             selectedLayer++;
         }
 
+        pushAction(ACT_MOVE, layer.id, from, to);
         pendingLog.add(simpleEvent("layer_move"));
         markChanged();
         invalidate();
@@ -609,7 +908,7 @@ public class DrawingView extends View {
     // ANNULER / RÉTABLIR
     // =========================================================
 
-    public boolean undo() {
+    private boolean undoStroke() {
         if (autoBusy) { return false; }
         if (!canUndo()) {
             return false;
@@ -627,7 +926,7 @@ public class DrawingView extends View {
         return true;
     }
 
-    public boolean redo() {
+    private boolean redoStroke() {
         if (autoBusy) { return false; }
         if (!canRedo()) {
             return false;
@@ -639,6 +938,7 @@ public class DrawingView extends View {
             return false;
         }
 
+        if (stroke.seq == 0) { stroke.seq = ++seqCounter; }
         strokes.add(stroke);
         rebuildLayer(stroke.layerId);
 
@@ -661,8 +961,9 @@ public class DrawingView extends View {
         stroke.layerId = layer.id;
         stroke.clear = true;
 
+        if (stroke.seq == 0) { stroke.seq = ++seqCounter; }
         strokes.add(stroke);
-        redoStack.clear();
+        clearRedo();
 
         rebuildLayer(layer.id);
 
@@ -1115,8 +1416,9 @@ storePair(event, skipIndex);
             invalidate();
             return;
         }
+        if (stroke.seq == 0) { stroke.seq = ++seqCounter; }
         strokes.add(stroke);
-        redoStack.clear();
+        clearRedo();
 
         rebuildLayer(stroke.layerId);
 
@@ -1361,8 +1663,9 @@ storePair(event, skipIndex);
         s.kind = KIND_LASSO_CUT;
         s.pts = Arrays.copyOf(pts, n);
         s.n = n;
+        if (s.seq == 0) { s.seq = ++seqCounter; }
         strokes.add(s);
-        redoStack.clear();
+        clearRedo();
         rebuildLayer(layerId);
         trimHistory();
         markChanged();
@@ -1399,6 +1702,7 @@ storePair(event, skipIndex);
         baseBitmaps.put(id, base);
         selectedLayer = index;
 
+        pushAction(ACT_ADD, id, 0, 0);
         pendingLog.add(simpleEvent("layer_add"));
         markChanged();
         invalidate();
@@ -1736,8 +2040,9 @@ storePair(event, skipIndex);
             invalidate();
             return;
         }
+        if (s.seq == 0) { s.seq = ++seqCounter; }
         strokes.add(s);
-        redoStack.clear();
+        clearRedo();
         rebuildLayer(s.layerId);
         trimHistory();
         markChanged();
@@ -1794,8 +2099,8 @@ storePair(event, skipIndex);
         }
 
         selectedLayer = Math.max(0, Math.min(selected, layers.size() - 1));
-        strokes.clear();
-        redoStack.clear();
+        strokes.clear(); clearActions();
+        clearRedo();
         pendingLog.clear();
         current = null;
         mode = MODE_NONE;
