@@ -48,7 +48,11 @@ public class SidePanel {
         panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.CENTER);
-        panel.setBackgroundColor(0xFF000000);
+        GradientDrawable panelBg = new GradientDrawable();
+        panelBg.setShape(GradientDrawable.RECTANGLE);
+        panelBg.setColor(0xFF000000);
+        panelBg.setStroke(dp(2), 0xFFFFFFFF);
+        panel.setBackground(panelBg);
         panel.setPadding(dp(8), dp(16), dp(8), dp(6));
         panel.setTranslationX(-panelWidth);
         grid = new android.widget.GridLayout(activity);
