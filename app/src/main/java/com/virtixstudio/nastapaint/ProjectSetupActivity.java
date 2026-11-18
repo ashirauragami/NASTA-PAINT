@@ -54,6 +54,32 @@ public class ProjectSetupActivity extends Activity {
         editHeight = findViewById(R.id.editHeight);
         spinnerFormat = findViewById(R.id.spinnerFormat);
         customBlock = findViewById(R.id.customBlock);
+        final FrameSizeView frameView = new FrameSizeView(this);
+        customBlock.addView(frameView, 0, new LinearLayout.LayoutParams(-1, (int) (280 * getResources().getDisplayMetrics().density)));
+        final boolean[] frameBusy = {false};
+        if (editWidth.getText().length() == 0) {
+            editWidth.setText("1240");
+            editHeight.setText("1754");
+        }
+        frameView.setSize(1240, 1754);
+        frameView.setListener((fw, fh) -> {
+            frameBusy[0] = true;
+            editWidth.setText(String.valueOf(fw));
+            editHeight.setText(String.valueOf(fh));
+            frameBusy[0] = false;
+        });
+        android.text.TextWatcher frameWatcher = new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            public void afterTextChanged(android.text.Editable s) {
+                if (frameBusy[0]) return;
+                Integer ww = parseInt(editWidth);
+                Integer hh = parseInt(editHeight);
+                if (ww != null && hh != null) frameView.setSize(ww, hh);
+            }
+        };
+        editWidth.addTextChangedListener(frameWatcher);
+        editHeight.addTextChangedListener(frameWatcher);
         textFormatInfo = findViewById(R.id.textFormatInfo);
         Button btnCreate = findViewById(R.id.btnCreate);
 
