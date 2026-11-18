@@ -503,8 +503,87 @@ public class WorkspaceActivity extends Activity {
     // Outils ajoutés : flou, estompe, remplissage, lasso, tracé automatique
     // ------------------------------------------------------------------
 
+    private ZoneOverlay zoneOverlay;
+
+    private void autoModeAsk() {
+        if (drawingView.isAutoTracing()) {
+            drawingView.cancelAutoTrace();
+            Toast.makeText(this, "Tracé automatique annulé.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (zoneOverlay != null) {
+            removeZoneOverlay();
+            Toast.makeText(this, "Zone annulée.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Tracé automatique")
+                .setItems(new CharSequence[]{"Tout", "Dans une zone", "Hors d'une zone"}, (dlg, which) -> {
+                    if (which == 0) {
+                        drawingView.clearAutoZone();
+                        autoStartNow();
+                    } else {
+                        autoZoneDraw(which == 1);
+                    }
+                })
+                .show();
+    }
+
+    private void autoStartNow() {
+        if (drawingView.startAutoTrace()) {
+            Toast.makeText(this, "Tracé automatique en cours…", Toast.LENGTH_SHORT).show();
+        } else {
+            drawingView.clearAutoZone();
+            Toast.makeText(this, "Choisis un calque visible et déverrouillé.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void removeZoneOverlay() {
+        if (zoneOverlay != null) {
+            android.view.ViewParent par = zoneOverlay.getParent();
+            if (par instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) par).removeView(zoneOverlay);
+            }
+            zoneOverlay = null;
+        }
+    }
+
+    private void autoZoneDraw(final boolean inside) {
+        android.view.ViewParent par = drawingView.getParent();
+        if (!(par instanceof android.widget.FrameLayout)) {
+            Toast.makeText(this, "Zone indisponible ici.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final ZoneOverlay ov = new ZoneOverlay(this);
+        zoneOverlay = ov;
+        ov.setListener((xy, n) -> {
+            android.graphics.Matrix inv = new android.graphics.Matrix();
+            if (n < 6 || !drawingView.importViewMatrix().invert(inv)) {
+                ov.post(this::removeZoneOverlay);
+                Toast.makeText(this, "Zone trop petite.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            int[] a = new int[2];
+            int[] b = new int[2];
+            ov.getLocationOnScreen(a);
+            drawingView.getLocationOnScreen(b);
+            float[] out = new float[n];
+            for (int i = 0; i + 1 < n; i += 2) {
+                out[i] = xy[i] + (a[0] - b[0]);
+                out[i + 1] = xy[i + 1] + (a[1] - b[1]);
+            }
+            inv.mapPoints(out);
+            ov.post(this::removeZoneOverlay);
+            drawingView.setAutoZone(out, n, inside);
+            autoStartNow();
+        });
+        ((android.widget.FrameLayout) par).addView(ov, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        Toast.makeText(this, "Entoure la zone avec ton doigt.", Toast.LENGTH_SHORT).show();
+    }
+
     private boolean handleExtraTool(int tool) {
         if (tool == T_AUTO) {
+            if (true) { autoModeAsk(); return true; }
             if (drawingView.isAutoTracing()) {
                 drawingView.cancelAutoTrace();
                 Toast.makeText(this, "Tracé automatique annulé.", Toast.LENGTH_SHORT).show();

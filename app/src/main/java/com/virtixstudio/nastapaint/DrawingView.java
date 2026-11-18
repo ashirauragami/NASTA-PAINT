@@ -1494,10 +1494,20 @@ storePair(event, skipIndex);
         final int ph = pageH;
         autoBusy = true;
         final int token = ++autoToken;
+        final android.graphics.Path zoneCopy = autoZone == null ? null : new android.graphics.Path(autoZone);
+        final boolean zoneIn = autoZoneInside;
+        autoZone = null;
         new Thread(() -> {
             float[] result;
             try {
                 result = AutoTracer.trace(composite, pw, ph);
+                if (zoneCopy != null) {
+                    try {
+                        result = ZoneFilter.filter(result, zoneCopy, pw, ph, zoneIn);
+                    } catch (Throwable t2) {
+                        result = new float[0];
+                    }
+                }
             } catch (Throwable t) {
                 result = new float[0];
             }
@@ -1533,6 +1543,29 @@ storePair(event, skipIndex);
         autoHasPrev = false;
         autoStep = Math.max(3, (pts.length / 2) / 150);
         autoHandler.post(autoTick);
+    }
+
+    private android.graphics.Path autoZone;
+    private boolean autoZoneInside = true;
+
+    /** Limite le prochain tracé automatique à l'intérieur ou à l'extérieur d'une zone (coordonnées page). */
+    public void setAutoZone(float[] xy, int n, boolean inside) {
+        if (xy == null || n < 6) {
+            autoZone = null;
+            return;
+        }
+        android.graphics.Path z = new android.graphics.Path();
+        z.moveTo(xy[0], xy[1]);
+        for (int i = 2; i + 1 < n; i += 2) {
+            z.lineTo(xy[i], xy[i + 1]);
+        }
+        z.close();
+        autoZone = z;
+        autoZoneInside = inside;
+    }
+
+    public void clearAutoZone() {
+        autoZone = null;
     }
 
     private final Runnable autoTick = new Runnable() {
