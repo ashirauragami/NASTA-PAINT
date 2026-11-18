@@ -351,6 +351,105 @@ public class TextTool {
         showDialog();
     }
 
+    /** Galerie de polices : aperçu de chaque police, choix, import et suppression. */
+    public void showGallery() {
+        loadFonts();
+        if (selectedFont >= fonts.size()) {
+            selectedFont = 0;
+        }
+        final android.widget.ScrollView sv = new android.widget.ScrollView(activity);
+        final android.widget.GridLayout grid = new android.widget.GridLayout(activity);
+        grid.setColumnCount(2);
+        grid.setPadding(dp(8), dp(8), dp(8), dp(8));
+        sv.addView(grid);
+        final int cellW = (int) (activity.getResources().getDisplayMetrics().widthPixels * 0.80f / 2f);
+        final Runnable[] build = new Runnable[1];
+        build[0] = () -> {
+            grid.removeAllViews();
+            for (int i = 0; i < fonts.size(); i++) {
+                final int idx = i;
+                final FontItem fi = fonts.get(i);
+                boolean on = idx == selectedFont;
+                LinearLayout cell = new LinearLayout(activity);
+                cell.setOrientation(LinearLayout.VERTICAL);
+                cell.setGravity(Gravity.CENTER);
+                cell.setPadding(dp(6), dp(10), dp(6), dp(8));
+                GradientDrawable g = new GradientDrawable();
+                g.setCornerRadius(dp(14));
+                g.setColor(on ? 0xFFFFFFFF : 0xFF000000);
+                g.setStroke(dp(2), 0xFFFFFFFF);
+                cell.setBackground(g);
+                TextView sample = new TextView(activity);
+                sample.setText("Abc");
+                sample.setTypeface(fi.typeface);
+                sample.setTextSize(28f);
+                sample.setGravity(Gravity.CENTER);
+                sample.setSingleLine(true);
+                sample.setTextColor(on ? Color.BLACK : Color.WHITE);
+                cell.addView(sample, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                TextView nm = new TextView(activity);
+                nm.setText(fi.label);
+                nm.setTextSize(10f);
+                nm.setGravity(Gravity.CENTER);
+                nm.setSingleLine(true);
+                nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                nm.setTextColor(on ? Color.BLACK : Color.WHITE);
+                cell.addView(nm, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                cell.setOnClickListener(v -> {
+                    selectedFont = idx;
+                    build[0].run();
+                });
+                if (fi.file != null) {
+                    cell.setOnLongClickListener(v -> {
+                        new AlertDialog.Builder(activity)
+                                .setTitle("Supprimer la police " + fi.label + " ?")
+                                .setPositiveButton("Supprimer", (d, w) -> {
+                                    fi.file.delete();
+                                    loadFonts();
+                                    if (selectedFont >= fonts.size()) {
+                                        selectedFont = 0;
+                                    }
+                                    build[0].run();
+                                })
+                                .setNegativeButton("Annuler", null)
+                                .show();
+                        return true;
+                    });
+                }
+                android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams();
+                lp.width = cellW - dp(8);
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                grid.addView(cell, lp);
+            }
+            TextView plus = new TextView(activity);
+            plus.setText("+");
+            plus.setTextSize(30f);
+            plus.setGravity(Gravity.CENTER);
+            plus.setTextColor(Color.WHITE);
+            GradientDrawable pg = new GradientDrawable();
+            pg.setCornerRadius(dp(14));
+            pg.setColor(0xFF000000);
+            pg.setStroke(dp(2), 0xFFFFFFFF);
+            plus.setBackground(pg);
+            plus.setOnClickListener(v -> pickFont());
+            android.widget.GridLayout.LayoutParams pl = new android.widget.GridLayout.LayoutParams();
+            pl.width = cellW - dp(8);
+            pl.height = dp(70);
+            pl.setMargins(dp(4), dp(4), dp(4), dp(4));
+            grid.addView(plus, pl);
+        };
+        fontsChanged = () -> build[0].run();
+        build[0].run();
+        new AlertDialog.Builder(activity)
+                .setTitle("Polices")
+                .setView(sv)
+                .setNegativeButton("Fermer", null)
+                .show();
+    }
+
     private TextView label(String text) {
         TextView t = new TextView(activity);
         t.setText(text);
