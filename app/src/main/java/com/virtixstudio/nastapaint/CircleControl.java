@@ -25,6 +25,35 @@ final class CircleControl extends View {
     private float startVal;
     private boolean moved;
 
+    private android.widget.TextView big;
+
+    private void showBig(String s) {
+        if (big == null) {
+            if (!(getParent() instanceof ViewGroup)) {
+                return;
+            }
+            big = new android.widget.TextView(act);
+            big.setTextColor(Color.WHITE);
+            big.setTextSize(72f);
+            big.setTypeface(Typeface.DEFAULT_BOLD);
+            big.setGravity(Gravity.CENTER);
+            big.setShadowLayer(10f * d, 0f, 0f, Color.BLACK);
+            big.setClickable(false);
+            big.setFocusable(false);
+            ((ViewGroup) getParent()).addView(big, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        }
+        big.setText(s);
+        big.setVisibility(View.VISIBLE);
+    }
+
+    private void hideBig() {
+        if (big != null) {
+            big.setVisibility(View.GONE);
+        }
+    }
+
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
@@ -63,6 +92,10 @@ final class CircleControl extends View {
     @Override
     protected void onDetachedFromWindow() {
         removeCallbacks(ticker);
+        if (big != null && big.getParent() instanceof ViewGroup) {
+            ((ViewGroup) big.getParent()).removeView(big);
+        }
+        big = null;
         super.onDetachedFromWindow();
     }
 
@@ -145,15 +178,18 @@ final class CircleControl extends View {
                     int v = Math.round(startVal + dy / (2f * r) * 79f);
                     v = Math.max(1, Math.min(80, v));
                     dv.setSize(v);
+                    showBig(String.valueOf(v));
                 } else {
                     int pct = Math.round(startVal + dy / (2f * r) * 99f);
                     pct = Math.max(1, Math.min(100, pct));
                     dv.setToolOpacity(Math.round(pct * 255f / 100f));
+                    showBig(pct + " %");
                 }
                 invalidate();
                 return true;
             }
             case MotionEvent.ACTION_UP:
+                hideBig();
                 if (zone == 0 && !moved) {
                     ColorPickerDialog.show(act, dv.getToolColor(), col -> {
                         dv.setColor(col);
@@ -165,6 +201,9 @@ final class CircleControl extends View {
                 } else if (moved && changed != null) {
                     changed.run();
                 }
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                hideBig();
                 return true;
             default:
                 return true;
