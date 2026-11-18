@@ -71,6 +71,7 @@ public class WorkspaceActivity extends Activity {
     private ImageButton btnClear;
     private Button btnPrev;
     private Button btnNext;
+    private PageStrip pageStrip;
     private LinearLayout colorRow;
     private LinearLayout toolMenu;
     private final ImageButton[] menuButtons = new ImageButton[MENU_IDS.length];
@@ -145,6 +146,12 @@ public class WorkspaceActivity extends Activity {
         setupSidePanel();
 
         currentPage = Math.max(0, Math.min(project.currentPage, project.pageCount - 1));
+        if (project.pageCount > 1) {
+            btnPrev.setVisibility(View.GONE);
+            btnNext.setVisibility(View.GONE);
+            pageStrip = PageStrip.attach(this, findViewById(R.id.pageBar), project, store, pgIdx -> goToPage(pgIdx));
+            pageStrip.setCurrent(currentPage);
+        }
         if (!loadPage(currentPage)) {
             finish();
             return;
@@ -292,6 +299,7 @@ public class WorkspaceActivity extends Activity {
 
     private void updatePageUi() {
         textPage.setText(getString(R.string.page_label, currentPage + 1, project.pageCount));
+        if (pageStrip != null) pageStrip.setCurrent(currentPage);
         btnPrev.setEnabled(currentPage > 0);
         btnPrev.setAlpha(currentPage > 0 ? 1f : 0.35f);
         btnNext.setEnabled(currentPage < project.pageCount - 1);
