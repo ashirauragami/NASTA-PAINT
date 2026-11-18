@@ -215,7 +215,7 @@ public class ImageImporter {
             g.setColor(Color.WHITE);
             b.setTextColor(Color.BLACK);
         } else {
-            g.setColor(0xFF38383D);
+            g.setColor(0xFF000000); g.setStroke(dp(2), 0xFFFFFFFF);
             b.setTextColor(Color.WHITE);
         }
         b.setBackground(g);
@@ -254,7 +254,7 @@ public class ImageImporter {
         LinearLayout bar = new LinearLayout(activity);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER);
-        bar.setBackgroundColor(0xF2232326);
+        bar.setBackgroundColor(0xF2000000);
         bar.setPadding(dp(8), dp(8), dp(8), dp(8));
 
         Button cancel = barButton("✕  Annuler", false);

@@ -92,7 +92,7 @@ final class BrushPicker {
                 }
                 img.setImageBitmap(bmp);
                 name.setText(i == 0 ? "Stylo lisse (classique)" : all.get(i - 1).name);
-                cell.setBackgroundColor(i == sel ? 0x66B3392B : 0);
+                cell.setBackgroundColor(i == sel ? 0x66FFFFFF : 0);
                 return cell;
             }
         });

@@ -89,8 +89,8 @@ public class MainActivity extends Activity {
             g.setColor(Color.WHITE);
             b.setColorFilter(Color.BLACK);
         } else {
-            g.setColor(0xFF2C2C30);
-            g.setStroke(dp(1), 0xFF3A3A3F);
+            g.setColor(0xFF000000);
+            g.setStroke(dp(2), 0xFFFFFFFF);
             b.setColorFilter(Color.WHITE);
         }
         b.setBackground(g);
@@ -263,7 +263,7 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
 
         android.widget.FrameLayout box = new android.widget.FrameLayout(this);
         box.setLayoutParams(lp);
-        int folder = 0xFF8A6D3B;
+        int folder = 0xFFFFFFFF;
 
         View body = new View(this);
         android.graphics.drawable.GradientDrawable gb =

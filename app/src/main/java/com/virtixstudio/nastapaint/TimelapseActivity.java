@@ -69,7 +69,7 @@ public class TimelapseActivity extends Activity {
         android.widget.LinearLayout box = new android.widget.LinearLayout(this);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
         box.setGravity(android.view.Gravity.CENTER);
-        box.setBackgroundColor(0xFF1C1C1E);
+        box.setBackgroundColor(0xFF000000);
         box.setPadding(48, 48, 48, 48);
 
         exportText = new android.widget.TextView(this);

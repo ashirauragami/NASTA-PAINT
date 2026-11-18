@@ -90,7 +90,7 @@ public class PreviewActivity extends Activity {
     private void buildUi() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF121214);
+        root.setBackgroundColor(0xFF000000);
         root.setFitsSystemWindows(true);
 
         titleText = new TextView(this);
@@ -108,13 +108,13 @@ public class PreviewActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER);
-        bar.setBackgroundColor(0xFF232326);
+        bar.setBackgroundColor(0xFF000000);
         bar.setPadding(dp(8), dp(4), dp(8), dp(4));
 
         if (project.pageCount > 1) {
             bar.addView(textButton("\u2039", v -> gotoPage(-1)));
             pageText = new TextView(this);
-            pageText.setTextColor(0xFFCCCCD2);
+            pageText.setTextColor(0xFFFFFFFF);
             pageText.setTextSize(13);
             pageText.setGravity(Gravity.CENTER);
             bar.addView(pageText, new LinearLayout.LayoutParams(dp(56), dp(40)));
@@ -145,7 +145,7 @@ public class PreviewActivity extends Activity {
         b.setPadding(dp(8), dp(8), dp(8), dp(8));
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(12));
-        g.setColor(accent ? 0xFF3A3A44 : 0x00000000);
+        g.setColor(0xFF000000); if (accent) g.setStroke(dp(2), 0xFFFFFFFF);
         b.setBackground(g);
         b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(56), dp(40));

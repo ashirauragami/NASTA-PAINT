@@ -84,7 +84,7 @@ final class PanelTool {
 
     private void addSeek(LinearLayout root, final String label, int max, final int slot) {
         final TextView t = new TextView(a);
-        t.setTextColor(0xFF9E9E9E);
+        t.setTextColor(0xFFFFFFFF);
         t.setText(label + " : " + vals[slot] + " px");
         t.setPadding(0, dp(10), 0, 0);
         root.addView(t);

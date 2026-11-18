@@ -20,10 +20,10 @@ import android.widget.TextView;
 /** Intro animée de 5 s, message de bienvenue (1er lancement), puis 2 options. */
 public class SplashActivity extends Activity {
 
-    private static final int INK = 0xFFECE4D2;
-    private static final int DIM = 0xFF9C927F;
-    private static final int LINE = 0xFF6B6254;
-    private static final int ACCENT = 0xFFE8472B;
+    private static final int INK = 0xFFFFFFFF;
+    private static final int DIM = 0xFFFFFFFF;
+    private static final int LINE = 0xFFFFFFFF;
+    private static final int ACCENT = 0xFFFFFFFF;
 
     private FrameLayout root;
     private IntroView intro;
@@ -40,7 +40,7 @@ public class SplashActivity extends Activity {
         super.onCreate(b);
         density = getResources().getDisplayMetrics().density;
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF15130F);
+        root.setBackgroundColor(0xFF000000);
         intro = new IntroView(this);
         root.addView(intro, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
@@ -122,7 +122,7 @@ public class SplashActivity extends Activity {
         c.setOrientation(LinearLayout.VERTICAL);
         c.setGravity(Gravity.CENTER);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFF2A2620);
+        g.setColor(0xFF000000);
         g.setStroke(dp(2), stroke);
         g.setCornerRadius(dp(6));
         c.setBackground(g);

@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="16dp"
-    android:background="#232326"
+    android:background="#000000"
     android:orientation="vertical"
     android:padding="10dp">
 
@@ -27,7 +27,7 @@
         android:id="@+id/artMeta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#9A9AA0"
+        android:textColor="#FFFFFF"
         android:textSize="12sp" />
 
     <LinearLayout

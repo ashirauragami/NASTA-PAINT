@@ -54,8 +54,8 @@ public class WorkspaceActivity extends Activity {
             T_BLUR, T_FILL, T_LASSO, T_SMUDGE, T_ERASER, T_AUTO
     };
 
-    private static final int ICON_LIGHT = 0xFFECE4D2;
-    private static final int ICON_DARK = 0xFF15130F;
+    private static final int ICON_LIGHT = 0xFFFFFFFF;
+    private static final int ICON_DARK = 0xFF000000;
 
     private ProjectStore store;
     private Project project;
@@ -235,13 +235,13 @@ public class WorkspaceActivity extends Activity {
     private void styleToggle(ImageButton b, boolean on) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.RECTANGLE);
-        g.setCornerRadius(dp(2));
+        g.setCornerRadius(dp(14));
         if (on) {
-            g.setColor(0xFFE8472B);
+            g.setColor(0xFFFFFFFF);
             b.setColorFilter(ICON_DARK);
         } else {
-            g.setColor(0xFF2A2620);
-            g.setStroke(dp(2), 0xFF6B6254);
+            g.setColor(0xFF000000);
+            g.setStroke(dp(2), 0xFFFFFFFF);
             b.setColorFilter(ICON_LIGHT);
         }
         b.setBackground(g);
@@ -275,7 +275,7 @@ public class WorkspaceActivity extends Activity {
             GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.OVAL);
             g.setColor(PALETTE[i]);
-            g.setStroke(selected ? dp(3) : dp(1), selected ? Color.WHITE : 0xFF555555);
+            g.setStroke(selected ? dp(3) : dp(1), selected ? Color.WHITE : 0xFFFFFFFF);
             swatches.get(i).setBackground(g);
         }
     }

@@ -450,7 +450,7 @@ final class MannequinTool {
                                 final String unit, int max, int init, final int shift,
                                 final IntCb cb) {
         final TextView t = new TextView(a);
-        t.setTextColor(0xFF9E9E9E);
+        t.setTextColor(0xFFFFFFFF);
         t.setText(label + " : " + (init - shift) + unit);
         root.addView(t);
         SeekBar s = new SeekBar(a);

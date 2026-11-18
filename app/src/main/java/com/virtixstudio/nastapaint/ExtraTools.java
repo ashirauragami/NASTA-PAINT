@@ -396,7 +396,7 @@ final class ExtraTools {
             final int idx = i;
             ImageView iv = new ImageView(a);
             iv.setImageBitmap(render(idx, 240, 180));
-            iv.setBackgroundColor(0xFFECE4D2);
+            iv.setBackgroundColor(0xFFFFFFFF);
             iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = cellW - 8;

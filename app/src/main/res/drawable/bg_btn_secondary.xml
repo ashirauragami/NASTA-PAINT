@@ -6,7 +6,7 @@
                 <shape android:shape="rectangle">
                     <solid android:color="@color/surface" />
                     <stroke android:width="2dp" android:color="@color/white" />
-                    <corners android:radius="2dp" />
+                    <corners android:radius="14dp" />
                 </shape>
             </item>
         </layer-list>
@@ -16,14 +16,14 @@
             <item android:left="3dp" android:top="3dp">
                 <shape android:shape="rectangle">
                     <solid android:color="@color/shadow" />
-                    <corners android:radius="2dp" />
+                    <corners android:radius="14dp" />
                 </shape>
             </item>
             <item android:right="3dp" android:bottom="3dp">
                 <shape android:shape="rectangle">
                     <solid android:color="@color/surface2" />
                     <stroke android:width="2dp" android:color="@color/line" />
-                    <corners android:radius="2dp" />
+                    <corners android:radius="14dp" />
                 </shape>
             </item>
         </layer-list>

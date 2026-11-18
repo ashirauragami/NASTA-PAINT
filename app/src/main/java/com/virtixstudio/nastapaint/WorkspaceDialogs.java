@@ -69,7 +69,7 @@ public class WorkspaceDialogs {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(a, 6), dp(a, 4), dp(a, 6), dp(a, 4));
         if (selected) {
-            row.setBackgroundColor(0x332196F3);
+            row.setBackgroundColor(0x33FFFFFF);
         }
 
         ImageView thumb = new ImageView(a);

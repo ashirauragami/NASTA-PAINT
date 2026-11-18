@@ -16,12 +16,12 @@ final class IntroView extends View {
     // ナスタペイント (Nasuta Peinto)
     private static final String TITLE =
             "\u30CA\u30B9\u30BF\u30DA\u30A4\u30F3\u30C8";
-    private static final int INK = 0xFFECE4D2;
-    private static final int BG = 0xFF15130F;
-    private static final int PAPER = 0xFF1F1C17;
-    private static final int PANEL = 0xFF2A2620;
-    private static final int ACCENT = 0xFFE8472B;
-    private static final int DIM = 0xFF9C927F;
+    private static final int INK = 0xFFFFFFFF;
+    private static final int BG = 0xFF000000;
+    private static final int PAPER = 0xFF000000;
+    private static final int PANEL = 0xFF000000;
+    private static final int ACCENT = 0xFFFFFFFF;
+    private static final int DIM = 0xFFFFFFFF;
 
     private static final class Node {
         final RectF r;

@@ -18,13 +18,13 @@ import android.widget.TextView;
 /** Tutoriel complet : pages à glisser, avec une astuce par page. */
 public class TutorialActivity extends Activity {
 
-    private static final int BG = 0xFF15130F;
-    private static final int SURF = 0xFF1F1C17;
-    private static final int SURF2 = 0xFF2A2620;
-    private static final int LINE = 0xFF6B6254;
-    private static final int INK = 0xFFECE4D2;
-    private static final int DIM = 0xFF9C927F;
-    private static final int ACC = 0xFFE8472B;
+    private static final int BG = 0xFF000000;
+    private static final int SURF = 0xFF000000;
+    private static final int SURF2 = 0xFF000000;
+    private static final int LINE = 0xFFFFFFFF;
+    private static final int INK = 0xFFFFFFFF;
+    private static final int DIM = 0xFFFFFFFF;
+    private static final int ACC = 0xFFFFFFFF;
 
     // titre, texte, astuce, icône
     private static final Object[][] PAGES = {
@@ -149,18 +149,18 @@ public class TutorialActivity extends Activity {
         prevBtn.setTextColor(INK);
         prevBtn.setTextSize(14f);
         prevBtn.setGravity(Gravity.CENTER);
-        prevBtn.setBackground(box(SURF2, LINE, 2, 4));
+        prevBtn.setBackground(box(SURF2, LINE, 2, 14));
         prevBtn.setOnClickListener(v -> go(cur - 1));
         bar.addView(prevBtn, new LinearLayout.LayoutParams(dp(104), dp(44)));
         dots = new LinearLayout(this);
         dots.setGravity(Gravity.CENTER);
         bar.addView(dots, new LinearLayout.LayoutParams(0, -2, 1f));
         nextBtn = new TextView(this);
-        nextBtn.setTextColor(0xFFFFFFFF);
+        nextBtn.setTextColor(0xFF000000);
         nextBtn.setTextSize(14f);
         nextBtn.setTypeface(Typeface.DEFAULT_BOLD);
         nextBtn.setGravity(Gravity.CENTER);
-        nextBtn.setBackground(box(ACC, ACC, 0, 4));
+        nextBtn.setBackground(box(ACC, ACC, 0, 14));
         nextBtn.setOnClickListener(v -> {
             if (cur == PAGES.length - 1) {
                 finish();

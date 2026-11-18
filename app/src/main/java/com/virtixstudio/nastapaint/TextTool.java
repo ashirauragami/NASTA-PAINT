@@ -278,9 +278,9 @@ public class TextTool {
     private void paintChip(TextView t, boolean on) {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(18));
-        g.setColor(on ? 0xFF2196F3 : 0xFFE0E0E0);
+        g.setColor(on ? 0xFFFFFFFF : 0xFF000000); g.setStroke(dp(2), 0xFFFFFFFF);
         t.setBackground(g);
-        t.setTextColor(on ? Color.WHITE : 0xFF333333);
+        t.setTextColor(on ? Color.BLACK : Color.WHITE);
     }
 
     private TextView toggleChip(String label, boolean on) {
@@ -495,7 +495,7 @@ public class TextTool {
                 g.setShape(GradientDrawable.OVAL);
                 g.setColor(col);
                 boolean on = col == textColor;
-                g.setStroke(dp(on ? 3 : 1), on ? 0xFF2196F3 : 0xFF9E9E9E);
+                g.setStroke(dp(on ? 3 : 1), 0xFFFFFFFF);
                 sw.setBackground(g);
                 sw.setOnClickListener(v -> {
                     textColor = col;

@@ -47,7 +47,7 @@ public class SidePanel {
         panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.CENTER);
-        panel.setBackgroundColor(0xFF1F1C17);
+        panel.setBackgroundColor(0xFF000000);
         panel.setPadding(dp(8), dp(16), dp(8), dp(6));
         panel.setTranslationX(-panelWidth);
         overlay.addView(panel, new FrameLayout.LayoutParams(
@@ -85,9 +85,9 @@ public class SidePanel {
         b.setContentDescription(description);
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.RECTANGLE);
-        g.setColor(0xFF2A2620);
-        g.setStroke(dp(2), 0xFF6B6254);
-        g.setCornerRadius(dp(2));
+        g.setColor(0xFF000000);
+        g.setStroke(dp(2), 0xFFFFFFFF);
+        g.setCornerRadius(dp(14));
         b.setBackground(g);
         b.setOnClickListener(v -> {
             close();

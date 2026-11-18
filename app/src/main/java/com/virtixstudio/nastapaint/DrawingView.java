@@ -776,7 +776,7 @@ public class DrawingView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        canvas.drawColor(0xFF26221C);
+        canvas.drawColor(0xFF000000);
 
         if (layers.isEmpty()) {
             return;
