@@ -26,6 +26,7 @@ public class SidePanel {
     private final FrameLayout overlay;
     private final View scrim;
     private final LinearLayout panel;
+    private final android.widget.GridLayout grid;
     private boolean open = false;
 
     public SidePanel(Activity activity) {
@@ -33,7 +34,7 @@ public class SidePanel {
         this.density = activity.getResources().getDisplayMetrics().density;
         int screenW = activity.getResources().getDisplayMetrics().widthPixels;
         int screenH = activity.getResources().getDisplayMetrics().heightPixels;
-        this.panelWidth = (int) (screenW * 0.24f);
+        this.panelWidth = Math.min((int) (screenW * 0.6f), (int) (196 * density + 0.5f));
 
         overlay = new FrameLayout(activity);
         overlay.setVisibility(View.GONE);
@@ -50,6 +51,9 @@ public class SidePanel {
         panel.setBackgroundColor(0xFF000000);
         panel.setPadding(dp(8), dp(16), dp(8), dp(6));
         panel.setTranslationX(-panelWidth);
+        grid = new android.widget.GridLayout(activity);
+        grid.setColumnCount(3);
+        panel.addView(grid, new LinearLayout.LayoutParams(WRAP, WRAP));
         overlay.addView(panel, new FrameLayout.LayoutParams(
                 panelWidth, (int) (screenH * 0.48f), Gravity.START | Gravity.CENTER_VERTICAL));
 
@@ -93,9 +97,11 @@ public class SidePanel {
             close();
             action.run();
         });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH, dp(46));
-        lp.setMargins(0, 0, 0, dp(8));
-        panel.addView(b, lp);
+        android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams();
+        lp.width = dp(52);
+        lp.height = dp(52);
+        lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+        grid.addView(b, lp);
     }
 
     public void open() {
