@@ -87,6 +87,7 @@ public class DrawingView extends View {
 
     private final Matrix matrix = new Matrix();
     private final Matrix inverse = new Matrix();
+    private final Paint drawPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private float lastDist = 0f;
     private float lastAng = 0f;
 
@@ -787,7 +788,8 @@ public class DrawingView extends View {
 
         canvas.drawRect(0f, 0f, pageW, pageH, paperPaint);
 
-        Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        Paint paint = drawPaint;
+        paint.setFilterBitmap(mode != MODE_TRANSFORM);
 
         for (DrawingLayer layer : layers) {
             if (!layer.visible || !layer.isValid()) {
@@ -883,6 +885,7 @@ applyTwoFingers(event);
                 break;
 
             case MotionEvent.ACTION_UP:
+                if (mode == MODE_TRANSFORM) { postInvalidateDelayed(60); }
                 if (mode == MODE_DRAW && current != null) {
                     addPoint(event.getX(), event.getY());
                     commitStroke();
@@ -893,6 +896,7 @@ applyTwoFingers(event);
                 break;
 
             case MotionEvent.ACTION_CANCEL:
+                if (mode == MODE_TRANSFORM) { postInvalidateDelayed(60); }
                 if (mode == MODE_DRAW) {
                     cancelStroke();
                 }
