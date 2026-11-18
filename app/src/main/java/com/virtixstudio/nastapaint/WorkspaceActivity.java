@@ -723,6 +723,7 @@ public class WorkspaceActivity extends Activity {
                 ExtraTools.showOnomatopees(this, importer));
         sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> PanelTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> MannequinTool.show(this, drawingView));
+        sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
 
         final View edge = findViewById(R.id.edgeSwipe);
         final float threshold = dp(48);
