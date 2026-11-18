@@ -233,6 +233,12 @@ public class WorkspaceActivity extends Activity {
         findViewById(R.id.btnReference).setOnClickListener(v -> reference.onClick());
         findViewById(R.id.btnReference).setVisibility(View.GONE);
         importer = new ImageImporter(this, drawingView);
+        drawingView.setLassoListener((pts, n, id) -> {
+            android.graphics.Bitmap cut = drawingView.cutLasso(pts, n, id);
+            if (cut != null) {
+                importer.startWithBitmap(cut, "Sélection ");
+            }
+        });
         textTool = new TextTool(this, drawingView, importer);
         textEditor = new TextEditor(this, drawingView, textTool);
         findViewById(R.id.menuText).setOnClickListener(v -> {

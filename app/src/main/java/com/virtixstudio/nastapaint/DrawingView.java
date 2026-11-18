@@ -86,6 +86,7 @@ public class DrawingView extends View {
     private boolean fillAllLayers = true;
 
     private final Matrix matrix = new Matrix();
+    private static final int KIND_LASSO_CUT = 9001;
     private final Matrix inverse = new Matrix();
     public interface LassoListener {
         void onLasso(float[] pts, int n, String layerId);
@@ -1313,6 +1314,62 @@ storePair(event, skipIndex);
         return pageH;
     }
 
+    /** Découpe la zone du lasso dans le calque et retourne son contenu (rogné à la zone). */
+    public Bitmap cutLasso(float[] pts, int n, String layerId) {
+        DrawingLayer layer = findLayer(layerId);
+        if (layer == null || layer.locked || !layer.isValid() || n < 6 || current != null) {
+            return null;
+        }
+        float minX = Float.MAX_VALUE;
+        float minY = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE;
+        float maxY = -Float.MAX_VALUE;
+        for (int i = 0; i + 1 < n; i += 2) {
+            minX = Math.min(minX, pts[i]);
+            maxX = Math.max(maxX, pts[i]);
+            minY = Math.min(minY, pts[i + 1]);
+            maxY = Math.max(maxY, pts[i + 1]);
+        }
+        int l = Math.max(0, (int) Math.floor(minX));
+        int t = Math.max(0, (int) Math.floor(minY));
+        int r = Math.min(layer.bitmap.getWidth(), (int) Math.ceil(maxX));
+        int b = Math.min(layer.bitmap.getHeight(), (int) Math.ceil(maxY));
+        if (r - l < 2 || b - t < 2) {
+            return null;
+        }
+        Bitmap out;
+        try {
+            out = Bitmap.createBitmap(r - l, b - t, Bitmap.Config.ARGB_8888);
+        } catch (OutOfMemoryError e) {
+            return null;
+        }
+        Path path = new Path();
+        path.moveTo(pts[0], pts[1]);
+        for (int i = 2; i + 1 < n; i += 2) {
+            path.lineTo(pts[i], pts[i + 1]);
+        }
+        path.close();
+        path.offset(-l, -t);
+        Canvas c = new Canvas(out);
+        c.save();
+        c.clipPath(path);
+        c.drawBitmap(layer.bitmap, -l, -t, null);
+        c.restore();
+
+        Stroke s = new Stroke();
+        s.layerId = layerId;
+        s.kind = KIND_LASSO_CUT;
+        s.pts = Arrays.copyOf(pts, n);
+        s.n = n;
+        strokes.add(s);
+        redoStack.clear();
+        rebuildLayer(layerId);
+        trimHistory();
+        markChanged();
+        invalidate();
+        return out;
+    }
+
     public boolean addImageLayer(String name, Bitmap content) {
         if (pageW <= 0 || pageH <= 0 || content == null || content.isRecycled()
                 || content.getWidth() != pageW || content.getHeight() != pageH
@@ -1387,6 +1444,9 @@ storePair(event, skipIndex);
                     }
                 }
                 break;
+            case KIND_LASSO_CUT:
+                cutPath(canvas, s);
+                break;
             case TOOL_LASSO:
                 fillLasso(canvas, s);
                 break;
@@ -1396,6 +1456,22 @@ storePair(event, skipIndex);
             default:
                 break;
         }
+    }
+
+    private void cutPath(Canvas canvas, Stroke s) {
+        if (s.n < 6) {
+            return;
+        }
+        Path path = new Path();
+        path.moveTo(s.pts[0], s.pts[1]);
+        for (int i = 2; i + 1 < s.n; i += 2) {
+            path.lineTo(s.pts[i], s.pts[i + 1]);
+        }
+        path.close();
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.FILL);
+        p.setXfermode(clearMode);
+        canvas.drawPath(path, p);
     }
 
     private void fillLasso(Canvas canvas, Stroke s) {
