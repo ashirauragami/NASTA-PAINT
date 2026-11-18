@@ -382,7 +382,17 @@ final class ExtraTools {
             "STOMP", "KICK", "PUNCH", "BONK", "CLANG", "TING", "TCHIC", "BIP", "RING", "BLAM",
             "BLAST", "ZING", "SWISH", "SLASH", "CHOMP", "GULP", "BURP", "HIC", "ZZZ", "TIC",
             "BRRR", "YAHOO", "WOW", "OUF", "HMM", "BOING", "SPROING", "TWANG", "POP", "FIZZ",
-            "ドン", "ゴゴゴ", "ザワザワ", "ドキドキ", "ガシャン", "バキッ", "シーン", "キラキラ", "ビュン", "ドドド"
+            "ドン", "ゴゴゴ", "ザワザワ", "ドキドキ", "ガシャン", "バキッ", "シーン", "キラキラ", "ビュン", "ドドド",
+            "CLIC", "CLAP", "PSCHITT", "GLOUP", "SPLOUCH", "VROUM", "TUUT", "POUET", "DRIIING", "TCHOUF",
+            "BRAOUM", "KRAK", "CRAAAC", "KLANG", "DONG DONG", "TCHAK", "SHHH", "CHUT", "PFFF", "HOURRA",
+            "AÏE", "OUILLE", "BEURK", "MIAM", "SLURP", "CRUNCH", "MUNCH", "GLOUGLOU", "TCHIN", "SPLOUF",
+            "VLOUF", "FLAP", "FLAP FLAP", "BATAPLAN", "PATATRAS", "TCHAF", "WHAP", "THWACK", "KLONK", "BONG",
+            "RATATA", "TATATA", "PEW PEW", "BZZZT", "CRRRK", "SKRRR", "VRRRR", "SHING", "SLICE", "CHOP",
+            "SWOOSH", "ZOUM", "TCHOUM", "FROUF", "FRRR", "SSSS", "PSSSS", "GRAOU", "WOUAF", "MIAOU",
+            "COUIN", "BEEEH", "MEUH", "COCORICO", "CUI CUI", "CROA", "TCHIP", "GRRRR", "RRROAR", "ROAR",
+            "LOL", "HAHAHA", "HEHE", "SNIFF", "BOUHOU", "SNIF SNIF", "HEIN", "EH", "OH", "AH",
+            "ドーン", "バーン", "ガタン", "ゴロゴロ", "ピカッ", "ズキュン", "ニヤリ", "ワクワク", "ふわふわ", "ぷるぷる",
+            "グサッ", "バシッ", "ズドン", "カチッ", "ガチャ", "ピンポン", "ゾワゾワ", "ハッ", "ギクッ", "メラメラ",
     };
 
     static void showOnomatopees(final Activity a, final ImageImporter imp) {
@@ -413,7 +423,7 @@ final class ExtraTools {
         }
         sv.addView(grid);
         box[0] = new AlertDialog.Builder(a)
-                .setTitle("Onomatopées (100)")
+                .setTitle("Onomatopées (200)")
                 .setView(sv)
                 .setNegativeButton("Fermer", null)
                 .show();
