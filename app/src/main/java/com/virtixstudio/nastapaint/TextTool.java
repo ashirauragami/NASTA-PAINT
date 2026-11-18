@@ -450,6 +450,31 @@ public class TextTool {
                 .show();
     }
 
+    public java.util.List<String> fontLabels() {
+        loadFonts();
+        java.util.List<String> r = new ArrayList<>();
+        for (FontItem f : fonts) {
+            r.add(f.label);
+        }
+        return r;
+    }
+
+    public java.util.List<Typeface> fontFaces() {
+        java.util.List<Typeface> r = new ArrayList<>();
+        for (FontItem f : fonts) {
+            r.add(f.typeface);
+        }
+        return r;
+    }
+
+    public void openFontImport() {
+        pickFont();
+    }
+
+    public void setFontsChanged(Runnable r) {
+        fontsChanged = r;
+    }
+
     private TextView label(String text) {
         TextView t = new TextView(activity);
         t.setText(text);
