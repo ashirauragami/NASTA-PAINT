@@ -119,6 +119,29 @@ public class PageStrip {
         } else {
             act.addContentView(s.scroll, lp);
         }
+        final android.widget.TextView tab = new android.widget.TextView(act);
+        tab.setText("\u203A");
+        tab.setTextColor(0xFFFFFFFF);
+        tab.setTextSize(18f);
+        tab.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        tab.setGravity(Gravity.CENTER);
+        GradientDrawable tg = new GradientDrawable();
+        tg.setColor(0xFF000000);
+        tg.setStroke(Math.round(1 * d), 0xFFFFFFFF);
+        tg.setCornerRadii(new float[]{8 * d, 8 * d, 0f, 0f, 0f, 0f, 8 * d, 8 * d});
+        tab.setBackground(tg);
+        FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
+                Math.round(14 * d), Math.round(56 * d), Gravity.END | Gravity.CENTER_VERTICAL);
+        tab.setOnClickListener(v -> {
+            boolean show = s.scroll.getVisibility() != View.VISIBLE;
+            s.scroll.setVisibility(show ? View.VISIBLE : View.GONE);
+            tab.setText(show ? "\u203A" : "\u2039");
+        });
+        if (host != null) {
+            host.addView(tab, tlp);
+        } else {
+            act.addContentView(tab, tlp);
+        }
         s.loadAll();
         return s;
     }
