@@ -139,7 +139,7 @@ public class TextTool {
         i.addCategory(Intent.CATEGORY_OPENABLE);
         try {
             activity.startActivityForResult(
-                    Intent.createChooser(i, "Choisir une police (.ttf ou .otf)"), REQ_FONT);
+                    Intent.createChooser(i, "Choisir une police (.ttf, .otf ou .zip)"), REQ_FONT);
         } catch (ActivityNotFoundException e) {
             toast("Aucune application pour choisir un fichier");
         }
@@ -200,11 +200,96 @@ public class TextTool {
         return name == null ? "police.ttf" : name;
     }
 
+    /** Extrait toutes les polices d'un .zip. Retourne null si au moins une a été ajoutée. */
+    private String importZip(Uri uri) {
+        int count = 0;
+        long all = 0L;
+        try {
+            InputStream raw = activity.getContentResolver().openInputStream(uri);
+            if (raw == null) {
+                return "Impossible de lire ce fichier.";
+            }
+            java.util.zip.ZipInputStream zin =
+                    new java.util.zip.ZipInputStream(new java.io.BufferedInputStream(raw));
+            try {
+                java.util.zip.ZipEntry e;
+                int seen = 0;
+                while ((e = zin.getNextEntry()) != null && seen < 500) {
+                    seen++;
+                    if (e.isDirectory()) {
+                        continue;
+                    }
+                    String full = e.getName();
+                    int slash = Math.max(full.lastIndexOf('/'), full.lastIndexOf('\\'));
+                    String base = slash >= 0 ? full.substring(slash + 1) : full;
+                    String low = base.toLowerCase(Locale.ROOT);
+                    if (full.startsWith("__MACOSX") || base.startsWith(".")
+                            || !(low.endsWith(".ttf") || low.endsWith(".otf") || low.endsWith(".ttc"))) {
+                        continue;
+                    }
+                    if (count >= 20 || all > 3L * MAX_FONT_BYTES) {
+                        break;
+                    }
+                    String safe = base.replaceAll("[^A-Za-z0-9._ -]", "_");
+                    File dest = new File(fontDir(), safe);
+                    File tmp = new File(fontDir(), safe + ".tmp");
+                    boolean ok = true;
+                    FileOutputStream out = new FileOutputStream(tmp);
+                    try {
+                        byte[] buf = new byte[8192];
+                        long total = 0L;
+                        int n;
+                        while ((n = zin.read(buf)) > 0) {
+                            total += n;
+                            if (total > MAX_FONT_BYTES) {
+                                ok = false;
+                                break;
+                            }
+                            out.write(buf, 0, n);
+                        }
+                        out.flush();
+                        all += total;
+                    } finally {
+                        out.close();
+                    }
+                    if (ok) {
+                        try {
+                            Typeface.createFromFile(tmp);
+                        } catch (RuntimeException ex) {
+                            ok = false;
+                        }
+                    }
+                    if (ok) {
+                        dest.delete();
+                        if (tmp.renameTo(dest)) {
+                            lastImported = safe;
+                            count++;
+                        } else {
+                            tmp.delete();
+                        }
+                    } else {
+                        tmp.delete();
+                    }
+                }
+            } finally {
+                zin.close();
+            }
+        } catch (IOException | RuntimeException ex) {
+            if (count == 0) {
+                return "Impossible de lire ce fichier .zip.";
+            }
+        }
+        return count > 0 ? null : "Aucune police (.ttf, .otf ou .zip) dans ce .zip.";
+    }
+
     /** Copie la police dans le dossier de l'appli. Retourne null si tout va bien, sinon un message d'erreur. */
     private String importFont(Uri uri, String name) {
         String lower = name.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".zip")) {
+            return importZip(uri);
+        }
         if (!(lower.endsWith(".ttf") || lower.endsWith(".otf") || lower.endsWith(".ttc"))) {
-            return "Ce fichier n'est pas une police (.ttf ou .otf).";
+            return "Ce fichier n'est pas une police (.ttf, .otf ou .zip).";
         }
         String safe = name.replaceAll("[^A-Za-z0-9._ -]", "_");
         File dest = new File(fontDir(), safe);
