@@ -87,6 +87,15 @@ public class DrawingView extends View {
 
     private final Matrix matrix = new Matrix();
     private final Matrix inverse = new Matrix();
+    public interface LassoListener {
+        void onLasso(float[] pts, int n, String layerId);
+    }
+
+    private LassoListener lassoListener;
+
+    public void setLassoListener(LassoListener l) {
+        lassoListener = l;
+    }
     private final Paint drawPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private float lastDist = 0f;
     private float lastAng = 0f;
@@ -1089,6 +1098,14 @@ storePair(event, skipIndex);
         DrawingLayer layer = findLayer(stroke.layerId);
 
         if (layer == null || layer.locked) {
+            invalidate();
+            return;
+        }
+
+        if (stroke.kind == TOOL_LASSO) {
+            if (lassoListener != null && stroke.n >= 6) {
+                lassoListener.onLasso(stroke.pts.clone(), stroke.n, stroke.layerId);
+            }
             invalidate();
             return;
         }
