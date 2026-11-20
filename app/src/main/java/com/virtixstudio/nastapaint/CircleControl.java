@@ -42,7 +42,7 @@ final class CircleControl extends View {
             big.setFocusable(false);
             ((ViewGroup) getParent()).addView(big, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END) {{ setMargins(0, 0, (int) (8 * d), (int) (170 * d)); }});
         }
         big.setText(s);
         big.setVisibility(View.VISIBLE);
@@ -80,7 +80,32 @@ final class CircleControl extends View {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(s, s,
                 Gravity.BOTTOM | Gravity.END);
         lp.setMargins(0, 0, (int) (8 * d), (int) (8 * d));
-        ((ViewGroup) dv.getParent()).addView(new CircleControl(a, dv, changed), lp);
+        final CircleControl cc = new CircleControl(a, dv, changed);
+        ViewGroup par = (ViewGroup) dv.getParent();
+        par.addView(cc, lp);
+        final android.widget.TextView h = new android.widget.TextView(a);
+        h.setText("×");
+        h.setTextColor(Color.WHITE);
+        h.setTextSize(16f);
+        h.setGravity(Gravity.CENTER);
+        h.setAlpha(0.65f);
+        android.graphics.drawable.GradientDrawable hg = new android.graphics.drawable.GradientDrawable();
+        hg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        hg.setColor(0xF2000000);
+        hg.setStroke((int) (2 * d), Color.WHITE);
+        h.setBackground(hg);
+        final FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(
+                (int) (30 * d), (int) (30 * d), Gravity.BOTTOM | Gravity.END);
+        hp.setMargins(0, 0, (int) (8 * d), (int) (132 * d));
+        final float dd = d;
+        h.setOnClickListener(x -> {
+            boolean show = cc.getVisibility() != View.VISIBLE;
+            cc.setVisibility(show ? View.VISIBLE : View.GONE);
+            h.setText(show ? "×" : "+");
+            hp.bottomMargin = (int) ((show ? 132 : 8) * dd);
+            h.setLayoutParams(hp);
+        });
+        par.addView(h, hp);
     }
 
     @Override
