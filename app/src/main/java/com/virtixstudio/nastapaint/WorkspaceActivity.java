@@ -247,6 +247,8 @@ public class WorkspaceActivity extends Activity {
         textEditor = new TextEditor(this, drawingView, textTool);
         findViewById(R.id.menuText).setOnClickListener(v -> {
             toolMenu.setVisibility(View.GONE);
+            ExtraTools.disarmTrame(drawingView);
+            ExtraTools.setToolLabel(this, drawingView, "Texte");
             textEditor.start();
         });
     }
