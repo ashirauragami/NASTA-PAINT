@@ -180,6 +180,55 @@ final class ExtraTools {
     private static final int[] T_TYPE = {0, 0, 0, 0, 0, 1, 1, 2, 3};
     private static final int[] T_PCT = {10, 20, 30, 50, 70, 30, 50, 30, 50};
 
+    static boolean trameArmed;
+
+    static void disarmTrame(DrawingView dv) {
+        if (trameArmed) {
+            dv.setOnTouchListener(null);
+            trameArmed = false;
+        }
+    }
+
+    static String toolName(int tool) {
+        switch (tool) {
+            case 0: return "Stylo";
+            case 1: return "Flou";
+            case 2: return "Remplissage";
+            case 3: return "Lasso";
+            case 4: return "Estompe";
+            case 5: return "Gomme";
+            case 6: return "Tracé auto";
+            default: return "";
+        }
+    }
+
+    static void setToolLabel(Activity a, DrawingView dv, String name) {
+        if (!(dv.getParent() instanceof android.widget.FrameLayout)) {
+            return;
+        }
+        android.widget.FrameLayout par = (android.widget.FrameLayout) dv.getParent();
+        android.widget.TextView t = (android.widget.TextView) par.findViewWithTag("toolLabel");
+        float d = a.getResources().getDisplayMetrics().density;
+        if (t == null) {
+            t = new android.widget.TextView(a);
+            t.setTag("toolLabel");
+            t.setTextColor(0xFFFFFFFF);
+            t.setTextSize(11f);
+            t.setAlpha(0.85f);
+            t.setShadowLayer(4f * d, 0f, 0f, 0xFF000000);
+            t.setClickable(false);
+            t.setFocusable(false);
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            lp.topMargin = (int) (8 * d);
+            par.addView(t, lp);
+        }
+        t.setText(name);
+        t.setVisibility(name == null || name.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+    }
+
     static void showTrame(final Activity a, final DrawingView dv) {
         final float d = a.getResources().getDisplayMetrics().density;
         final int[] colors = new int[TRAMES.length];
@@ -241,14 +290,14 @@ final class ExtraTools {
     }
 
     private static void armTrame(final Activity a, final DrawingView dv, final int which, final int color) {
-        toast(a, "Touche la zone à remplir.");
+        toast(a, "Trame active : touche les zones. Change d'outil pour arrêter.");
+        trameArmed = true;
+        setToolLabel(a, dv, "Trame");
         dv.setOnTouchListener((v, e) -> {
             int act = e.getActionMasked();
             if (act == MotionEvent.ACTION_UP) {
-                dv.setOnTouchListener(null);
                 fillTrame(a, dv, which, color, e.getX(), e.getY());
             } else if (act == MotionEvent.ACTION_CANCEL) {
-                dv.setOnTouchListener(null);
             }
             return true;
         });

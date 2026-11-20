@@ -253,6 +253,8 @@ public class WorkspaceActivity extends Activity {
 
     /** Retourne false si l'outil n'est pas encore disponible (l'outil actuel ne change pas). */
     private boolean selectTool(int tool) {
+        ExtraTools.disarmTrame(drawingView);
+        ExtraTools.setToolLabel(this, drawingView, ExtraTools.toolName(tool));
         if (textEditor != null) { textEditor.stop(); }
         if (handleExtraTool(tool)) { refreshToolSliders(); return true; }
         if (tool == T_PEN) {
