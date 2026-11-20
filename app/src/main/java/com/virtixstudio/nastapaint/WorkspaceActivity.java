@@ -792,6 +792,7 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> PanelTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
         sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
+        sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
 
         final View edge = findViewById(R.id.edgeSwipe);
