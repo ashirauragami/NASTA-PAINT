@@ -40,6 +40,7 @@ public class TimelapseActivity extends Activity {
     static final int KIND_UNDO = 1;
     static final int KIND_REDO = 2;
     static final int KIND_CLEAR = 3;
+    static final int KIND_SNAP = 4;
 
     private static final int TARGET_FRAMES = 1200;
     private static final int MAX_SIDE = 1200;
@@ -51,6 +52,7 @@ public class TimelapseActivity extends Activity {
         int color = Color.BLACK;
         float width = 6f;
         float[] pts = new float[0];
+        String file = "";
     }
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -260,6 +262,10 @@ public class TimelapseActivity extends Activity {
                         e.kind = KIND_UNDO;
                     } else if ("redo".equals(a)) {
                         e.kind = KIND_REDO;
+                    } else if ("snap".equals(a)) {
+                        e.kind = KIND_SNAP;
+                        e.layer = o.optString("layer", "");
+                        e.file = o.optString("f", "");
                     } else if ("clear".equals(a)) {
                         e.kind = KIND_CLEAR;
                     } else {
@@ -400,6 +406,7 @@ public class TimelapseActivity extends Activity {
         }
 
         private void applyOp(Ev e) {
+            if (e.kind == KIND_SNAP) { active.add(e); redo.clear(); applySnap(e); return; }
             switch (e.kind) {
                 case KIND_UNDO:
                     if (!active.isEmpty()) {
@@ -423,6 +430,24 @@ public class TimelapseActivity extends Activity {
             }
         }
 
+        private void applySnap(Ev e) {
+            Bitmap b = layerBitmap(e.layer);
+            if (b == null) {
+                return;
+            }
+            b.eraseColor(Color.TRANSPARENT);
+            if (e.file == null || e.file.isEmpty()) {
+                return;
+            }
+            Bitmap s = android.graphics.BitmapFactory.decodeFile(e.file);
+            if (s == null) {
+                return;
+            }
+            new Canvas(b).drawBitmap(s, null,
+                    new android.graphics.Rect(0, 0, b.getWidth(), b.getHeight()), null);
+            s.recycle();
+        }
+
         private void eraseAll() {
             for (Bitmap b : layers.values()) {
                 b.eraseColor(Color.TRANSPARENT);
@@ -435,7 +460,7 @@ public class TimelapseActivity extends Activity {
                 if (e.kind == KIND_CLEAR) {
                     eraseAll();
                 } else {
-                    drawPart(e, 0, e.pts.length / 2);
+                    if (e.kind == KIND_SNAP) { applySnap(e); } else { drawPart(e, 0, e.pts.length / 2); }
                 }
             }
         }

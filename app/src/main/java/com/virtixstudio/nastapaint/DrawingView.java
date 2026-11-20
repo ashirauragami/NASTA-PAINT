@@ -94,6 +94,7 @@ public class DrawingView extends View {
         int index;
         long time;
         boolean held;
+        boolean snapped;
         DrawingLayer layer;
         Bitmap base;
         ArrayList<Stroke> strokes;
@@ -316,6 +317,8 @@ public class DrawingView extends View {
             return false;
         }
         commitAction(x);
+        logSnapBlank(x.id);
+        x.snapped = true;
         pendingLog.add(simpleEvent("layer_delete"));
         rebuildAll();
         markChanged();
@@ -336,6 +339,7 @@ public class DrawingView extends View {
         while (!actions.isEmpty()) {
             Action x = actions.remove(actions.size() - 1);
             revertAction(x);
+            if (x.snapped) { pendingLog.add(simpleEvent("undo")); }
             redoActions.add(x);
             if (g == 0 || actions.isEmpty() || actions.get(actions.size() - 1).group != g) {
                 break;
@@ -359,6 +363,7 @@ public class DrawingView extends View {
         while (!redoActions.isEmpty()) {
             Action x = redoActions.remove(redoActions.size() - 1);
             applyAction(x);
+            if (x.snapped) { pendingLog.add(simpleEvent("redo")); }
             actions.add(x);
             if (g == 0 || redoActions.isEmpty() || redoActions.get(redoActions.size() - 1).group != g) {
                 break;
@@ -447,6 +452,66 @@ public class DrawingView extends View {
             new PorterDuffXfermode(PorterDuff.Mode.DST_OUT);
 
     private ScaleGestureDetector scaleDetector;
+
+    private long snapSeq = 0;
+    private final java.util.concurrent.ExecutorService snapIo =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    private void logSnapBlank(String layerId) {
+        pendingLog.add("{\"t\":" + System.currentTimeMillis() + ",\"p\":" + logPage
+                + ",\"a\":\"snap\",\"layer\":\"" + layerId + "\",\"f\":\"\"}");
+    }
+
+    private void logSnap(String layerId) {
+        try {
+            DrawingLayer l = findLayer(layerId);
+            if (l == null || !l.isValid() || pageW <= 0 || pageH <= 0) {
+                return;
+            }
+            float s = Math.min(1f, 1200f / Math.max(pageW, pageH));
+            int sw = Math.max(1, Math.round(pageW * s));
+            int sh = Math.max(1, Math.round(pageH * s));
+            Bitmap sm;
+            if (sw == l.bitmap.getWidth() && sh == l.bitmap.getHeight()) {
+                sm = l.bitmap.copy(Bitmap.Config.ARGB_8888, false);
+            } else {
+                sm = Bitmap.createScaledBitmap(l.bitmap, sw, sh, true);
+            }
+            if (sm == null) {
+                return;
+            }
+            final Bitmap small = sm;
+            java.io.File dir = new java.io.File(getContext().getFilesDir(), "tl_snaps");
+            dir.mkdirs();
+            final java.io.File f = new java.io.File(dir,
+                    System.currentTimeMillis() + "_" + (++snapSeq) + ".png");
+            snapIo.execute(() -> {
+                try {
+                    java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+                    small.compress(Bitmap.CompressFormat.PNG, 90, o);
+                    o.close();
+                } catch (Throwable ignored) {
+                    // image non enregistrée : le rejeu l'ignorera
+                }
+                small.recycle();
+            });
+            pendingLog.add("{\"t\":" + System.currentTimeMillis() + ",\"p\":" + logPage
+                    + ",\"a\":\"snap\",\"layer\":\"" + layerId + "\",\"f\":\""
+                    + f.getAbsolutePath() + "\"}");
+        } catch (Throwable ignored) {
+            // mémoire insuffisante : on saute cette image
+        }
+    }
+
+    private void snapAdd(String id, String name) {
+        if (name == null || name.startsWith("Image ")) {
+            return;
+        }
+        logSnap(id);
+        if (!actions.isEmpty()) {
+            actions.get(actions.size() - 1).snapped = true;
+        }
+    }
 
     private float curX;
     private float curY;
@@ -963,7 +1028,7 @@ public class DrawingView extends View {
 
         rebuildAll();
 
-        if (stroke.kind < TOOL_BLUR) { pendingLog.add(simpleEvent("undo")); }
+        pendingLog.add(simpleEvent("undo"));
         markChanged();
         invalidate();
 
@@ -986,7 +1051,7 @@ public class DrawingView extends View {
         strokes.add(stroke);
         rebuildLayer(stroke.layerId);
 
-        if (stroke.kind < TOOL_BLUR) { pendingLog.add(simpleEvent("redo")); }
+        pendingLog.add(simpleEvent("redo"));
         markChanged();
         invalidate();
 
@@ -1466,7 +1531,7 @@ storePair(event, skipIndex);
 
         rebuildLayer(stroke.layerId);
 
-        if (stroke.kind < TOOL_BLUR) { pendingLog.add(strokeEvent(stroke)); }
+        if (stroke.kind < TOOL_BLUR) { pendingLog.add(strokeEvent(stroke)); } else { logSnap(stroke.layerId); }
 
         trimHistory();
         markChanged();
@@ -1711,6 +1776,7 @@ storePair(event, skipIndex);
         strokes.add(s);
         clearRedo();
         rebuildLayer(layerId);
+        logSnap(layerId);
         trimHistory();
         markChanged();
         invalidate();
@@ -1747,6 +1813,7 @@ storePair(event, skipIndex);
         selectedLayer = index;
 
         pushAction(ACT_ADD, id, 0, 0);
+        snapAdd(id, name);
         pendingLog.add(simpleEvent("layer_add"));
         markChanged();
         invalidate();
@@ -2088,6 +2155,7 @@ storePair(event, skipIndex);
         strokes.add(s);
         clearRedo();
         rebuildLayer(s.layerId);
+        logSnap(s.layerId);
         trimHistory();
         markChanged();
         invalidate();

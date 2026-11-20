@@ -287,6 +287,7 @@ final class TimelapseExporter {
     }
 
     private void applyOp(TimelapseActivity.Ev e) {
+        if (e.kind == TimelapseActivity.KIND_SNAP) { active.add(e); redo.clear(); applySnap(e); return; }
         switch (e.kind) {
             case TimelapseActivity.KIND_UNDO:
                 if (!active.isEmpty()) {
@@ -316,13 +317,31 @@ final class TimelapseExporter {
         }
     }
 
+    private void applySnap(TimelapseActivity.Ev e) {
+        Bitmap b = layerBitmap(e.layer);
+        if (b == null) {
+            return;
+        }
+        b.eraseColor(Color.TRANSPARENT);
+        if (e.file == null || e.file.isEmpty()) {
+            return;
+        }
+        Bitmap s = android.graphics.BitmapFactory.decodeFile(e.file);
+        if (s == null) {
+            return;
+        }
+        new Canvas(b).drawBitmap(s, null,
+                new android.graphics.Rect(0, 0, b.getWidth(), b.getHeight()), null);
+        s.recycle();
+    }
+
     private void rebuild() {
         eraseAll();
         for (TimelapseActivity.Ev e : active) {
             if (e.kind == TimelapseActivity.KIND_CLEAR) {
                 eraseAll();
             } else {
-                drawPart(e, 0, e.pts.length / 2);
+                if (e.kind == TimelapseActivity.KIND_SNAP) { applySnap(e); } else { drawPart(e, 0, e.pts.length / 2); }
             }
         }
     }
