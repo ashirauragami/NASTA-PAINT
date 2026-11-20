@@ -24,6 +24,137 @@ import java.util.List;
 /** Diviseur de cases (comme Ibis Paint) : un trait coupe une case en deux. */
 final class PanelTool {
 
+    private boolean dragging;
+    private float pxv;
+    private float pyv;
+    private android.view.View previewView;
+
+    private void invPrev() {
+        if (previewView != null) {
+            previewView.invalidate();
+        }
+    }
+
+    private void attachPreview() {
+        if (previewView != null || !(dv.getParent() instanceof FrameLayout)) {
+            return;
+        }
+        FrameLayout par = (FrameLayout) dv.getParent();
+        previewView = new Preview(a);
+        par.addView(previewView, par.indexOfChild(dv) + 1,
+                new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void detachPreview() {
+        dragging = false;
+        if (previewView != null && previewView.getParent() instanceof ViewGroup) {
+            ((ViewGroup) previewView.getParent()).removeView(previewView);
+        }
+        previewView = null;
+    }
+
+    private class Preview extends android.view.View {
+        private final Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        Preview(android.content.Context ctx) {
+            super(ctx);
+            setClickable(false);
+            setFocusable(false);
+        }
+
+        private void poly(Canvas c, List<PointF> pts, int fill) {
+            Path path = new Path();
+            for (int i = 0; i < pts.size(); i++) {
+                PointF q = pts.get(i);
+                if (i == 0) {
+                    path.moveTo(q.x, q.y);
+                } else {
+                    path.lineTo(q.x, q.y);
+                }
+            }
+            path.close();
+            fp.setStyle(Paint.Style.FILL);
+            fp.setColor(fill);
+            c.drawPath(path, fp);
+            fp.setStyle(Paint.Style.STROKE);
+            fp.setStrokeWidth(Math.max(1, vals[0]));
+            fp.setStrokeJoin(Paint.Join.MITER);
+            fp.setColor(0xFF000000);
+            c.drawPath(path, fp);
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            if (!dragging || Math.hypot(pxv - sx, pyv - sy) < dp(24)) {
+                return;
+            }
+            Matrix m = dv.importViewMatrix();
+            Matrix inv = new Matrix();
+            if (m == null || !m.invert(inv)) {
+                return;
+            }
+            float[] p = {sx, sy, pxv, pyv};
+            inv.mapPoints(p);
+            float x0 = p[0], y0 = p[1], x1 = p[2], y1 = p[3];
+            float mx = (x0 + x1) / 2f;
+            float my = (y0 + y1) / 2f;
+            float dx = x1 - x0;
+            float dy = y1 - y0;
+            double ang = Math.abs(Math.toDegrees(Math.atan2(dy, dx)));
+            if (ang < 4 || ang > 176) {
+                dx = 1;
+                dy = 0;
+            } else if (Math.abs(ang - 90) < 4) {
+                dx = 0;
+                dy = 1;
+            }
+            float len = (float) Math.hypot(dx, dy);
+            boolean ok = len != 0;
+            ArrayList<PointF> pa = null;
+            ArrayList<PointF> pb = null;
+            if (ok) {
+                float nx = -dy / len;
+                float ny = dx / len;
+                int idx = -1;
+                for (int i = 0; i < cases.size(); i++) {
+                    if (contains(cases.get(i), x0, y0)) {
+                        idx = i;
+                        break;
+                    }
+                }
+                if (idx < 0) {
+                    for (int i = 0; i < cases.size(); i++) {
+                        if (contains(cases.get(i), mx, my)) {
+                            idx = i;
+                            break;
+                        }
+                    }
+                }
+                if (idx < 0) {
+                    ok = false;
+                } else {
+                    float off = vals[1] / 2f;
+                    pa = clip(cases.get(idx), mx, my, nx, ny, off, 1);
+                    pb = clip(cases.get(idx), mx, my, nx, ny, off, -1);
+                    ok = area(pa) >= 400 && area(pb) >= 400;
+                }
+            }
+            if (ok) {
+                c.save();
+                c.concat(m);
+                poly(c, pa, 0x6642A5F5);
+                poly(c, pb, 0x6666BB6A);
+                c.restore();
+            }
+            float d = getResources().getDisplayMetrics().density;
+            fp.setStyle(Paint.Style.STROKE);
+            fp.setStrokeWidth(2f * d);
+            fp.setColor(ok ? 0xFFFFFFFF : 0xFFFF3B30);
+            c.drawLine(sx, sy, pxv, pyv, fp);
+        }
+    }
+
     private static PanelTool current;
 
     private final Activity a;
@@ -154,6 +285,10 @@ final class PanelTool {
             path.close();
             c.drawPath(path, p);
         }
+        if (layer != null && dv.getLayers().contains(layer) && dv.replaceLayerContent(layer, bmp)) {
+            bmp.recycle();
+            return;
+        }
         if (layer != null) {
             List<DrawingLayer> ls = dv.getLayers();
             int idx = ls.indexOf(layer);
@@ -172,11 +307,14 @@ final class PanelTool {
     // ---------------- Toucher ----------------
 
     private void arm() {
+        attachPreview();
         dv.setOnTouchListener((v, e) -> {
             int act = e.getActionMasked();
             if (e.getPointerCount() > 1 || act == MotionEvent.ACTION_POINTER_DOWN
                     || act == MotionEvent.ACTION_POINTER_UP) {
                 multi = true;
+                dragging = false;
+                invPrev();
             }
             if (multi) {
                 dv.onTouchEvent(e);
@@ -188,7 +326,20 @@ final class PanelTool {
             if (act == MotionEvent.ACTION_DOWN) {
                 sx = e.getX();
                 sy = e.getY();
+                pxv = sx;
+                pyv = sy;
+                dragging = true;
+                invPrev();
+            } else if (act == MotionEvent.ACTION_CANCEL) {
+                dragging = false;
+                invPrev();
+            } else if (act == MotionEvent.ACTION_MOVE) {
+                pxv = e.getX();
+                pyv = e.getY();
+                invPrev();
             } else if (act == MotionEvent.ACTION_UP) {
+                dragging = false;
+                invPrev();
                 cut(sx, sy, e.getX(), e.getY());
             }
             return true;
@@ -372,6 +523,7 @@ final class PanelTool {
     }
 
     private void finish() {
+        detachPreview();
         dv.setOnTouchListener(null);
         if (bar != null && bar.getParent() != null) {
             ((ViewGroup) bar.getParent()).removeView(bar);

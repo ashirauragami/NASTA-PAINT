@@ -453,6 +453,27 @@ public class DrawingView extends View {
 
     private ScaleGestureDetector scaleDetector;
 
+    /** Remplace le contenu d'un calque existant (utilisé par l'outil Cases). */
+    public boolean replaceLayerContent(DrawingLayer l, Bitmap content) {
+        if (l == null || content == null || content.isRecycled() || !layers.contains(l)
+                || !l.isValid() || content.getWidth() != l.bitmap.getWidth()
+                || content.getHeight() != l.bitmap.getHeight()) {
+            return false;
+        }
+        Bitmap base = baseBitmaps.get(l.id);
+        if (base == null || base.isRecycled()) {
+            return false;
+        }
+        l.bitmap.eraseColor(Color.TRANSPARENT);
+        new Canvas(l.bitmap).drawBitmap(content, 0f, 0f, null);
+        base.eraseColor(Color.TRANSPARENT);
+        new Canvas(base).drawBitmap(content, 0f, 0f, null);
+        logSnap(l.id);
+        markChanged();
+        invalidate();
+        return true;
+    }
+
     private long snapSeq = 0;
     private final java.util.concurrent.ExecutorService snapIo =
             java.util.concurrent.Executors.newSingleThreadExecutor();
