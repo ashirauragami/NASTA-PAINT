@@ -290,14 +290,27 @@ final class ExtraTools {
     }
 
     private static void armTrame(final Activity a, final DrawingView dv, final int which, final int color) {
-        toast(a, "Trame active : touche les zones. Change d'outil pour arrêter.");
+        toast(a, "Trame active : touche les zones. Deux doigts : déplacer la page. Change d'outil pour arrêter.");
         trameArmed = true;
         setToolLabel(a, dv, "Trame");
+        final boolean[] multi = {false};
         dv.setOnTouchListener((v, e) -> {
             int act = e.getActionMasked();
+            if (act == MotionEvent.ACTION_DOWN) {
+                multi[0] = false;
+                return true;
+            }
+            if (act == MotionEvent.ACTION_POINTER_DOWN || e.getPointerCount() >= 2) {
+                multi[0] = true;
+            }
+            if (multi[0]) {
+                if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) {
+                    multi[0] = false;
+                }
+                return false;
+            }
             if (act == MotionEvent.ACTION_UP) {
                 fillTrame(a, dv, which, color, e.getX(), e.getY());
-            } else if (act == MotionEvent.ACTION_CANCEL) {
             }
             return true;
         });

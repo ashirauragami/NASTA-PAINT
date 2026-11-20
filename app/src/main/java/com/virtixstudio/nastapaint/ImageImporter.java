@@ -370,6 +370,9 @@ public class ImageImporter {
         private float rotY;
         private float centerX;
         private float centerY;
+        private boolean pagePan;
+        private float panX;
+        private float panY;
 
         TransformView(Context ctx, DrawingView d, Bitmap b) {
             super(ctx);
@@ -580,6 +583,35 @@ public class ImageImporter {
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
+            int pc9 = e.getPointerCount();
+            int am9 = e.getActionMasked();
+            if (pc9 >= 3) {
+                float fx9 = 0f;
+                float fy9 = 0f;
+                for (int i9 = 0; i9 < pc9; i9++) {
+                    fx9 += e.getX(i9);
+                    fy9 += e.getY(i9);
+                }
+                fx9 /= pc9;
+                fy9 /= pc9;
+                if (!pagePan || am9 == MotionEvent.ACTION_POINTER_DOWN
+                        || am9 == MotionEvent.ACTION_POINTER_UP) {
+                    pagePan = true;
+                    mode = NONE;
+                } else {
+                    drawing.panBy(fx9 - panX, fy9 - panY);
+                    invalidate();
+                }
+                panX = fx9;
+                panY = fy9;
+                return true;
+            }
+            if (pagePan) {
+                if (am9 == MotionEvent.ACTION_UP || am9 == MotionEvent.ACTION_CANCEL) {
+                    pagePan = false;
+                }
+                return true;
+            }
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN: {
                     float x = e.getX();

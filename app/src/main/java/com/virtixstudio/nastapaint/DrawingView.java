@@ -447,6 +447,12 @@ public class DrawingView extends View {
             new PorterDuffXfermode(PorterDuff.Mode.DST_OUT);
 
     private ScaleGestureDetector scaleDetector;
+
+    /** Déplace la page (utilisé par l'import d'image : trois doigts). */
+    public void panBy(float dx, float dy) {
+        matrix.postTranslate(dx, dy);
+        invalidate();
+    }
     private int mode = MODE_NONE;
     private float lastFocusX;
     private float lastFocusY;
