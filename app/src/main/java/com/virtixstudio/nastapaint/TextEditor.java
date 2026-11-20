@@ -57,6 +57,7 @@ public class TextEditor {
         float x;
         float y;
         float boxW;
+        int align;
         float w;
         float h;
 
@@ -75,6 +76,7 @@ public class TextEditor {
             r.x = x;
             r.y = y;
             r.boxW = boxW;
+            r.align = align;
             r.w = w;
             r.h = h;
             return r;
@@ -222,6 +224,7 @@ public class TextEditor {
                 it.x = (float) o.optDouble("x", 0.0);
                 it.y = (float) o.optDouble("y", 0.0);
                 it.boxW = (float) o.optDouble("boxw", 0.0);
+                it.align = o.optInt("align", 0);
                 it.w = (float) o.optDouble("w", 0.0);
                 it.h = (float) o.optDouble("h", 0.0);
                 items.put(it.layerId, it);
@@ -254,6 +257,7 @@ public class TextEditor {
                 o.put("x", it.x);
                 o.put("y", it.y);
                 o.put("boxw", it.boxW);
+                o.put("align", it.align);
                 o.put("w", it.w);
                 o.put("h", it.h);
                 a.put(o);
@@ -386,6 +390,7 @@ public class TextEditor {
             n.border = last.border;
             n.borderColor = last.borderColor;
             n.spacing = last.spacing;
+            n.align = last.align;
         } else {
             n.color = drawing.getToolColor() | 0xFF000000;
         }
@@ -510,6 +515,41 @@ public class TextEditor {
         wl.leftMargin = left;
         wl.topMargin = Math.max(0, top - dp(44));
         overlay.addView(wr, wl);
+        final boolean[] movedBox = {false};
+        TextView mh = new TextView(activity);
+        mh.setText("+");
+        mh.setTextColor(0xFFFFFFFF);
+        mh.setTypeface(Typeface.DEFAULT_BOLD);
+        mh.setGravity(Gravity.CENTER);
+        GradientDrawable mhg = new GradientDrawable();
+        mhg.setShape(GradientDrawable.OVAL);
+        mhg.setColor(0xFF000000);
+        mhg.setStroke(dp(2), 0xFFFFFFFF);
+        mh.setBackground(mhg);
+        FrameLayout.LayoutParams mhl = new FrameLayout.LayoutParams(dp(28), dp(28),
+                Gravity.START | Gravity.TOP);
+        mhl.setMargins(dp(2), dp(2), 0, 0);
+        bx.addView(mh, mhl);
+        final float[] mst = new float[4];
+        mh.setOnTouchListener((mv, ev) -> {
+            int ma = ev.getActionMasked();
+            if (ma == MotionEvent.ACTION_DOWN) {
+                mst[0] = ev.getRawX();
+                mst[1] = ev.getRawY();
+                mst[2] = wl.leftMargin;
+                mst[3] = wl.topMargin;
+            } else if (ma == MotionEvent.ACTION_MOVE) {
+                wl.leftMargin = Math.max(0, Math.min(vw - dp(60),
+                        Math.round(mst[2] + ev.getRawX() - mst[0])));
+                wl.topMargin = Math.max(0, Math.min(vh - dp(120),
+                        Math.round(mst[3] + ev.getRawY() - mst[1])));
+                wr.setLayoutParams(wl);
+                pos[0] = wl.leftMargin;
+                pos[1] = wl.topMargin + dp(44);
+                movedBox[0] = true;
+            }
+            return true;
+        });
 
         bCancel.setOnClickListener(x -> {
             closeBox();
@@ -527,7 +567,7 @@ public class TextEditor {
             }
             it.text = t;
             it.boxW = Math.max(10f, (bx.getWidth() - dp(16)) / scale);
-            if (!editing) {
+            if (!editing || movedBox[0]) {
                 Matrix inv = toPage();
                 if (inv != null) {
                     float[] q = {pos[0] + dp(8), pos[1] + dp(6)};
@@ -701,6 +741,24 @@ public class TextEditor {
         styleRow.addView(bBold, chipLp());
         styleRow.addView(bItalic, chipLp());
         root.addView(styleRow);
+        root.addView(label("Alignement"));
+        LinearLayout alRow = new LinearLayout(activity);
+        alRow.setOrientation(LinearLayout.HORIZONTAL);
+        final TextView[] alB = new TextView[3];
+        String[] alN = {"Gauche", "Centré", "Droite"};
+        for (int ai = 0; ai < 3; ai++) {
+            final int av = ai;
+            alB[ai] = pill(alN[ai], it.align == ai);
+            alB[ai].setOnClickListener(v -> {
+                it.align = av;
+                for (int k = 0; k < 3; k++) {
+                    chip(alB[k], it.align == k);
+                }
+                refresh[0].run();
+            });
+            alRow.addView(alB[ai], chipLp());
+        }
+        root.addView(alRow);
 
         addSlider(root, "Taille", 1, 40, it.sizePct, " %", v -> {
             it.sizePct = v;
@@ -772,6 +830,17 @@ public class TextEditor {
     }
 
     /** Dessine le texte avec son origine en (x, y). Retourne {largeur, hauteur}. */
+    private static float alignX(Item t, Paint p, String line, float x, float wrapW) {
+        if (t.align == 0 || wrapW <= 0f) {
+            return x;
+        }
+        float free = wrapW - p.measureText(line);
+        if (free <= 0f) {
+            return x;
+        }
+        return t.align == 1 ? x + free / 2f : x + free;
+    }
+
     private float[] drawText(Canvas c, Item t, Typeface tf, float px, float x, float y, float wrapW) {
         int style = (t.bold ? Typeface.BOLD : 0) | (t.italic ? Typeface.ITALIC : 0);
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
@@ -794,9 +863,9 @@ public class TextEditor {
         float maxW = 0f;
         for (String l : lines) {
             if (edge != null) {
-                c.drawText(l, x, yy, edge);
+                c.drawText(l, alignX(t, fill, l, x, wrapW), yy, edge);
             }
-            c.drawText(l, x, yy, fill);
+            c.drawText(l, alignX(t, fill, l, x, wrapW), yy, fill);
             maxW = Math.max(maxW, fill.measureText(l));
             yy += lineH;
         }
@@ -821,7 +890,7 @@ public class TextEditor {
         }
         float px = Math.max(12f, pw * Math.max(1, it.sizePct) / 100f);
         float[] sz = drawText(new Canvas(bmp), it, face(it.font), px, it.x, it.y, it.boxW);
-        it.w = sz[0];
+        it.w = it.align != 0 ? Math.max(sz[0], it.boxW) : sz[0];
         it.h = sz[1];
         final String oldId = it.layerId;
         int oldIdx = (editing && oldId != null) ? indexOf(oldId) : -1;
