@@ -159,6 +159,81 @@ final class MannequinTool {
         }
     }
 
+    private static final String[] CHIBI = {
+            "Chibi · Debout|",
+            "Chibi · Content|aa=140 ae=15 ba=140 be=15 hp=-10 la=6 ma=6",
+            "Chibi · Salut|aa=75 at=90 ae=105 hy=10 ba=8 be=10",
+            "Chibi · Bras écartés|aa=90 ae=0 ba=90 be=0 la=8 ma=8",
+            "Chibi · Course|lf=60 lk=90 mf=-25 mk=60 af=-45 ae=90 bf=50 be=95 sl=14 hp=-8 up=0.3",
+            "Chibi · Sprint|lf=85 lk=100 mf=-40 mk=45 af=-65 ae=85 bf=70 be=95 sl=24 hp=-14 up=0.5",
+            "Chibi · Marche|lf=22 lk=6 mf=-16 mk=20 af=-16 ae=14 bf=22 be=26 st=-5 la=2 ma=2",
+            "Chibi · Saut|lf=45 lk=70 mf=25 mk=55 aa=150 ba=150 ae=10 be=10 hp=-12 la=10 ma=10 up=1.5",
+            "Chibi · Saut de joie|lf=30 lk=50 mf=30 mk=50 aa=160 ba=160 ae=5 be=5 hp=-18 up=1.2",
+            "Chibi · Assis sur chaise|lf=90 lk=90 la=6 ma=6 af=28 aa=10 ae=12 bf=28 ba=10 be=12",
+            "Chibi · Assis jambes tendues|gm=0 lf=88 lk=3 mf=88 mk=3 la=8 ma=8 lp=70 mp=70 af=-30 aa=14 ae=6 bf=-30 ba=14 be=6",
+            "Chibi · Assis en tailleur|gm=0 lf=80 la=50 lk=130 mf=80 ma=50 mk=130 af=30 aa=15 ae=70 bf=30 ba=15 be=70 sl=8",
+            "Chibi · À genoux|gm=0 lf=4 lk=95 mf=4 mk=95 af=10 aa=10 ae=15 bf=10 ba=10 be=15 la=4 ma=4",
+            "Chibi · Accroupi|lf=112 lk=140 la=20 ma=20 sl=18 af=45 aa=12 ae=60 bf=45 ba=12 be=60 hp=-12",
+            "Chibi · Allongé sur le dos|gm=0 pp=-90 aa=14 ba=14 ae=6 be=6 la=6 ma=6 lp=60 mp=60",
+            "Chibi · Allongé sur le ventre|gm=0 pp=90 hy=70 aa=14 ba=14 ae=6 be=6 la=6 ma=6",
+            "Chibi · Dort sur le côté|gm=0 pr=90 lf=35 lk=75 mf=55 mk=100 aa=170 ae=15 bf=45 ba=10 be=75",
+            "Chibi · Timide|sl=10 hp=14 af=40 aa=5 at=-70 ae=120 bf=40 ba=5 bt=70 be=120 la=-4 ma=-4",
+            "Chibi · Triste|sl=22 hp=22 aa=8 ba=8 ae=8 be=8 la=4 ma=4",
+            "Chibi · En colère|sl=6 hp=8 aa=30 ae=60 at=-65 ba=30 be=60 bt=65 la=12 ma=12",
+            "Chibi · Surpris|sl=-10 hp=-10 aa=70 ae=40 ba=70 be=40 la=8 ma=8 up=0.3",
+            "Chibi · Pleure|sl=14 hp=18 af=75 aa=15 ae=125 bf=75 ba=15 be=125",
+            "Chibi · Rit|sl=-6 hp=-16 af=50 aa=20 ae=110 bf=50 ba=20 be=110 la=8 ma=8",
+            "Chibi · Pointe du doigt|py=-12 af=90 aa=0 ae=0 ba=8 be=12 hy=12 sl=3",
+            "Chibi · Réfléchit|af=70 aa=12 ae=140 bf=20 ba=5 bt=70 be=100 hp=14 hy=8 sl=6",
+            "Chibi · Danse|pr=6 sb=-8 st=10 hy=15 ht=8 hp=-6 aa=140 ae=15 ba=72 be=22 la=3 ma=16 mf=18 mk=24",
+            "Chibi · Poing en l'air|aa=150 ae=10 ba=10 be=14 hp=-14 la=8 ma=8",
+            "Chibi · Garde|py=-35 st=14 sl=8 hp=10 la=10 lf=14 lk=16 mf=-16 mk=16 ma=12 af=48 aa=15 ae=112 bf=62 ba=10 be=122",
+            "Chibi · Coup de poing|py=-30 st=-28 sl=12 hp=8 lf=22 lk=28 la=8 mf=-28 mk=16 ma=10 af=88 aa=0 ae=4 bf=50 ba=12 be=125",
+            "Chibi · Coup de pied|lf=88 lk=12 lp=40 mf=0 mk=6 sl=-18 aa=62 ae=18 ba=50 be=25 af=20 hp=4",
+            "Chibi · Parade|py=-30 st=10 sl=6 la=10 ma=12 lf=14 lk=16 mf=-16 mk=16 af=40 aa=60 ae=130 at=-60 bf=70 ba=10 be=125",
+            "Chibi · Esquive|sl=-22 lf=20 lk=20 mf=-14 mk=24 la=10 ma=14 af=60 aa=12 ae=118 bf=65 ba=10 be=120 hp=8",
+            "Chibi · Frappe d'épée|py=-35 st=-15 sl=-4 lf=24 lk=30 mf=-20 mk=22 la=10 ma=12 af=165 aa=15 ae=40 bf=150 ba=20 be=60 hp=-8",
+            "Chibi · Estoc|py=-50 st=-20 sl=14 hp=6 lf=58 lk=80 mf=-35 mk=22 mp=-45 la=8 ma=10 af=90 aa=0 ae=3 bf=-10 ba=40 be=80",
+            "Chibi · Tir à l'arc|py=-85 st=30 la=12 ma=12 sl=2 af=90 aa=0 ae=2 bf=70 ba=10 be=150 bt=60 hy=-70",
+            "Chibi · Lancer|py=-50 st=26 sl=10 hp=6 af=-12 aa=88 at=80 ae=90 bf=82 ba=18 be=6 mf=32 mk=26 lf=-12 lk=16 la=8 ma=10",
+            "Chibi · Pose de mode|py=-18 pr=6 sb=-5 la=5 ma=14 mf=10 mk=16 aa=32 ae=62 at=-65 ba=8 be=14 hy=12 ht=7 hp=-3",
+            "Chibi · Mains sur les hanches|aa=30 ae=60 at=-65 ba=30 be=60 bt=65 la=6 ma=6 sl=-2",
+            "Chibi · Bras croisés|af=28 aa=5 at=-80 ae=115 bf=28 ba=5 bt=80 be=115 la=5 ma=5 hp=3",
+            "Chibi · Victoire|aa=150 ae=10 ba=150 be=10 hp=-22 sl=-8 la=11 ma=11",
+            "Chibi · Chute en arrière|gm=0 pp=-70 lf=30 lk=40 mf=10 mk=20 la=20 ma=24 af=-20 aa=60 ae=20 bf=-10 ba=70 be=30 hp=14",
+            "Chibi · Roulade|gm=2 sl=90 lf=100 lk=120 mf=100 mk=120 la=6 ma=6 af=60 aa=10 ae=100 bf=60 ba=10 be=100 hp=-50",
+            "Chibi · Vole|pp=70 aa=40 ae=5 ba=40 be=5 lf=-15 mf=-15 la=6 ma=6 up=1.5",
+            "Chibi · Câlin|af=80 aa=40 ae=40 bf=80 ba=40 be=40 hp=-4",
+            "Chibi · Salut militaire|aa=75 at=90 ae=130 ba=8 be=10 hp=-4",
+            "Chibi · Court bras écartés|lf=60 lk=90 mf=-25 mk=60 aa=80 ba=80 ae=0 be=0 sl=14 up=0.3",
+            "Chibi · Regard par-dessus l'épaule|st=34 hy=-70 ht=-4 pr=3 la=3 ma=8 mf=8 mk=10 aa=12 ae=18 ba=10 be=20",
+            "Chibi · Fait coucou|aa=120 ae=20 ba=8 be=10 hy=10 ht=-6 la=5 ma=5",
+            "Chibi · Penché en avant|sl=100 hp=-35 af=102 aa=8 ae=5 bf=102 ba=8 be=5 lk=6 mk=6"
+    };
+
+    static {
+        String[] hsfx = {"", " · miroir", " · torsion", " · miroir + torsion"};
+        for (String row : CHIBI) {
+            int bar = row.indexOf('|');
+            String name = row.substring(0, bar);
+            float[] q0 = parse(row.substring(bar + 1));
+            for (int v = 0; v < 4; v++) {
+                float[] q = q0.clone();
+                if (v == 1 || v == 3) {
+                    mirror(q);
+                }
+                if (v >= 2) {
+                    q[4] += 20;
+                    q[0] -= 12;
+                }
+                float[] qc = java.util.Arrays.copyOf(q, N + 1);
+                qc[N] = 1f;
+                POSES.add(qc);
+                NAMES.add(name + hsfx[v]);
+            }
+        }
+    }
+
     private static float cl(float v, float lo, float hi) {
         return Math.max(lo, Math.min(hi, v));
     }
@@ -285,12 +360,13 @@ final class MannequinTool {
         List<Prim> L = new ArrayList<>();
         float[] P = mul(ry(q[0] * DEG), mul(rx(q[1] * DEG), rz(q[2] * DEG)));
         float[] root = {0, 4.15f, 0};
+        float ck = q.length > 29 ? q[29] : 0f; float tr = 1f - 0.4f * ck; float hs = 1f + 1.0f * ck; float lm = 1f - 0.5f * ck;
         float[] half = mul(rx(q[3] * DEG * 0.5f),
                 mul(ry(q[4] * DEG * 0.5f), rz(q[5] * DEG * 0.5f)));
         float[] T1 = mul(P, half);
         float[] T2 = mul(T1, half);
-        float[] waist = add(root, mv(T1, 0, 1.0f, 0));
-        float[] S = add(waist, mv(T2, 0, 1.3f, 0));
+        float[] waist = add(root, mv(T1, 0, 1.0f * tr, 0));
+        float[] S = add(waist, mv(T2, 0, 1.3f * tr, 0));
 
         L.add(ell(root, mv(P, .72f, 0, 0), mv(P, 0, .45f, 0), mv(P, 0, 0, .45f), 0));
         L.add(cap(add(root, mv(T1, 0, .3f, 0)), add(waist, mv(T2, 0, .25f, 0)), .46f, .5f, 0));
@@ -299,10 +375,10 @@ final class MannequinTool {
 
         float[] H = mul(T2, mul(rx(q[6] * DEG), mul(ry(q[7] * DEG), rz(q[8] * DEG))));
         float[] nb = add(S, mv(T2, 0, .1f, 0));
-        float[] hc = add(nb, mv(H, 0, .52f, 0));
+        float[] hc = add(nb, mv(H, 0, .52f * hs, 0));
         L.add(cap(add(S, mv(T2, 0, -.05f, 0)), add(nb, mv(H, 0, .2f, 0)), .18f, .16f, 0));
-        L.add(ell(hc, mv(H, .38f, 0, 0), mv(H, 0, .5f, 0), mv(H, 0, 0, .45f), 0));
-        L.add(ell(add(hc, mv(H, 0, -.08f, .46f)),
+        L.add(ell(hc, mv(H, .38f * hs, 0, 0), mv(H, 0, .5f * hs, 0), mv(H, 0, 0, .45f * hs), 0));
+        L.add(ell(add(hc, mv(H, 0, -.08f * hs, .46f * hs)),
                 mv(H, .07f, 0, 0), mv(H, 0, .1f, 0), mv(H, 0, 0, .07f), 3));
 
         for (int s = 1; s >= -1; s -= 2) {
@@ -310,9 +386,9 @@ final class MannequinTool {
             float[] sh = add(S, mv(T2, s * .95f, -.12f, 0));
             float[] Mu = mul(T2, mul(rz(s * q[b + 1] * DEG),
                     mul(rx(-q[b] * DEG), ry(q[b + 2] * DEG))));
-            float[] el = add(sh, mv(Mu, 0, -1.45f, 0));
+            float[] el = add(sh, mv(Mu, 0, -1.45f * lm, 0));
             float[] Mf = mul(Mu, rx(-q[b + 3] * DEG));
-            float[] wr = add(el, mv(Mf, 0, -1.2f, 0));
+            float[] wr = add(el, mv(Mf, 0, -1.2f * lm, 0));
             L.add(cap(sh, sh, .27f, .27f, 2));
             L.add(cap(sh, el, .24f, .18f, 2));
             L.add(cap(el, wr, .18f, .12f, 2));
@@ -325,9 +401,9 @@ final class MannequinTool {
             float[] hip = add(root, mv(P, s * .42f, -.15f, 0));
             float[] Mt = mul(P, mul(rx(-q[b] * DEG),
                     mul(rz(s * q[b + 1] * DEG), ry(q[b + 2] * DEG))));
-            float[] kn = add(hip, mv(Mt, 0, -2.0f, 0));
+            float[] kn = add(hip, mv(Mt, 0, -2.0f * lm, 0));
             float[] Ms = mul(Mt, rx(q[b + 3] * DEG));
-            float[] an = add(kn, mv(Ms, 0, -1.65f, 0));
+            float[] an = add(kn, mv(Ms, 0, -1.65f * lm, 0));
             float[] dsh = mv(Ms, 0, -1, 0);
             float[] fw = mv(Ms, 0, 0, 1);
             float yaw;
