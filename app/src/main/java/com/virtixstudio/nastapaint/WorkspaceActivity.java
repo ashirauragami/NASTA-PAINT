@@ -449,7 +449,7 @@ public class WorkspaceActivity extends Activity {
         final boolean wasDirty = drawingView.isDirty();
         Bitmap snap0 = null;
         List<DrawingLayer> layerSnap0 = null;
-        if (wasDirty && snap != null && layerSnap != null) {
+        if (wasDirty) {
             try {
                 snap0 = drawingView.snapshot();
                 layerSnap0 = drawingView.snapshotLayers();
