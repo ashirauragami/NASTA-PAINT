@@ -448,6 +448,44 @@ public class DrawingView extends View {
 
     private ScaleGestureDetector scaleDetector;
 
+    private float curX;
+    private float curY;
+    private boolean curShow;
+    private final Paint curPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        int a9 = ev.getActionMasked();
+        if (a9 == MotionEvent.ACTION_DOWN
+                || (a9 == MotionEvent.ACTION_MOVE && ev.getPointerCount() == 1)) {
+            curX = ev.getX();
+            curY = ev.getY();
+            curShow = true;
+        } else if (a9 == MotionEvent.ACTION_UP || a9 == MotionEvent.ACTION_CANCEL
+                || a9 == MotionEvent.ACTION_POINTER_DOWN) {
+            curShow = false;
+            invalidate();
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
+    public void draw(Canvas c) {
+        super.draw(c);
+        if (!curShow || current == null || (tool != TOOL_PEN && tool != TOOL_ERASER)) {
+            return;
+        }
+        float d9 = getResources().getDisplayMetrics().density;
+        float r9 = Math.max(2f * d9, matrix.mapRadius(size / 2f));
+        curPaint.setStyle(Paint.Style.STROKE);
+        curPaint.setStrokeWidth(3f * d9);
+        curPaint.setColor(0xFF000000);
+        c.drawCircle(curX, curY, r9, curPaint);
+        curPaint.setStrokeWidth(1.5f * d9);
+        curPaint.setColor(0xFFFFFFFF);
+        c.drawCircle(curX, curY, r9, curPaint);
+    }
+
     /** Déplace la page (utilisé par l'import d'image : trois doigts). */
     public void panBy(float dx, float dy) {
         matrix.postTranslate(dx, dy);
