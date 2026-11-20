@@ -28,7 +28,7 @@ final class BubbleTool {
         grid.setColumnCount(3);
         int cellW = (int) (a.getResources().getDisplayMetrics().widthPixels * 0.84f / 3f);
         int cellH = cellW * 3 / 4;
-        for (int i = 0; i < SHAPES * TAILS; i++) {
+        for (int i = 0; i < SHAPES * TAILS + 200; i++) {
             final int idx = i;
             ImageView iv = new ImageView(a);
             iv.setImageBitmap(render(idx, 240, 180));
@@ -49,13 +49,16 @@ final class BubbleTool {
         }
         sv.addView(grid);
         box[0] = new AlertDialog.Builder(a)
-                .setTitle("Bulles (100)")
+                .setTitle("Bulles (300)")
                 .setView(sv)
                 .setNegativeButton("Fermer", null)
                 .show();
     }
 
     static Bitmap render(int idx, int w, int h) {
+        if (idx >= SHAPES * TAILS) {
+            return renderExtra(idx - SHAPES * TAILS, w, h);
+        }
         int shape = (idx / TAILS) % SHAPES;
         int tail = idx % TAILS;
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
@@ -144,6 +147,185 @@ final class BubbleTool {
             p.setPathEffect(null);
         }
         return bmp;
+    }
+
+    private static Bitmap renderExtra(int e, int w, int h) {
+        int tail = e % 5;
+        int variant = (e / 5) % 4;
+        int style = (e / 20) % 10;
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        float sw = w * 0.011f;
+        boolean top = tail == 2 || tail == 3;
+        boolean right = tail == 1 || tail == 3;
+        RectF r;
+        if (tail == 4) {
+            r = new RectF(w * 0.07f, h * 0.10f, w * 0.93f, h * 0.90f);
+        } else if (top) {
+            r = new RectF(w * 0.07f, h * 0.27f, w * 0.93f, h * 0.94f);
+        } else {
+            r = new RectF(w * 0.07f, h * 0.06f, w * 0.93f, h * 0.73f);
+        }
+        Path body = bodyExtra(style, r);
+        Path tp = null;
+        if (tail != 4) {
+            float tipX = right ? w * 0.80f : w * 0.20f;
+            float tipY = top ? h * 0.03f : h * 0.97f;
+            tp = new Path();
+            if (style == 7) {
+                float sx = tipX + (right ? -w * 0.10f : w * 0.10f);
+                float sy = top ? r.top : r.bottom;
+                float[] ts = {0.30f, 0.62f, 0.92f};
+                float[] rs = {w * 0.045f, w * 0.032f, w * 0.022f};
+                for (int i = 0; i < 3; i++) {
+                    tp.addCircle(sx + (tipX - sx) * ts[i], sy + (tipY - sy) * ts[i],
+                            rs[i], Path.Direction.CW);
+                }
+            } else {
+                float bx = tipX + (right ? -w * 0.20f : w * 0.20f);
+                float by = r.centerY() + (top ? -1f : 1f) * r.height() * 0.10f;
+                tp.moveTo(bx - w * 0.07f, by);
+                tp.lineTo(tipX, tipY);
+                tp.lineTo(bx + w * 0.07f, by);
+                tp.close();
+            }
+        }
+        boolean dark = variant == 3;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStyle(Paint.Style.FILL_AND_STROKE);
+        p.setStrokeWidth(variant == 1 ? sw * 3.4f : sw * 2f);
+        p.setColor(0xFF000000);
+        c.drawPath(body, p);
+        if (tp != null) {
+            c.drawPath(tp, p);
+        }
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(dark ? 0xFF000000 : 0xFFFFFFFF);
+        c.drawPath(body, p);
+        if (tp != null) {
+            c.drawPath(tp, p);
+        }
+        if (variant >= 2) {
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.setScale(0.92f, 0.92f, r.centerX(), r.centerY());
+            Path in = new Path(body);
+            in.transform(m);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(sw * 0.9f);
+            p.setColor(dark ? 0xFFFFFFFF : 0xFF000000);
+            c.drawPath(in, p);
+        }
+        return bmp;
+    }
+
+    private static Path bodyExtra(int s, RectF r) {
+        Path p = new Path();
+        float cx = r.centerX();
+        float cy = r.centerY();
+        float rx = r.width() / 2f;
+        float ry = r.height() / 2f;
+        switch (s) {
+            case 0:
+                p.addOval(new RectF(cx - rx * 0.85f, cy - ry, cx + rx * 0.85f, cy + ry),
+                        Path.Direction.CW);
+                break;
+            case 1: {
+                float rr = Math.min(rx, ry * 0.6f);
+                p.moveTo(cx, cy - ry);
+                p.quadTo(cx + rx * 0.35f, cy - ry * 0.2f, cx + rr, cy + ry - rr);
+                p.arcTo(new RectF(cx - rr, cy + ry - 2 * rr, cx + rr, cy + ry), 0f, 180f);
+                p.quadTo(cx - rx * 0.35f, cy - ry * 0.2f, cx, cy - ry);
+                p.close();
+                break;
+            }
+            case 2: {
+                float cut = ry * 0.15f;
+                p.moveTo(r.left + cut, r.top);
+                p.lineTo(r.right - cut, r.top);
+                p.lineTo(r.right, r.top + cut);
+                p.lineTo(r.right, r.bottom - cut);
+                p.lineTo(r.right - cut, r.bottom);
+                p.lineTo(r.left + cut, r.bottom);
+                p.lineTo(r.left, r.bottom - cut);
+                p.lineTo(r.left, r.top + cut);
+                p.close();
+                break;
+            }
+            case 3:
+                burst(p, cx, cy, rx, ry, 24, 0.86f);
+                break;
+            case 4: {
+                for (int i = 0; i <= 120; i++) {
+                    double a = 2 * Math.PI * i / 120;
+                    float k = 1f + 0.06f * (float) Math.sin(14 * a);
+                    float x = cx + (float) (rx * k * Math.cos(a));
+                    float y = cy + (float) (ry * k * Math.sin(a));
+                    if (i == 0) {
+                        p.moveTo(x, y);
+                    } else {
+                        p.lineTo(x, y);
+                    }
+                }
+                p.close();
+                break;
+            }
+            case 5: {
+                for (int i = 0; i <= 100; i++) {
+                    double t = 2 * Math.PI * i / 100;
+                    double hx = 16 * Math.pow(Math.sin(t), 3);
+                    double hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t)
+                            - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                    float x = cx + (float) (hx * rx / 16.5);
+                    float y = cy - (float) ((hy + 2.5) * ry / 14.8);
+                    if (i == 0) {
+                        p.moveTo(x, y);
+                    } else {
+                        p.lineTo(x, y);
+                    }
+                }
+                p.close();
+                break;
+            }
+            case 6: {
+                for (int i = 0; i < 10; i++) {
+                    double a = Math.PI * i / 5 - Math.PI / 2;
+                    float k = (i % 2 == 0) ? 1f : 0.45f;
+                    float x = cx + (float) (rx * k * Math.cos(a));
+                    float y = cy + (float) (ry * k * Math.sin(a));
+                    if (i == 0) {
+                        p.moveTo(x, y);
+                    } else {
+                        p.lineTo(x, y);
+                    }
+                }
+                p.close();
+                break;
+            }
+            case 7:
+                cloud(p, cx, cy, rx, ry, 14);
+                break;
+            case 8:
+                p.addRoundRect(r, ry * 0.25f, ry * 0.25f, Path.Direction.CW);
+                break;
+            default: {
+                int n = 28;
+                for (int i = 0; i < n; i++) {
+                    double a = 2 * Math.PI * i / n - Math.PI / 2;
+                    float k = 0.78f + 0.22f * ((i * 37) % 11) / 10f;
+                    float x = cx + (float) (rx * k * Math.cos(a));
+                    float y = cy + (float) (ry * k * Math.sin(a));
+                    if (i == 0) {
+                        p.moveTo(x, y);
+                    } else {
+                        p.lineTo(x, y);
+                    }
+                }
+                p.close();
+                break;
+            }
+        }
+        return p;
     }
 
     private static Path body(int s, RectF r) {
