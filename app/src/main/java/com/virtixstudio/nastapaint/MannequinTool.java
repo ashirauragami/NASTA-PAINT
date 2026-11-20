@@ -593,9 +593,15 @@ final class MannequinTool {
                 .show();
     }
 
+    static ImageImporter importer;
+
     private static void insert(Activity a, DrawingView dv, int pw, int ph) {
         Bitmap out = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
         draw(new Canvas(out), pw, ph, POSES.get(sPose), sYaw, sPitch, sSize, sOx, sOy);
+        if (importer != null) {
+            importer.startWithBitmap(out, "Mannequin ");
+            return;
+        }
         if (dv.addImageLayer("Mannequin", out)) {
             Toast.makeText(a, "Calque « Mannequin » ajouté. Reprends ton calque de dessin.",
                     Toast.LENGTH_LONG).show();

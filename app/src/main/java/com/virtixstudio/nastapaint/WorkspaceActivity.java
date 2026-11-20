@@ -765,7 +765,7 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_onoma, "Onomatopée", () ->
                 ExtraTools.showOnomatopees(this, importer));
         sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> PanelTool.start(this, drawingView));
-        sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> MannequinTool.show(this, drawingView));
+        sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
         sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
 
