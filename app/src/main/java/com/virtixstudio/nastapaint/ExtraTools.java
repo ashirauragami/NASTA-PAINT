@@ -173,12 +173,55 @@ final class ExtraTools {
     // Remplissage de trame
     // ------------------------------------------------------------------
 
-    private static final String[] TRAMES = {
+    private static final String[] TRAMES0 = {
             "Pois 10 %", "Pois 20 %", "Pois 30 %", "Pois 50 %", "Pois 70 %",
             "Lignes 30 %", "Lignes 50 %", "Hachures croisées", "Damier"
     };
-    private static final int[] T_TYPE = {0, 0, 0, 0, 0, 1, 1, 2, 3};
-    private static final int[] T_PCT = {10, 20, 30, 50, 70, 30, 50, 30, 50};
+    private static final int[] T_TYPE0 = {0, 0, 0, 0, 0, 1, 1, 2, 3};
+    private static final int[] T_PCT0 = {10, 20, 30, 50, 70, 30, 50, 30, 50};
+
+    private static final String[] TRAMES;
+    private static final int[] T_TYPE;
+    private static final int[] T_PCT;
+
+    static {
+        String[] gn = {"Pois 45°", "Pois carrés", "Lignes 45°", "Lignes horizontales",
+                "Lignes verticales", "Lignes -45°", "Hachures croisées droites",
+                "Hachures croisées diagonales", "Grain", "Ondes"};
+        int[] gt = {0, 4, 1, 5, 6, 7, 8, 14, 9, 11};
+        int[][] gp = {{5, 15, 25, 40, 60, 80}, {10, 20, 30, 40, 50, 60, 70, 80},
+                {10, 20, 40, 60, 70, 80}, {10, 20, 30, 40, 50, 60, 70},
+                {10, 20, 30, 40, 50, 60, 70}, {10, 20, 30, 40, 50, 60},
+                {10, 20, 30, 40}, {10, 20, 30, 40}, {5, 10, 15, 20, 30, 40, 50, 60},
+                {30, 50, 70}};
+        int[][] gs = {{1, 2, 3}, {1, 0, 2, 3}, {1, 0, 2, 3}, {1, 0, 2, 3}, {1, 0, 2},
+                {1, 0, 2}, {1, 0, 2, 3}, {1, 0, 2, 3}, {4, 0, 5}, {0}};
+        String[] sn = {"", " · fin", " · large", " · très large", " · très fin", " · gros"};
+        java.util.ArrayList<String> nm = new java.util.ArrayList<>();
+        java.util.ArrayList<Integer> ty = new java.util.ArrayList<>();
+        java.util.ArrayList<Integer> pc = new java.util.ArrayList<>();
+        for (int i = 0; i < TRAMES0.length; i++) {
+            nm.add(TRAMES0[i]);
+            ty.add(T_TYPE0[i]);
+            pc.add(T_PCT0[i]);
+        }
+        for (int g = 0; g < gn.length; g++) {
+            for (int s : gs[g]) {
+                for (int p : gp[g]) {
+                    nm.add(gn[g] + " " + p + " %" + sn[s]);
+                    ty.add(gt[g] + 100 * s);
+                    pc.add(p);
+                }
+            }
+        }
+        TRAMES = nm.toArray(new String[0]);
+        T_TYPE = new int[ty.size()];
+        T_PCT = new int[pc.size()];
+        for (int i = 0; i < T_TYPE.length; i++) {
+            T_TYPE[i] = ty.get(i);
+            T_PCT[i] = pc.get(i);
+        }
+    }
 
     static boolean trameArmed;
 
@@ -410,7 +453,60 @@ final class ExtraTools {
         return g;
     }
 
+    private static final float[] TONE_SCALE = {1f, 0.6f, 1.6f, 2.4f, 0.5f, 2f};
+
+    private static float fr(float v) {
+        return v - (float) Math.floor(v);
+    }
+
+    private static boolean toneNew(int type, int pct, int x, int y, int cell) {
+        float f = pct / 100f;
+        switch (type) {
+            case 4: {
+                float du = fr(x / (float) cell) - 0.5f;
+                float dv = fr(y / (float) cell) - 0.5f;
+                return du * du + dv * dv <= f / (float) Math.PI;
+            }
+            case 5:
+                return fr(y / (float) cell) < f;
+            case 6:
+                return fr(x / (float) cell) < f;
+            case 7:
+                return fr((x - y) * 0.70710678f / cell) < f;
+            case 8:
+                return fr(x / (float) cell) < f * 0.5f || fr(y / (float) cell) < f * 0.5f;
+            case 14: {
+                float u = (x + y) * 0.70710678f / cell;
+                float v = (x - y) * 0.70710678f / cell;
+                return fr(u) < f * 0.5f || fr(v) < f * 0.5f;
+            }
+            case 9: {
+                int c = Math.max(1, cell / 3);
+                int h = (x / c) * 73856093 ^ (y / c) * 19349663;
+                h ^= h >>> 13;
+                h *= 0x5bd1e995;
+                h ^= h >>> 15;
+                return ((h >>> 4) & 1023) < f * 1024f;
+            }
+            case 11: {
+                float yy = y + cell * 0.6f
+                        * (float) Math.sin(x * 6.2831853f / (cell * 4f));
+                return fr(yy / cell) < f;
+            }
+            default:
+                return false;
+        }
+    }
+
     private static boolean toneOn(int type, int pct, int x, int y, int cell) {
+        int sIdx = type / 100;
+        type = type % 100;
+        if (sIdx > 0 && sIdx < TONE_SCALE.length) {
+            cell = Math.max(2, Math.round(cell * TONE_SCALE[sIdx]));
+        }
+        if (type >= 4) {
+            return toneNew(type, pct, x, y, cell);
+        }
         float f = pct / 100f;
         switch (type) {
             case 0: {
