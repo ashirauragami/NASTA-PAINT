@@ -436,8 +436,14 @@ final class ExtraTools {
         }
     }
 
-    private static void fillTrame(final Activity a, final DrawingView dv, final int which, final int color,
-                                  float vx, float vy) {
+    private static volatile boolean trameBusy;
+
+    private static void fillTrame(final Activity a, final DrawingView dv, final int which,
+                                  final int color, float vx, float vy) {
+        if (trameBusy) {
+            toast(a, "Remplissage en cours, patiente…");
+            return;
+        }
         Bitmap src = dv.snapshot();
         if (src == null) {
             toast(a, "Rien à remplir.");
@@ -452,32 +458,56 @@ final class ExtraTools {
         }
         final int sx = (int) pt[0];
         final int sy = (int) pt[1];
-        final int[] px = new int[w * h];
+        final int[] px;
+        try {
+            px = new int[w * h];
+        } catch (OutOfMemoryError e) {
+            toast(a, "Mémoire insuffisante : supprime ou fusionne des calques.");
+            return;
+        }
         src.getPixels(px, 0, w, 0, 0, w, h);
+        trameBusy = true;
         toast(a, "Traitement…");
         new Thread(() -> {
+            Bitmap bmp = null;
             try {
                 byte[] r0 = flood(px, w, h, sx, sy, 40);
                 final byte[] region = grow(r0, w, h);
+                r0 = null;
                 int cell = Math.max(6, Math.min(w, h) / 120);
-                int[] out = new int[w * h];
+                bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                int[] row = new int[w];
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
-                        int p = y * w + x;
-                        if (region[p] != 0 && toneOn(T_TYPE[which], T_PCT[which], x, y, cell)) {
-                            out[p] = color;
-                        }
+                        row[x] = (region[y * w + x] != 0
+                                && toneOn(T_TYPE[which], T_PCT[which], x, y, cell)) ? color : 0;
                     }
+                    bmp.setPixels(row, 0, w, 0, y, w, 1);
                 }
-                final Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                bmp.setPixels(out, 0, w, 0, 0, w, h);
+                final Bitmap done = bmp;
                 a.runOnUiThread(() -> {
-                    if (!dv.addImageLayer("Trame", bmp)) {
-                        toast(a, "Impossible d'ajouter le calque.");
+                    boolean ok = false;
+                    try {
+                        ok = dv.addImageLayer("Trame", done);
+                    } catch (Throwable t) {
+                        ok = false;
                     }
+                    if (!ok) {
+                        if (!done.isRecycled()) {
+                            done.recycle();
+                        }
+                        toast(a, "Impossible d'ajouter le calque (mémoire ?).");
+                    }
+                    trameBusy = false;
                 });
             } catch (Throwable t) {
-                a.runOnUiThread(() -> toast(a, "Échec du traitement (mémoire ?)."));
+                if (bmp != null && !bmp.isRecycled()) {
+                    bmp.recycle();
+                }
+                a.runOnUiThread(() -> {
+                    trameBusy = false;
+                    toast(a, "Échec du traitement (mémoire ?).");
+                });
             }
         }).start();
     }
