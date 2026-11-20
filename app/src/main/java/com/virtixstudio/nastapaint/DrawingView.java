@@ -82,7 +82,7 @@ public class DrawingView extends View {
     // =========================================================
     private static final int ACT_ADD = 1, ACT_DEL = 2, ACT_MOVE = 3,
             ACT_OPACITY = 4, ACT_VIS = 5, ACT_LOCK = 6;
-    private static final int MAX_ACTIONS = 25;
+    private static final int MAX_ACTIONS = 10;
 
     private static class Action {
         int type;

@@ -447,13 +447,38 @@ public class WorkspaceActivity extends Activity {
         handler.removeCallbacks(autosave);
 
         final boolean wasDirty = drawingView.isDirty();
-        final Bitmap snap = wasDirty ? drawingView.snapshot() : null;
-        final List<DrawingLayer> layerSnap = wasDirty ? drawingView.snapshotLayers() : null;
+        Bitmap snap0 = null;
+        List<DrawingLayer> layerSnap0 = null;
+        if (wasDirty && snap != null && layerSnap != null) {
+            try {
+                snap0 = drawingView.snapshot();
+                layerSnap0 = drawingView.snapshotLayers();
+            } catch (OutOfMemoryError oom) {
+                snap0 = null;
+                layerSnap0 = null;
+            }
+            if (snap0 == null || layerSnap0 == null) {
+                if (snap0 != null) {
+                    snap0.recycle();
+                }
+                if (layerSnap0 != null) {
+                    for (DrawingLayer dl0 : layerSnap0) {
+                        dl0.release();
+                    }
+                }
+                snap0 = null;
+                layerSnap0 = null;
+                Toast.makeText(this, "Mémoire insuffisante : sauvegarde reportée. Supprime ou fusionne des calques.",
+                        Toast.LENGTH_LONG).show();
+            }
+        }
+        final Bitmap snap = snap0;
+        final List<DrawingLayer> layerSnap = layerSnap0;
         final int selIdx = drawingView.getSelectedLayerIndex();
         final List<String> log = drawingView.drainLog();
         final int page = currentPage;
 
-        if (wasDirty) {
+        if (wasDirty && snap != null && layerSnap != null) {
             drawingView.clearDirty();
             project.updatedAt = System.currentTimeMillis();
         }
@@ -474,7 +499,7 @@ public class WorkspaceActivity extends Activity {
                 }
                 store.save(copy);
                 store.appendLog(copy, log);
-            } catch (IOException e) {
+            } catch (Throwable e) {
                 runOnUiThread(() -> {
                     if (drawingView != null) {
                         drawingView.setDirty();
