@@ -522,6 +522,76 @@ final class MannequinTool {
         return s;
     }
 
+    private static void showPoseGrid(final Activity a, final int pw, final int ph,
+                                     final Runnable refresh) {
+        final float d = a.getResources().getDisplayMetrics().density;
+        final int cols = 2;
+        final int cw = Math.round(a.getResources().getDisplayMetrics().widthPixels * 0.86f / cols)
+                - Math.round(10 * d);
+        final int chh = Math.max(1, Math.round(cw * (float) ph / pw));
+        final android.util.LruCache<Integer, Bitmap> cache = new android.util.LruCache<>(14);
+        final android.widget.GridView gv = new android.widget.GridView(a);
+        gv.setNumColumns(cols);
+        gv.setHorizontalSpacing(Math.round(6 * d));
+        gv.setVerticalSpacing(Math.round(8 * d));
+        gv.setPadding(Math.round(6 * d), Math.round(6 * d), Math.round(6 * d), Math.round(6 * d));
+        final AlertDialog[] dlg = new AlertDialog[1];
+        gv.setAdapter(new android.widget.BaseAdapter() {
+            @Override public int getCount() { return POSES.size(); }
+            @Override public Object getItem(int i) { return NAMES.get(i); }
+            @Override public long getItemId(int i) { return i; }
+            @Override public android.view.View getView(int i, android.view.View cv,
+                                                       ViewGroup parent) {
+                LinearLayout cell = new LinearLayout(a);
+                cell.setOrientation(LinearLayout.VERTICAL);
+                cell.setGravity(Gravity.CENTER_HORIZONTAL);
+                int b = Math.round((i == sPose ? 3 : 1) * d);
+                cell.setPadding(b, b, b, b);
+                cell.setBackgroundColor(i == sPose ? 0xFF2196F3 : 0xFFCCCCCC);
+                ImageView iv = new ImageView(a);
+                iv.setScaleType(ImageView.ScaleType.FIT_XY);
+                try {
+                    Bitmap bm = cache.get(i);
+                    if (bm == null) {
+                        bm = Bitmap.createBitmap(cw, chh, Bitmap.Config.ARGB_8888);
+                        bm.eraseColor(0xFFE9E6DF);
+                        draw(new Canvas(bm), cw, chh, POSES.get(i),
+                                sYaw, sPitch, sSize, sOx, sOy);
+                        cache.put(i, bm);
+                    }
+                    iv.setImageBitmap(bm);
+                } catch (Throwable t) {
+                    iv.setBackgroundColor(0xFFE9E6DF);
+                }
+                cell.addView(iv, new LinearLayout.LayoutParams(cw, chh));
+                TextView tv = new TextView(a);
+                tv.setText((i + 1) + " · " + NAMES.get(i));
+                tv.setTextSize(11f);
+                tv.setTextColor(0xFF000000);
+                tv.setBackgroundColor(0xFFFFFFFF);
+                tv.setGravity(Gravity.CENTER);
+                tv.setMaxLines(2);
+                tv.setPadding(2, 2, 2, 2);
+                cell.addView(tv, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                return cell;
+            }
+        });
+        gv.setOnItemClickListener((p, v, pos, id) -> {
+            sPose = pos;
+            if (dlg[0] != null) {
+                dlg[0].dismiss();
+            }
+            refresh.run();
+        });
+        dlg[0] = new AlertDialog.Builder(a)
+                .setTitle("Poses (" + POSES.size() + ")")
+                .setView(gv)
+                .setNegativeButton("Fermer", null)
+                .show();
+        gv.setSelection(sPose);
+    }
+
     static void show(final Activity a, final DrawingView dv) {
         final int pw = dv.importPageW();
         final int ph = dv.importPageH();
@@ -587,12 +657,7 @@ final class MannequinTool {
             sPose = (sPose + 1) % POSES.size();
             refresh.run();
         });
-        list.setOnClickListener(v -> new AlertDialog.Builder(a)
-                .setTitle("Poses (" + POSES.size() + ")")
-                .setItems(NAMES.toArray(new String[0]), (dd, which) -> {
-                    sPose = which;
-                    refresh.run();
-                }).show());
+        list.setOnClickListener(v -> showPoseGrid(a, pw, ph, refresh));
 
         final SeekBar yawBar = seek(a, root, "Rotation", "°", 360, sYaw, 0, v -> {
             sYaw = v;
