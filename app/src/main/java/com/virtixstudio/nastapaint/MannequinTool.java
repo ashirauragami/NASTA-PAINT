@@ -110,6 +110,55 @@ final class MannequinTool {
         }
     }
 
+    private static final String[] COMBAT = {
+            "Combat · Garde de boxe|py=-35 st=14 sl=10 hp=12 la=10 lf=14 lk=18 mf=-16 mk=16 ma=12 af=60 aa=12 ae=120 bf=70 ba=8 be=128",
+            "Combat · Direct du bras avant|py=-25 st=-22 sl=10 hp=8 lf=20 lk=26 la=8 mf=-24 mk=18 ma=10 af=90 aa=0 ae=3 bf=55 ba=10 be=125",
+            "Combat · Crochet|py=-20 st=-30 sl=6 la=10 ma=12 lf=18 lk=24 mf=-20 mk=20 af=80 aa=40 ae=95 bf=55 ba=10 be=125",
+            "Combat · Uppercut|py=-30 st=-18 sl=-2 lf=34 lk=48 mf=-20 mk=22 la=8 ma=10 af=70 aa=10 ae=75 at=-30 bf=60 ba=10 be=125 hp=4",
+            "Combat · Coup de pied frontal|lf=85 lk=15 lp=40 mf=0 mk=6 sl=-12 aa=55 ae=20 ba=45 be=25 af=15 hp=4",
+            "Combat · Coup de pied circulaire|py=-60 st=20 sl=-22 lf=70 lk=40 la=40 lp=20 mf=4 mk=10 aa=100 ae=25 ba=60 be=40 hp=2",
+            "Combat · Coup de pied bas|py=-40 sl=20 lf=40 lk=10 la=25 lp=20 mf=-20 mk=40 aa=50 ae=40 ba=40 be=60",
+            "Combat · Coup de pied sauté|lf=95 lk=20 lp=30 mf=40 mk=95 sl=-14 aa=70 ae=30 ba=60 be=45 up=1.1 hp=2",
+            "Combat · Coup de genou|lf=100 lk=100 mf=4 mk=6 sl=10 af=60 aa=20 ae=110 bf=60 ba=20 be=110 hp=-6",
+            "Combat · Coup de coude|py=-35 st=-26 sl=14 la=10 ma=12 lf=20 lk=26 mf=-20 mk=18 af=40 aa=70 ae=150 bf=60 ba=10 be=125",
+            "Combat · Parade haute|py=-30 st=10 sl=6 la=10 ma=12 lf=14 lk=16 mf=-16 mk=16 af=40 aa=60 ae=130 at=-60 bf=70 ba=10 be=125 hp=6",
+            "Combat · Parade basse|py=-30 sl=8 lk=20 lf=18 mf=-18 mk=20 la=12 ma=12 af=60 aa=20 ae=60 bf=60 ba=14 be=70",
+            "Combat · Esquive en arrière|sl=-22 lf=20 lk=20 mf=-14 mk=24 la=10 ma=14 af=60 aa=12 ae=118 bf=65 ba=10 be=120 hp=8",
+            "Combat · Esquive en bas|lf=65 lk=90 mf=45 mk=100 la=18 ma=20 sl=30 hp=-8 af=60 aa=12 ae=115 bf=65 ba=10 be=120",
+            "Combat · Roulade|gm=2 sl=90 lf=100 lk=120 mf=100 mk=120 la=6 ma=6 af=60 aa=10 ae=100 bf=60 ba=10 be=100 hp=-50",
+            "Combat · Chute en arrière|gm=0 pp=-70 lf=30 lk=40 mf=10 mk=20 la=20 ma=24 af=-20 aa=60 ae=20 bf=-10 ba=70 be=30 hp=14",
+            "Combat · Projection|py=-40 st=30 sl=40 lf=40 lk=50 la=20 mf=-20 mk=30 ma=18 af=70 aa=30 ae=50 bf=60 ba=40 be=60 hp=-10",
+            "Combat · Prise de lutte|lf=70 lk=85 mf=-10 mk=60 la=22 ma=24 sl=36 hp=-12 af=80 aa=30 ae=40 bf=80 ba=30 be=40",
+            "Combat · Garde à l'épée|py=-40 st=16 sl=6 hp=8 la=10 lf=16 lk=20 mf=-18 mk=18 ma=12 af=70 aa=10 ae=60 at=-20 bf=55 ba=14 be=90",
+            "Combat · Estoc|py=-50 st=-20 sl=14 hp=6 lf=58 lk=80 mf=-35 mk=22 mp=-45 la=8 ma=10 af=90 aa=0 ae=3 bf=-10 ba=40 be=80",
+            "Combat · Frappe d'épée haute|py=-35 st=-15 sl=-4 lf=24 lk=30 mf=-20 mk=22 la=10 ma=12 af=165 aa=15 ae=40 bf=150 ba=20 be=60 hp=-8",
+            "Combat · Frappe d'épée basse|py=-45 st=-30 sl=24 lf=60 lk=75 mf=-30 mk=30 la=12 ma=12 af=40 aa=60 ae=15 bf=30 ba=50 be=30",
+            "Combat · Garde au bâton|py=-30 st=12 la=10 ma=12 lf=14 lk=16 mf=-16 mk=16 af=60 aa=25 ae=80 bf=55 ba=25 be=90",
+            "Combat · Tir à l'arc|py=-85 st=30 la=12 ma=12 sl=2 af=90 aa=0 ae=2 bf=70 ba=10 be=150 bt=60 hy=-70",
+            "Combat · Coup sauté à deux mains|lf=40 lk=70 mf=25 mk=55 la=12 ma=12 sl=14 af=150 aa=10 ae=20 bf=150 ba=10 be=20 up=1.2 hp=-6"
+    };
+
+    static {
+        String[] csfx = {"", " · miroir", " · torsion", " · miroir + torsion"};
+        for (String row : COMBAT) {
+            int bar = row.indexOf('|');
+            String name = row.substring(0, bar);
+            float[] q0 = parse(row.substring(bar + 1));
+            for (int v = 0; v < 4; v++) {
+                float[] q = q0.clone();
+                if (v == 1 || v == 3) {
+                    mirror(q);
+                }
+                if (v >= 2) {
+                    q[4] += 20;
+                    q[0] -= 12;
+                }
+                POSES.add(q);
+                NAMES.add(name + csfx[v]);
+            }
+        }
+    }
+
     private static float cl(float v, float lo, float hi) {
         return Math.max(lo, Math.min(hi, v));
     }
