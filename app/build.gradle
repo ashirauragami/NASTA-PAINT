@@ -6,11 +6,21 @@ android {
     namespace 'com.virtixstudio.nastapaint'
     compileSdk 35
 
+    signingConfigs {
+        debug {
+            storeFile file('nasta.keystore')
+            storeType 'pkcs12'
+            storePassword 'nastapaint'
+            keyAlias 'nasta'
+            keyPassword 'nastapaint'
+        }
+    }
+
     defaultConfig {
         applicationId 'com.nastapaint.virtixstudio'
         minSdk 28
         targetSdk 34
-        versionCode 1
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
         versionName '1.0'
     }
 }

@@ -8,7 +8,7 @@ on:
       - feature/layers-brushes-tools
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -25,6 +25,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Creer la cle de signature (une seule fois)
+        run: |
+          if [ ! -f app/nasta.keystore ]; then
+            keytool -genkeypair -keystore app/nasta.keystore \
+              -storepass nastapaint -keypass nastapaint \
+              -alias nasta -keyalg RSA -keysize 2048 -validity 36500 \
+              -dname "CN=NASTA PAINT"
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add app/nasta.keystore
+            git commit -m "Cle de signature"
+            git push
+          fi
 
       - name: Configurer Gradle
         uses: gradle/actions/setup-gradle@v4
