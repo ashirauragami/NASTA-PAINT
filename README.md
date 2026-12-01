@@ -126,3 +126,7 @@ git push krux main
 - `Could not resolve host: github.com` veut dire qu'il n'y a pas de connexion internet à ce moment-là.
 - `Everything up-to-date` veut dire qu'il n'y a rien de nouveau à envoyer, pas que les droits d'écriture sont confirmés.
 - Chaque push sur `main` lance la compilation de l'APK sur GitHub Actions.
+
+## Feuille de route : dessin automatique
+
+Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une interface `TraceAlgorithm` avec plusieurs modes (contours, hachures, pointillisme, aplats de couleurs, peinture par couches) pour se rapprocher d'une photo réaliste.
