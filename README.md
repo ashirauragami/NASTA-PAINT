@@ -62,3 +62,67 @@ L'APK se trouve dans `app/build/outputs/apk/debug/app-debug.apk`.
 ## Auteur
 
 **VIRTIX STUDIO**
+
+## Démarche de mise en place
+
+Cette section explique comment le projet a été installé et poussé, pour qu'on puisse reprendre le travail depuis un autre compte ou une autre conversation.
+
+### Contexte
+
+- Le projet est développé sur téléphone, avec **Termux**, sans PC.
+- Le code est modifié avec l'aide de Claude. Claude travaille dans son propre environnement : il clone le dépôt, écrit ou modifie les fichiers, puis donne les commandes à lancer dans Termux. C'est le propriétaire qui pousse sur GitHub.
+
+### Étapes réalisées
+
+1. **Clonage** du dépôt dans un dossier `nasta-paint`, avec tout à la racine :
+
+   ```
+   mkdir nasta-paint
+   cd nasta-paint
+   git clone https://github.com/ashirauragami/NASTA-PAINT.git
+   shopt -s dotglob
+   mv NASTA-PAINT/* .
+   rmdir NASTA-PAINT
+   ```
+
+2. **Vérification du dépôt distant** :
+
+   ```
+   git remote -v
+   ```
+
+   `origin` pointe vers `ashirauragami/NASTA-PAINT`.
+
+3. **Authentification** avec un token GitHub (classic, permission `repo`), utilisé à la place du mot de passe :
+
+   ```
+   git config --global credential.helper store
+   ```
+
+4. **Erreur 403 rencontrée** : `Permission denied to virtixstudio-pro`. Le compte `virtixstudio-pro` n'avait pas encore accès au dépôt. Solutions possibles : être ajouté comme collaborateur, ou faire un fork. Après l'accès accordé, le push a fonctionné.
+
+5. **Création du README** avec `cat > README.md << 'EOF'`, puis :
+
+   ```
+   git add README.md
+   git commit -m "Ajout du README"
+   git push origin main
+   ```
+
+### Deux dépôts liés
+
+Le projet est lié à un second dépôt, `virtixstudio-pro/KruxAI`. Pour pousser vers les deux depuis le même dossier :
+
+```
+git remote add krux https://github.com/virtixstudio-pro/KruxAI.git
+git push origin main
+git push krux main
+```
+
+### Points d'attention
+
+- Un **token** est lié à un compte. Chaque compte qui pousse a besoin du sien.
+- Ne jamais écrire un token dans un fichier du dépôt.
+- `Could not resolve host: github.com` veut dire qu'il n'y a pas de connexion internet à ce moment-là.
+- `Everything up-to-date` veut dire qu'il n'y a rien de nouveau à envoyer, pas que les droits d'écriture sont confirmés.
+- Chaque push sur `main` lance la compilation de l'APK sur GitHub Actions.
