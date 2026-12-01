@@ -127,10 +127,6 @@ git push krux main
 - `Everything up-to-date` veut dire qu'il n'y a rien de nouveau à envoyer, pas que les droits d'écriture sont confirmés.
 - Chaque push sur `main` lance la compilation de l'APK sur GitHub Actions.
 
-## Feuille de route : dessin automatique
-
-Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une interface `TraceAlgorithm` avec plusieurs modes (contours, hachures, pointillisme, aplats de couleurs, peinture par couches) pour se rapprocher d'une photo réaliste.
-
 ## Feuille de route
 
 1. Interface : enregistrer sur le téléphone, retour, panneau latéral persistant, recherche, onglets mannequins
@@ -139,40 +135,6 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 4. 200 pinceaux et 200 effets (aperçu en temps réel, recherche)
 5. Bibliothèques de mannequins : femme, animaux, objets, meubles et maisons
 6. Dessin automatique avancé (traits personnalisables)
-
-python3 - <<'EOF'
-p = "README.md"
-s = open(p, encoding="utf-8").read()
-old = "## Feuille de route : dessin automatique"
-new = """## Économiser le quota de Claude
-
-Le quota de Claude part vite (94 % utilisé). À trouver comme règle de travail :
-
-- **Ne pas compiler dans le sandbox de Claude** : la compilation se fait sur GitHub Actions (à chaque `push` sur `main`).
-- **Lecture par extraits** : jamais de gros `cat`. Utiliser `grep -n`, `sed -n 'début,finp'` ou `head`.
-- **Clone léger** : `git clone --depth 1`, une seule fois par conversation.
-- **Un fichier complet à la fois** : Claude écrit le fichier, l'envoie, et c'est le propriétaire qui le copie et pousse. Pas d'allers-retours de test.
-- **Conversations courtes et ciblées** : une demande précise par message, au lieu de longues discussions.
-- Pistes à explorer : découper les gros fichiers (`DrawingView.java` fait plus de 2000 lignes) pour que Claude ne lise que le morceau utile ; garder dans le README un plan du code (quel fichier fait quoi).
-
-Commandes pour appliquer cette mise à jour du README dans Termux :
-
-```
-cd nasta-paint
-git pull origin main
-git add README.md
-git commit -m "README : économiser le quota, vitesses du dessin automatique"
-git push origin main
-```
-
-## Feuille de route : dessin automatique
-
-Vitesse du dessin automatique (réglable par l'utilisateur) : **lent**, **moyen**, **rapide**, **max**. Elle se règle par un budget de temps par image, pour que le rendu reste propre même en max.
-
-Passe d'aplats de couleurs : `ColorPass.java` (quantification en N couleurs, zones, contours, ordre du grand au petit, progression et temps restant réels)."""
-… (+5 more rows)
-
-Chaque push sur `main` lance la compilation de l'APK sur GitHub Actions.
 
 ## Économiser le quota de Claude
 
@@ -185,16 +147,6 @@ Le quota de Claude part vite (94 % utilisé). À trouver comme règle de travail
 - **Conversations courtes et ciblées** : une demande précise par message, au lieu de longues discussions.
 - Pistes à explorer : découper les gros fichiers (`DrawingView.java` fait plus de 2000 lignes) pour que Claude ne lise que le morceau utile ; garder dans le README un plan du code (quel fichier fait quoi).
 
-Commandes pour appliquer cette mise à jour du README dans Termux :
-
-```
-cd nasta-paint
-git pull origin main
-git add README.md
-git commit -m "README : économiser le quota, vitesses du dessin automatique"
-git push origin main
-```
-
 ## Feuille de route : dessin automatique
 
 Vitesse du dessin automatique (réglable par l'utilisateur) : **lent**, **moyen**, **rapide**, **max**. Elle se règle par un budget de temps par image, pour que le rendu reste propre même en max.
@@ -203,4 +155,3 @@ Passe d'aplats de couleurs : `ColorPass.java` (quantification en N couleurs, zon
 
 Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une interface `TraceAlgorithm` avec plusieurs modes (contours, hachures, pointillisme, aplats de couleurs, peinture par couches) pour se rapprocher d'une photo réaliste.
 
-## Feuille de route
