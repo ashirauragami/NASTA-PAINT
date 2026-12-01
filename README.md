@@ -130,3 +130,12 @@ git push krux main
 ## Feuille de route : dessin automatique
 
 Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une interface `TraceAlgorithm` avec plusieurs modes (contours, hachures, pointillisme, aplats de couleurs, peinture par couches) pour se rapprocher d'une photo réaliste.
+
+## Feuille de route
+
+1. Interface : enregistrer sur le téléphone, retour, panneau latéral persistant, recherche, onglets mannequins
+2. Outil constellation (points, traits, coins arrondis ou carrés, édition)
+3. Soleil réaliste avec 3 couches d'ombre
+4. 200 pinceaux et 200 effets (aperçu en temps réel, recherche)
+5. Bibliothèques de mannequins : femme, animaux, objets, meubles et maisons
+6. Dessin automatique avancé (traits personnalisables)
