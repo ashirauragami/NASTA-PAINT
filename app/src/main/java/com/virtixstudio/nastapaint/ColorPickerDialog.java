@@ -2,6 +2,8 @@ package com.virtixstudio.nastapaint;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -17,12 +19,14 @@ import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Toast;
 
 /** Un seul rond de couleur en bas. Un appui ouvre la roue de couleurs. */
 final class ColorPickerDialog {
@@ -40,6 +44,16 @@ final class ColorPickerDialog {
 
     private static String hex(int c) {
         return String.format("#%06X", 0xFFFFFF & c);
+    }
+
+    /** Appui long (0,5 s) : copie le code de la couleur dans le presse-papiers. */
+    private static void copyColor(Context c, View v, int color) {
+        ClipboardManager cm = (ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("couleur", hex(color)));
+        }
+        v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        Toast.makeText(c, "Couleur copiée : " + hex(color), Toast.LENGTH_SHORT).show();
     }
 
     private static void paintDot(View v, int color, Context c) {
@@ -73,6 +87,11 @@ final class ColorPickerDialog {
             }
         }));
 
+        dot.setOnLongClickListener(v -> {
+            copyColor(a, v, cur[0]);
+            return true;
+        });
+
         row.addView(dot);
         view.setColor(cur[0]);
     }
@@ -102,6 +121,14 @@ final class ColorPickerDialog {
         newBox.setBackgroundColor(initial | 0xFF000000);
         boxes.addView(oldBox, new LinearLayout.LayoutParams(0, dp(a, 40), 1f));
         boxes.addView(newBox, new LinearLayout.LayoutParams(0, dp(a, 40), 1f));
+        oldBox.setOnLongClickListener(v -> {
+            copyColor(a, v, initial);
+            return true;
+        });
+        newBox.setOnLongClickListener(v -> {
+            copyColor(a, v, wheel.getColor());
+            return true;
+        });
         root.addView(boxes, bl);
 
         final EditText hexField = new EditText(a);
