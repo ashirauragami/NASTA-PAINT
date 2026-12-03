@@ -6,7 +6,14 @@ import java.util.ArrayList;
 /** Modes du dessin automatique. Un seul point d'entree : run(). */
 final class TraceAlgorithm {
 
-    enum Mode { LINES, FILLS, FILLS_LINES, COMPLEX }
+    enum Mode { LINES, FILLS, FILLS_LINES, COMPLEX, MANGA, SKETCH, FINISHED }
+
+    /** Force du dessin auto : 1 (léger) à 10 (très détaillé). */
+    static int strength = 5;
+
+    static boolean layered(Mode m) {
+        return m.ordinal() >= Mode.COMPLEX.ordinal();
+    }
 
     private TraceAlgorithm() {
     }
@@ -16,6 +23,17 @@ final class TraceAlgorithm {
         ArrayList<ColorPass.Part> out = new ArrayList<>();
         if (m == Mode.FILLS || m == Mode.FILLS_LINES) {
             out.addAll(AutoTracer.fills(src, pw, ph, 8));
+        }
+        int s = Math.max(1, Math.min(10, strength));
+        if (m == Mode.FINISHED) {
+            out.addAll(tag(AutoTracer.fills(src, pw, ph, 4 + s), "Aplats"));
+        }
+        if (m == Mode.MANGA || m == Mode.FINISHED) {
+            out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, Math.max(3, 12 - s), 14f * s), "Ombres"));
+            out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, Math.max(3, 10 - s), 7f * s), "Ombres"));
+        }
+        if (m == Mode.SKETCH) {
+            out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.35f, Math.max(4, 14 - s), 5f * s), "Hachures"));
         }
         if (m == Mode.COMPLEX) {
             out.addAll(tag(AutoTracer.fills(src, pw, ph, 12), "Aplats"));

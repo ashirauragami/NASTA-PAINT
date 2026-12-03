@@ -206,3 +206,4 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Refonte : cartes de la galerie arrondies, style bg_card (fait, à tester) ; reste : bandeau Continuer, filtres Manga/Illustration, recherche, barre du bas
 - Refonte : bandeau Continuer en haut de la galerie (dernier projet, un toucher pour rouvrir) (fait, à tester) ; reste : filtres Manga/Illustration, recherche
 - Refonte : galerie avec recherche par nom et filtres Tout / Manga / Illustration (fait, à tester) ; reste : barre du bas, AutoTracer
+- Dessin auto : 3 nouveaux profils MANGA, SKETCH, FINISHED dans TraceAlgorithm, force 1 à 10 (TraceAlgorithm.strength), toutes les passes sur des calques séparés (fait, pas encore dans l'interface) ; reste : cartes de choix avec aperçus vectoriels et curseur de force

@@ -2158,7 +2158,7 @@ storePair(event, skipIndex);
                     ColorPass.Part line = new ColorPass.Part();
                     line.color = traceColor;
                     line.width = traceWidth;
-                    line.tag = autoMode == TraceAlgorithm.Mode.COMPLEX ? "Contours" : null;
+                    line.tag = TraceAlgorithm.layered(autoMode) ? "Contours" : null;
                     line.pts = pts;
                     line.n = pts.length;
                     autoQueue.add(line);
