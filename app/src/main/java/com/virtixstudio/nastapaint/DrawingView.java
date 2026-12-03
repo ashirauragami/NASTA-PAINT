@@ -455,13 +455,13 @@ public class DrawingView extends View {
     public boolean pipetteOn = true;
     private float pdX, pdY;
     private final Runnable pipetteRun = () -> {
-        if (mode != MODE_DRAW) { return; }
+        if (this.mode != MODE_DRAW) { return; }
         cancelStroke();
-        mode = MODE_NONE;
+        this.mode = MODE_NONE;
         try {
-            if (!matrix.invert(inverse)) { return; }
+            if (!this.matrix.invert(this.inverse)) { return; }
             float[] q = {pdX, pdY};
-            inverse.mapPoints(q);
+            this.inverse.mapPoints(q);
             Bitmap c = renderComposite();
             int x = Math.max(0, Math.min(c.getWidth() - 1, (int) q[0]));
             int y = Math.max(0, Math.min(c.getHeight() - 1, (int) q[1]));
@@ -471,7 +471,7 @@ public class DrawingView extends View {
         } catch (Throwable t) { return; }
         performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
         invalidate();
-        if (listener != null) { listener.onChanged(); }
+        if (this.listener != null) { this.listener.onChanged(); }
     };
     private float penLen;
     private float penDy() { return penLen; }
