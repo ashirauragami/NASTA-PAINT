@@ -2010,6 +2010,7 @@ storePair(event, skipIndex);
      */
     private final java.util.ArrayList<ColorPass.Part> autoQueue = new java.util.ArrayList<>();
     private boolean autoFills = true;
+    private String autoLastTag, autoLayerId;
     private TraceAlgorithm.Mode autoMode = TraceAlgorithm.Mode.FILLS_LINES;
     public void setAutoMode(TraceAlgorithm.Mode m) { autoMode = m; }
 
@@ -2023,7 +2024,13 @@ storePair(event, skipIndex);
         }
         ColorPass.Part p = autoQueue.remove(0);
         autoBusy = true;
-        beginAutoAnimation(token, layerId, p.color, p.width, java.util.Arrays.copyOf(p.pts, p.n));
+        if (p.tag != null && !p.tag.equals(autoLastTag) && addLayer(p.tag)) {
+            autoLastTag = p.tag;
+            DrawingLayer nl = getSelectedLayer();
+            autoLayerId = nl == null ? null : nl.id;
+        }
+        String lid = (p.tag != null && autoLayerId != null) ? autoLayerId : layerId;
+        beginAutoAnimation(token, lid, p.color, p.width, java.util.Arrays.copyOf(p.pts, p.n));
     }
 
     public boolean startAutoTrace() {
@@ -2047,6 +2054,8 @@ storePair(event, skipIndex);
         final int ph = pageH;
         autoBusy = true;
         final int token = ++autoToken;
+        autoLastTag = null;
+        autoLayerId = null;
         autoQueue.clear();
         final android.graphics.Path zoneCopy = autoZone == null ? null : new android.graphics.Path(autoZone);
         final boolean zoneIn = autoZoneInside;
@@ -2086,6 +2095,7 @@ storePair(event, skipIndex);
                     ColorPass.Part line = new ColorPass.Part();
                     line.color = traceColor;
                     line.width = traceWidth;
+                    line.tag = autoMode == TraceAlgorithm.Mode.COMPLEX ? "Contours" : null;
                     line.pts = pts;
                     line.n = pts.length;
                     autoQueue.add(line);

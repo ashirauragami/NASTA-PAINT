@@ -18,10 +18,10 @@ final class TraceAlgorithm {
             out.addAll(AutoTracer.fills(src, pw, ph, 8));
         }
         if (m == Mode.COMPLEX) {
-            out.addAll(AutoTracer.fills(src, pw, ph, 12));
-            out.addAll(coarse(src, pw, ph, lineColor, lineWidth * 1.6f));
-            out.addAll(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 7, 70f));
-            out.addAll(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 5, 35f));
+            out.addAll(tag(AutoTracer.fills(src, pw, ph, 12), "Aplats"));
+            out.addAll(tag(coarse(src, pw, ph, lineColor, lineWidth * 1.6f), "Contours larges"));
+            out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 7, 70f), "Ombres"));
+            out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 5, 35f), "Ombres"));
         }
         return out;
     }
@@ -98,5 +98,12 @@ final class TraceAlgorithm {
             r.add(p);
         }
         return r;
+    }
+
+    private static ArrayList<ColorPass.Part> tag(ArrayList<ColorPass.Part> l, String t) {
+        for (ColorPass.Part p : l) {
+            p.tag = t;
+        }
+        return l;
     }
 }

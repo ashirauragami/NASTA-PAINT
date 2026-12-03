@@ -11,6 +11,7 @@ final class ColorPass {
         float width;
         float[] pts;
         int n;
+        String tag;
     }
 
     private ColorPass() {
