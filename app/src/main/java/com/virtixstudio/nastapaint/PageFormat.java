@@ -48,6 +48,11 @@ public class PageFormat {
         list.add(new PageFormat("Portrait A4 – 1240 × 1754 px", 1240, 1754, false));
         list.add(new PageFormat("Paysage A4 – 1754 × 1240 px", 1754, 1240, false));
         list.add(new PageFormat("Écran – 1080 × 1920 px", 1080, 1920, false));
+        list.add(new PageFormat("HD – 1440 × 3200 px", 1440, 3200, false));
+        list.add(new PageFormat("1:1 2K – 2048 × 2048 px", 2048, 2048, false));
+        list.add(new PageFormat("3:4 2K – 1536 × 2048 px", 1536, 2048, false));
+        list.add(new PageFormat("Bannière – 1500 × 500 px", 1500, 500, false));
+        list.add(new PageFormat("Vertical webtoon – 690 × 4096 px", 690, 4096, false));
         list.add(new PageFormat("Personnalisé…", 0, 0, true));
         return list;
     }
