@@ -19,6 +19,7 @@ final class TraceAlgorithm {
         }
         if (m == Mode.COMPLEX) {
             out.addAll(AutoTracer.fills(src, pw, ph, 12));
+            out.addAll(coarse(src, pw, ph, lineColor, lineWidth * 1.6f));
             out.addAll(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 7, 70f));
             out.addAll(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 5, 35f));
         }
@@ -75,5 +76,27 @@ final class TraceAlgorithm {
         }
         p.pts[p.n++] = x;
         p.pts[p.n++] = y;
+    }
+
+    /** Grands contours : trace sur une image reduite (300 px). */
+    private static ArrayList<ColorPass.Part> coarse(Bitmap src, int pw, int ph,
+            int color, float width) {
+        int w = Math.min(src.getWidth(), 300);
+        int h = Math.max(8, Math.round(src.getHeight() * (w / (float) src.getWidth())));
+        Bitmap s = Bitmap.createScaledBitmap(src, w, h, true);
+        float[] pts = AutoTracer.trace(s, pw, ph);
+        if (s != src) {
+            s.recycle();
+        }
+        ArrayList<ColorPass.Part> r = new ArrayList<>();
+        if (pts.length > 0) {
+            ColorPass.Part p = new ColorPass.Part();
+            p.color = color;
+            p.width = width;
+            p.pts = pts;
+            p.n = pts.length;
+            r.add(p);
+        }
+        return r;
     }
 }
