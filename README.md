@@ -157,3 +157,5 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 
 ## Feuille de route
 - Amélioration de l'algo de dessin automatique
+- Modes de vitesse du dessin auto : lent, moyen, rapide, max
+- Interface modernisée : gris doux, coins arrondis, bordures fines, accent bleu

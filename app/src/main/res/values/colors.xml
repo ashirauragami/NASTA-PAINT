@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Noir et blanc pur -->
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
-    <color name="bg">#000000</color>
-    <color name="surface">#000000</color>
-    <color name="surface2">#000000</color>
-    <color name="border">#FFFFFF</color>
-    <color name="dim">#FFFFFF</color>
-    <color name="accent">#FFFFFF</color>
-    <color name="accent_dark">#FFFFFF</color>
-    <color name="prussian">#000000</color>
-    <color name="line">#FFFFFF</color>
-    <color name="shadow">#000000</color>
+    <color name="bg">#121316</color>
+    <color name="surface">#1C1E23</color>
+    <color name="surface2">#25282E</color>
+    <color name="border">#34383F</color>
+    <color name="dim">#9BA1AA</color>
+    <color name="accent">#4C8DF6</color>
+    <color name="accent_dark">#3A74D6</color>
+    <color name="prussian">#1C1E23</color>
+    <color name="line">#34383F</color>
+    <color name="shadow">#33000000</color>
 </resources>

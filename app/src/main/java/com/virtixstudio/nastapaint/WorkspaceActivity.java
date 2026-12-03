@@ -598,6 +598,10 @@ public class WorkspaceActivity extends Activity {
     }
 
     private void autoStartNow() {
+        new AlertDialog.Builder(this).setTitle("Vitesse").setItems(new String[]{"Lent", "Moyen", "Rapide", "Max"}, (d, i) -> { drawingView.setAutoSpeed(i); autoRun(); }).show();
+    }
+
+    private void autoRun() {
         if (drawingView.startAutoTrace()) {
             Toast.makeText(this, "Tracé automatique en cours…", Toast.LENGTH_SHORT).show();
         } else {

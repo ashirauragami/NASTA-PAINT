@@ -1856,6 +1856,8 @@ storePair(event, skipIndex);
     private Stroke autoStroke;
     private int autoPos;
     private int autoStep;
+    private int autoSpeed = 1;
+    public void setAutoSpeed(int s) { autoSpeed = Math.max(0, Math.min(3, s)); }
     private boolean autoHasPrev;
     private float autoPrevX;
     private float autoPrevY;
@@ -2074,7 +2076,7 @@ storePair(event, skipIndex);
         autoStroke = s;
         autoPos = 0;
         autoHasPrev = false;
-        autoStep = Math.max(3, (pts.length / 2) / 150);
+        int base = Math.max(3, (pts.length / 2) / 150); autoStep = autoSpeed == 0 ? Math.max(1, base / 3) : autoSpeed == 2 ? base * 3 : autoSpeed == 3 ? base * 8 : base;
         autoHandler.post(autoTick);
     }
 
