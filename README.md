@@ -171,6 +171,7 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 - Stabilisateur : fait (5 niveaux, bouton en haut à gauche), à tester
 - À ajouter comme ibisPaint, dans la bande du haut : formes géométriques (ligne, rectangle, ellipse), symétrie miroir
 - Synchro à deux : pas de bouton ni de socket pour l'instant, à étudier plus tard
+- Animation (étape 1 en cours) : AnimationClip.java fait (frames, fps, durée par image, pelure d'oignon, lecture en boucle), pas encore dans l'interface ; reste : timeline, import vidéo en frames, filigrane + export GIF/PNG, squelette et animations de boxe, dessin auto sur frames, son, export MP4
 - Ma nouvelle tâche
 
 ## Build et tests
