@@ -110,6 +110,7 @@ public class WorkspaceActivity extends Activity {
         }
 
         drawingView = findViewById(R.id.drawingView);
+        findViewById(R.id.stabBtn).setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Stabilisateur").setItems(new String[]{"Désactivé", "1 (léger)", "2", "3", "4 (fort)"}, (d, i) -> drawingView.setStabilizer(i)).show());
         findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); b.setVisibility(b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); });
         findViewById(R.id.penBtn).setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Crayon (pointe décalée)").setItems(new String[]{"Désactivé", "Court", "Moyen", "Long", "Très long", "Pipette appui long on/off"}, (d, i) -> { if (i == 5) { drawingView.pipetteOn = !drawingView.pipetteOn; } else { drawingView.setPen(i * 45 * getResources().getDisplayMetrics().density); } }).show());
         {

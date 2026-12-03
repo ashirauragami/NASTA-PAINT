@@ -492,6 +492,11 @@ public class DrawingView extends View {
         if (this.listener != null) { this.listener.onChanged(); }
     };
     private float penLen;
+    private float stabK = 1f, stX, stY;
+    public void setStabilizer(int lvl) {
+        float[] k = {1f, 0.6f, 0.4f, 0.25f, 0.15f};
+        stabK = k[Math.max(0, Math.min(4, lvl))];
+    }
     private float penDy() { return penLen; }
     public void setPen(float px) { penLen = Math.max(0f, px); }
     private long tapT;
@@ -1547,6 +1552,10 @@ storePair(event, skipIndex);
     }
 
     private void addPoint(float sx, float sy) {
+        if (stabK < 1f && current != null) {
+            if (current.n < 2) { stX = sx; stY = sy; }
+            else { stX += (sx - stX) * stabK; stY += (sy - stY) * stabK; sx = stX; sy = stY; }
+        }
         if (current == null) {
             return;
         }

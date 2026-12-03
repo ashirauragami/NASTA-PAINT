@@ -166,6 +166,8 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 - Dessin automatique : hachures d'ombres faites (mode COMPLEX), reste multi-échelles, couches. Cible : (contours multi-échelles, aplats, hachures, ombres, ordre par couches), relier AutoTracer, ColorPass et les calques
 - TraceAlgorithm : fait (4 modes, sélecteur Mode avant Vitesse dans le menu dessin auto), multi-échelles fait (grands contours à 300 px, mode COMPLEX), ordre par couches fait (un calque par passe en mode COMPLEX), reste à tester sur de vraies illustrations
 - Vitesse du dessin auto : lent, moyen, rapide, max (fait, testé)
+- Stabilisateur : fait (5 niveaux, bouton en haut à gauche), à tester
+- À ajouter comme ibisPaint, dans la bande du haut : formes géométriques (ligne, rectangle, ellipse), symétrie miroir
 - Synchro à deux : pas de bouton ni de socket pour l'instant, à étudier plus tard
 - Ma nouvelle tâche
 
