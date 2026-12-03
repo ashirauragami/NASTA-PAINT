@@ -178,3 +178,22 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 ## Build et tests
 - Build : uniquement GitHub Actions (`.github/workflows/android.yml`), pas de gradle en local
 - Test local (Termux) : javac avec un faux android.graphics.Bitmap dans ~/jt (pas de /tmp sous Termux)
+
+## Méthode de travail (économe en data)
+- Tout se fait depuis le téléphone : Termux pour le code, GitHub Actions pour compiler (pas de gradle en local).
+- Jamais de gros `cat` : on lit avec `grep -n`, `sed -n 'A,Bp'`, `wc -l`, avec `| cut -c1-120 | head`.
+- On modifie avec `sed -i` ciblé et des fichiers courts (`cat > fichier <<'EOF'`), jamais de patch.
+- Avant chaque `sed`, on vérifie l'ancre avec `grep -c` (doit afficher 1) pour éviter les doublons.
+- Après chaque modification : mettre à jour ce README, puis `git add -A && git commit -qm "..." && git push origin main`.
+- Test local rapide : `javac` avec un faux `android.graphics.Bitmap` dans `~/jt` (pas de `/tmp` sous Termux).
+- Vérifier le build : `gh run list -L 1` une seule fois (pas de `gh run watch`). Si rouge : `gh run view ID --log-failed | grep "error:" | cut -c1-140 | head -6`.
+
+## Précautions data (forfait mobile)
+- Mettre l'économiseur de données : seuls Claude et Termux autorisés en arrière-plan.
+- Couper les mises à jour automatiques du Play Store sur données mobiles.
+- Faire `pkg update`, les gros clones et le téléchargement de l'APK en Wi-Fi.
+- `git clone --depth 1`, `git push` et `gh run list` sont légers : à privilégier.
+- Poser des alertes et une limite dans Utilisation des données.
+
+## Installer la dernière version
+gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/downloads, puis `termux-open`.
