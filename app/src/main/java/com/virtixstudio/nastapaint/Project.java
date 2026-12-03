@@ -5,6 +5,7 @@ public class Project {
 
     public static final String TYPE_MANGA_ONESHOT = "manga_oneshot";
     public static final String TYPE_ILLUSTRATION = "illustration";
+    public static final String TYPE_ANIMATION = "animation";
 
     /** Nom du dossier du projet (dérivé du titre). */
     public String folder = "";
@@ -18,11 +19,16 @@ public class Project {
     public long updatedAt = 0L;
     /** Page ouverte en dernier, à partir de 0. */
     public int currentPage = 0;
+    /** Images par seconde (animation seulement). */
+    public int fps = 12;
 
     /** Dossier parent selon le type : "manga" ou "illustration". */
     public static String dirOf(String type) {
         if (type != null && type.startsWith("manga")) {
             return "manga";
+        }
+        if (TYPE_ANIMATION.equals(type)) {
+            return "animation";
         }
         return "illustration";
     }
@@ -48,6 +54,7 @@ public class Project {
         p.createdAt = createdAt;
         p.updatedAt = updatedAt;
         p.currentPage = currentPage;
+        p.fps = fps;
         return p;
     }
 }
