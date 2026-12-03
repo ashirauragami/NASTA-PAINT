@@ -452,6 +452,7 @@ public class DrawingView extends View {
             new PorterDuffXfermode(PorterDuff.Mode.DST_OUT);
 
     private ScaleGestureDetector scaleDetector;
+    public boolean pipetteOn = true;
     private float pdX, pdY;
     private final Runnable pipetteRun = () -> {
         if (mode != MODE_DRAW) { return; }
@@ -1299,7 +1300,7 @@ public class DrawingView extends View {
 
 
         int am0 = event.getActionMasked();
-        if (am0 == MotionEvent.ACTION_DOWN) { pdX = event.getX(); pdY = event.getY(); postDelayed(pipetteRun, 450); }
+        if (am0 == MotionEvent.ACTION_DOWN) { pdX = event.getX(); pdY = event.getY(); if (pipetteOn) { postDelayed(pipetteRun, 700); }; }
         else if (am0 == MotionEvent.ACTION_MOVE) { if (Math.abs(event.getX() - pdX) + Math.abs(event.getY() - pdY) > 24) { removeCallbacks(pipetteRun); } }
         else { removeCallbacks(pipetteRun); }
         switch (event.getActionMasked()) {
