@@ -159,3 +159,12 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 - Amélioration de l'algo de dessin automatique
 - Modes de vitesse du dessin auto : lent, moyen, rapide, max
 - Interface modernisée : gris doux, coins arrondis, bordures fines, accent bleu
+
+## Reste à faire
+- Interface façon ibisPaint / Krita / Photoshop / Illustrator : canevas plein écran, barre du haut fine en icônes, barre d'outils en icônes seules, curseurs verticaux (taille, opacité), panneaux en feuilles glissantes, menu en grille d'icônes
+- Gestes : pincer pour zoomer et pivoter, deux doigts pour annuler, trois doigts pour rétablir, appui long pour la pipette
+- Dessin automatique : redessiner des illustrations complexes (contours multi-échelles, aplats, hachures, ombres, ordre par couches), relier AutoTracer, ColorPass et les calques
+- Interface TraceAlgorithm avec plusieurs modes
+- Vitesse du dessin auto : lent, moyen, rapide, max (fait, à tester)
+- Synchro à deux : pas de bouton ni de socket pour l'instant, à étudier plus tard
+- Dessin auto : aplats de 8 couleurs (ColorPass) puis contours par-dessus, relies a AutoTracer et aux vitesses

@@ -2008,6 +2008,22 @@ storePair(event, skipIndex);
      * Tracé automatique : détecte les contours de ce qui est visible (l'image importée) et les
      * dessine progressivement sur le calque sélectionné. Retourne false si c'est impossible.
      */
+    private final java.util.ArrayList<ColorPass.Part> autoQueue = new java.util.ArrayList<>();
+    private boolean autoFills = true;
+
+    public void setAutoFills(boolean on) {
+        autoFills = on;
+    }
+
+    private void beginNextAuto(int token, String layerId) {
+        if (autoQueue.isEmpty()) {
+            return;
+        }
+        ColorPass.Part p = autoQueue.remove(0);
+        autoBusy = true;
+        beginAutoAnimation(token, layerId, p.color, p.width, java.util.Arrays.copyOf(p.pts, p.n));
+    }
+
     public boolean startAutoTrace() {
         if (autoBusy || current != null) {
             return false;
@@ -2029,6 +2045,7 @@ storePair(event, skipIndex);
         final int ph = pageH;
         autoBusy = true;
         final int token = ++autoToken;
+        autoQueue.clear();
         final android.graphics.Path zoneCopy = autoZone == null ? null : new android.graphics.Path(autoZone);
         final boolean zoneIn = autoZoneInside;
         autoZone = null;
@@ -2046,9 +2063,37 @@ storePair(event, skipIndex);
             } catch (Throwable t) {
                 result = new float[0];
             }
+            java.util.ArrayList<ColorPass.Part> fills = new java.util.ArrayList<>();
+            if (autoFills && zoneCopy == null) {
+                try {
+                    fills = AutoTracer.fills(composite, pw, ph, 8);
+                } catch (Throwable t3) {
+                    fills = new java.util.ArrayList<>();
+                }
+            }
             composite.recycle();
             final float[] pts = result;
-            autoHandler.post(() -> beginAutoAnimation(token, layerId, traceColor, traceWidth, pts));
+            final java.util.ArrayList<ColorPass.Part> fillsF = fills;
+            autoHandler.post(() -> {
+                if (token != autoToken) {
+                    return;
+                }
+                autoQueue.clear();
+                autoQueue.addAll(fillsF);
+                if (pts.length > 0) {
+                    ColorPass.Part line = new ColorPass.Part();
+                    line.color = traceColor;
+                    line.width = traceWidth;
+                    line.pts = pts;
+                    line.n = pts.length;
+                    autoQueue.add(line);
+                }
+                if (autoQueue.isEmpty()) {
+                    beginAutoAnimation(token, layerId, traceColor, traceWidth, pts);
+                } else {
+                    beginNextAuto(token, layerId);
+                }
+            });
         }).start();
         return true;
     }
@@ -2182,6 +2227,9 @@ storePair(event, skipIndex);
         trimHistory();
         markChanged();
         invalidate();
+        if (!autoQueue.isEmpty()) {
+            beginNextAuto(autoToken, s.layerId);
+        }
     }
 
     /** Arrête le tracé automatique et enlève ce qui était déjà dessiné. */
@@ -2190,6 +2238,7 @@ storePair(event, skipIndex);
             return;
         }
         autoToken++;
+        autoQueue.clear();
         autoHandler.removeCallbacks(autoTick);
         String id = autoStroke != null ? autoStroke.layerId : null;
         autoStroke = null;

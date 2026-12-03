@@ -42,6 +42,21 @@ final class AutoTracer {
         return trace(px, w, h, pageW / (float) w, pageH / (float) h);
     }
 
+    static java.util.ArrayList<ColorPass.Part> fills(Bitmap src, int pageW, int pageH, int k) {
+        int sw = src.getWidth();
+        int sh = src.getHeight();
+        float s = Math.min(1f, MAX_SIDE / (float) Math.max(sw, sh));
+        int w = Math.max(8, Math.round(sw * s));
+        int h = Math.max(8, Math.round(sh * s));
+        Bitmap small = (w == sw && h == sh) ? src : Bitmap.createScaledBitmap(src, w, h, true);
+        int[] px = new int[w * h];
+        small.getPixels(px, 0, w, 0, 0, w, h);
+        if (small != src) {
+            small.recycle();
+        }
+        return ColorPass.run(px, w, h, pageW / (float) w, pageH / (float) h, k);
+    }
+
     static float[] trace(int[] argb, int w, int h, float scaleX, float scaleY) {
         int total = w * h;
 
