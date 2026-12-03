@@ -201,3 +201,4 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Refonte : boutons annuler/rétablir ronds, à leur place d'origine (fait, à tester) ; reste : curseurs avec − et +, barre du bas, feuille Nouveau, galerie en grille
 - Refonte : boutons − et + sous/sur les curseurs de taille et d'opacité (fait, à tester) ; reste : barre du bas, feuille Nouveau, galerie en grille
 - Refonte : le cercle (CircleControl) est supprimé, taille/opacité uniquement par les curseurs verticaux avec − et +, la couleur passe en pastille ronde dans la barre du bas (fait, à tester) ; reste : feuille Nouveau, galerie en grille
+- Correctif build : ajout de drawable/bg_btn_round.xml (fond rond des boutons)
