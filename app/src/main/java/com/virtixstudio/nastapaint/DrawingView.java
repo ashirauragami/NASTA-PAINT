@@ -452,6 +452,26 @@ public class DrawingView extends View {
             new PorterDuffXfermode(PorterDuff.Mode.DST_OUT);
 
     private ScaleGestureDetector scaleDetector;
+    private float pdX, pdY;
+    private final Runnable pipetteRun = () -> {
+        if (mode != MODE_DRAW) { return; }
+        cancelStroke();
+        mode = MODE_NONE;
+        try {
+            if (!matrix.invert(inverse)) { return; }
+            float[] q = {pdX, pdY};
+            inverse.mapPoints(q);
+            Bitmap c = renderComposite();
+            int x = Math.max(0, Math.min(c.getWidth() - 1, (int) q[0]));
+            int y = Math.max(0, Math.min(c.getHeight() - 1, (int) q[1]));
+            int px = c.getPixel(x, y);
+            c.recycle();
+            if ((px >>> 24) > 0) { setColor(px | 0xFF000000); }
+        } catch (Throwable t) { return; }
+        performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+        invalidate();
+        if (listener != null) { listener.onChanged(); }
+    };
     private float penLen;
     private float penDy() { return penLen; }
     public void setPen(float px) { penLen = Math.max(0f, px); }
@@ -1278,6 +1298,10 @@ public class DrawingView extends View {
         }
 
 
+        int am0 = event.getActionMasked();
+        if (am0 == MotionEvent.ACTION_DOWN) { pdX = event.getX(); pdY = event.getY(); postDelayed(pipetteRun, 450); }
+        else if (am0 == MotionEvent.ACTION_MOVE) { if (Math.abs(event.getX() - pdX) + Math.abs(event.getY() - pdY) > 24) { removeCallbacks(pipetteRun); } }
+        else { removeCallbacks(pipetteRun); }
         switch (event.getActionMasked()) {
 
             case MotionEvent.ACTION_DOWN:
