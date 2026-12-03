@@ -119,7 +119,7 @@ public class ProjectStore {
     public List<Project> list() {
         List<Project> out = new ArrayList<>();
         synchronized (LOCK) {
-            String[] types = {"manga", "illustration"};
+            String[] types = {"manga", "illustration", "animation"};
             for (String t : types) {
                 File[] dirs = new File(root, t).listFiles();
                 if (dirs == null) {
@@ -175,6 +175,7 @@ public class ProjectStore {
             p.createdAt = o.optLong("createdAt", 0L);
             p.updatedAt = o.optLong("updatedAt", 0L);
             p.currentPage = Math.max(0, Math.min(o.optInt("currentPage", 0), p.pageCount - 1));
+            p.fps = o.optInt("fps", 12);
             if (p.width <= 0 || p.height <= 0) {
                 return null;
             }
@@ -203,6 +204,7 @@ public class ProjectStore {
             o.put("createdAt", p.createdAt);
             o.put("updatedAt", p.updatedAt);
             o.put("currentPage", p.currentPage);
+            o.put("fps", p.fps);
             File dir = projectDir(p);
             File tmp = new File(dir, PROJECT_FILE + ".tmp");
             writeText(tmp, o.toString());

@@ -175,6 +175,7 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 - Animation : FrameStore.java fait (aplatir les calques visibles, enregistrer et relire frame_0001.png), pas encore dans l'interface ; les modes de fusion sont gérés ; reste : AnimationView (timeline, lecture, pelure d'oignon), import vidéo, filigrane, export
 - Animation : AnimationFormat.java fait (formats vidéo 16:9 léger et Full HD, 9:16, 1:1 ; 8, 12 ou 24 images/s), distinct des formats papier ; reste : type de projet animation, filtre galerie, feuille Nouveau animation
 - Animation : Project.java reconnaît le type animation (dossier animation, champ fps) ; reste : ProjectStore (liste et enregistrement du fps), filtre galerie, feuille Nouveau animation
+- Animation : ProjectStore liste le dossier animation et enregistre le fps ; reste : filtre galerie, feuille Nouveau animation, import MP4 en frames (MediaMetadataRetriever), export GIF / PNG / MP4, timeline AnimationView
 - Ma nouvelle tâche
 
 ## Build et tests
