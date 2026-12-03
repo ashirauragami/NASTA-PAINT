@@ -1,5 +1,8 @@
 package com.virtixstudio.nastapaint;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Formats de toile pour l'animation (vidéo, pas papier). */
 public class AnimationFormat {
 
@@ -25,5 +28,16 @@ public class AnimationFormat {
 
     public static AnimationFormat defaultFormat() {
         return ALL[0];
+    }
+
+    /** Liste pour l'écran de création d'un projet. */
+    public static List<PageFormat> asPageFormats() {
+        List<PageFormat> list = new ArrayList<>();
+        for (AnimationFormat a : ALL) {
+            list.add(new PageFormat(a.label + " – " + a.width + " × " + a.height + " px",
+                    a.width, a.height, false));
+        }
+        list.add(new PageFormat("Personnalisé…", 0, 0, true));
+        return list;
     }
 }

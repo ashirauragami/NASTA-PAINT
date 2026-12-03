@@ -22,10 +22,12 @@ public class ProjectSetupActivity extends Activity {
     public static final String EXTRA_KIND = "kind";
     public static final String KIND_ONESHOT = "oneshot";
     public static final String KIND_ILLUSTRATION = "illustration";
+    public static final String KIND_ANIMATION = "animation";
 
     private static final int MAX_PAGES = 200;
 
     private boolean oneShot;
+    private boolean animation;
     private List<PageFormat> formats;
     private ProjectStore store;
 
@@ -44,6 +46,7 @@ public class ProjectSetupActivity extends Activity {
 
         store = new ProjectStore(this);
         oneShot = KIND_ONESHOT.equals(getIntent().getStringExtra(EXTRA_KIND));
+        animation = KIND_ANIMATION.equals(getIntent().getStringExtra(EXTRA_KIND));
 
         TextView setupTitle = findViewById(R.id.setupTitle);
         TextView labelFormat = findViewById(R.id.labelFormat);
@@ -93,6 +96,13 @@ public class ProjectSetupActivity extends Activity {
             labelFormat.setText(R.string.label_format_illustration);
             pagesBlock.setVisibility(View.GONE);
             formats = PageFormat.illustrationFormats();
+            if (animation) {
+                setupTitle.setText("Nouvelle animation");
+                labelFormat.setText("Format de la vidéo");
+                pagesBlock.setVisibility(View.VISIBLE);
+                editPages.setText("12");
+                formats = AnimationFormat.asPageFormats();
+            }
         }
 
         ArrayAdapter<PageFormat> adapter = new ArrayAdapter<>(
@@ -159,7 +169,7 @@ public class ProjectSetupActivity extends Activity {
             return;
         }
 
-        String type = oneShot ? Project.TYPE_MANGA_ONESHOT : Project.TYPE_ILLUSTRATION;
+        String type = animation ? Project.TYPE_ANIMATION : (oneShot ? Project.TYPE_MANGA_ONESHOT : Project.TYPE_ILLUSTRATION);
         if (store.nameExists(type, name)) {
             editName.setError(getString(R.string.err_name_exists));
             editName.requestFocus();
@@ -167,7 +177,7 @@ public class ProjectSetupActivity extends Activity {
         }
 
         int pages = 1;
-        if (oneShot) {
+        if (oneShot || animation) {
             Integer v = parseInt(editPages);
             if (v == null || v < 1 || v > MAX_PAGES) {
                 editPages.setError(getString(R.string.err_pages, MAX_PAGES));
