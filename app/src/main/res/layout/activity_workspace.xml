@@ -255,6 +255,7 @@
             android:layout_marginStart="4dp"
             android:background="@color/bg"
             android:src="@android:drawable/ic_menu_edit" />
+        <ImageButton android:id="@+id/barToggle" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="end|top" android:layout_margin="6dp" android:alpha="0.6" android:background="@color/bg" android:src="@android:drawable/ic_menu_more" />
     </FrameLayout>
 
     <LinearLayout
@@ -452,6 +453,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
+        android:id="@+id/bottomBar"
         android:layout_marginTop="-56dp"
         android:background="@android:color/transparent"
         android:gravity="center_vertical"
