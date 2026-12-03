@@ -460,12 +460,17 @@ public class DrawingView extends View {
     private void drawTip(Canvas c) {
         if (!tipOn || penLen <= 0f) { return; }
         float y = tipY - penLen;
+        float r = Math.max(4f, matrix.mapRadius(size * 0.5f));
         tipPaint.setStyle(Paint.Style.STROKE);
-        tipPaint.setStrokeWidth(3f);
-        tipPaint.setColor(0xFFFFFFFF);
-        c.drawCircle(tipX, y, 14f, tipPaint);
-        tipPaint.setColor(0xFF000000);
-        c.drawCircle(tipX, y, 11f, tipPaint);
+        tipPaint.setStrokeWidth(2f);
+        tipPaint.setColor(0x66FFFFFF);
+        c.drawLine(tipX, tipY, tipX, y, tipPaint);
+        tipPaint.setStyle(Paint.Style.FILL);
+        tipPaint.setColor((color & 0x00FFFFFF) | 0xAA000000);
+        c.drawCircle(tipX, y, r, tipPaint);
+        tipPaint.setStyle(Paint.Style.STROKE);
+        tipPaint.setColor(0x99FFFFFF);
+        c.drawCircle(tipX, y, r + 2f, tipPaint);
     }
     private final Runnable pipetteRun = () -> {
         if (this.mode != MODE_DRAW) { return; }
