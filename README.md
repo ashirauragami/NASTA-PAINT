@@ -203,3 +203,4 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Refonte : le cercle (CircleControl) est supprimé, taille/opacité uniquement par les curseurs verticaux avec − et +, la couleur passe en pastille ronde dans la barre du bas (fait, à tester) ; reste : feuille Nouveau, galerie en grille
 - Correctif build : ajout de drawable/bg_btn_round.xml (fond rond des boutons)
 - Refonte : formats d'illustration ajoutés (HD, 1:1 2K, 3:4 2K, bannière, vertical webtoon) dans PageFormat.java (fait, à tester) ; reste : galerie en grille, barre du bas
+- Refonte : cartes de la galerie arrondies, style bg_card (fait, à tester) ; reste : bandeau Continuer, filtres Manga/Illustration, recherche, barre du bas
