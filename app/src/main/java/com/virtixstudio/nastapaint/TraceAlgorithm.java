@@ -22,17 +22,6 @@ final class TraceAlgorithm {
             out.addAll(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 7, 70f));
             out.addAll(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 5, 35f));
         }
-        if (m != Mode.FILLS) {
-            float[] pts = AutoTracer.trace(src, pw, ph);
-            if (pts.length > 0) {
-                ColorPass.Part line = new ColorPass.Part();
-                line.color = lineColor;
-                line.width = lineWidth;
-                line.pts = pts;
-                line.n = pts.length;
-                out.add(line);
-            }
-        }
         return out;
     }
 

@@ -163,8 +163,16 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 ## Reste à faire
 - Interface façon ibisPaint / Krita / Photoshop / Illustrator : canevas plein écran, barre du haut fine en icônes, barre d'outils en icônes seules, curseurs verticaux (taille, opacité), panneaux en feuilles glissantes, menu en grille d'icônes
 - Gestes : pincer pour zoomer et pivoter, deux doigts pour annuler, trois doigts pour rétablir, appui long pour la pipette
-- Dessin automatique : redessiner des illustrations complexes (contours multi-échelles, aplats, hachures, ombres, ordre par couches), relier AutoTracer, ColorPass et les calques
-- Interface TraceAlgorithm avec plusieurs modes
+- Dessin automatique : hachures d'ombres faites (mode COMPLEX), reste multi-échelles, couches. Cible : (contours multi-échelles, aplats, hachures, ombres, ordre par couches), relier AutoTracer, ColorPass et les calques
+- TraceAlgorithm : fait (4 modes, sélecteur Mode avant Vitesse dans le menu dessin auto), reste multi-échelles et couches
 - Vitesse du dessin auto : lent, moyen, rapide, max (fait, testé)
 - Synchro à deux : pas de bouton ni de socket pour l'instant, à étudier plus tard
 - Ma nouvelle tâche
+
+## Build et tests
+- Build : uniquement GitHub Actions (`.github/workflows/android.yml`), pas de gradle en local
+- Test rapide en local (Termux) : `javac -d /tmp/o` sur TraceAlgorithm, ColorPass, AutoTracer, en filtrant les erreurs `android`
+
+## Build et tests
+- Build : uniquement GitHub Actions (`.github/workflows/android.yml`), pas de gradle en local
+- Test local (Termux) : javac avec un faux android.graphics.Bitmap dans ~/jt (pas de /tmp sous Termux)

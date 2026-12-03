@@ -2010,6 +2010,8 @@ storePair(event, skipIndex);
      */
     private final java.util.ArrayList<ColorPass.Part> autoQueue = new java.util.ArrayList<>();
     private boolean autoFills = true;
+    private TraceAlgorithm.Mode autoMode = TraceAlgorithm.Mode.FILLS_LINES;
+    public void setAutoMode(TraceAlgorithm.Mode m) { autoMode = m; }
 
     public void setAutoFills(boolean on) {
         autoFills = on;
@@ -2066,7 +2068,7 @@ storePair(event, skipIndex);
             java.util.ArrayList<ColorPass.Part> fills = new java.util.ArrayList<>();
             if (autoFills && zoneCopy == null) {
                 try {
-                    fills = AutoTracer.fills(composite, pw, ph, 8);
+                    fills = TraceAlgorithm.run(autoMode, composite, pw, ph, traceColor, traceWidth);
                 } catch (Throwable t3) {
                     fills = new java.util.ArrayList<>();
                 }
