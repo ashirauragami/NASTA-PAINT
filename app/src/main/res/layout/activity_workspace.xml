@@ -507,6 +507,16 @@
             android:src="@drawable/ic_t_pen" />
 
         <ImageButton
+            android:id="@+id/btnColor"
+            style="@style/BtnTool"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Couleur" />
+
+        <ImageButton
             android:visibility="gone"
             android:id="@+id/btnClear"
             style="@style/BtnTool"

@@ -171,13 +171,10 @@ public class WorkspaceActivity extends Activity {
         setupButtons();
         buildColors();
         ColorPickerDialog.setup(this, colorRow, drawingView, selectedColor, () -> selectTool(T_PEN));
-        CircleControl.attach(this, drawingView, () -> {
-            saveToolSettings(getSharedPreferences("nasta_tools", MODE_PRIVATE));
-            refreshToolSliders();
-        });
         setupSizeSlider();
         setupFillBar();
         setupSidePanel();
+        setupColorBtn();
         setupNudge();
 
         currentPage = Math.max(0, Math.min(project.currentPage, project.pageCount - 1));
@@ -710,6 +707,7 @@ public class WorkspaceActivity extends Activity {
         seekOpacity.setProgress(pct);
         textOpacity.setText(pct + " %");
         updateFillBar();
+        updateColorBtn();
     }
 
     private void saveToolSettings(android.content.SharedPreferences prefs) {
@@ -809,6 +807,28 @@ public class WorkspaceActivity extends Activity {
     }
 
     private SidePanel sidePanel;
+
+    private void updateColorBtn() {
+        View b = findViewById(R.id.btnColor);
+        if (b == null || drawingView == null) {
+            return;
+        }
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        g.setColor(drawingView.getToolColor() | 0xFF000000);
+        g.setStroke(Math.round(2 * getResources().getDisplayMetrics().density), 0xFFFFFFFF);
+        b.setBackground(g);
+    }
+
+    private void setupColorBtn() {
+        findViewById(R.id.btnColor).setOnClickListener(v ->
+                ColorPickerDialog.show(this, drawingView.getToolColor(), col -> {
+                    drawingView.setColor(col);
+                    saveToolSettings(getSharedPreferences("nasta_tools", MODE_PRIVATE));
+                    refreshToolSliders();
+                }));
+        updateColorBtn();
+    }
 
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
