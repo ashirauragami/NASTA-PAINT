@@ -73,21 +73,21 @@
             <ImageButton
                 android:id="@+id/btnUndo"
                 style="@style/BtnTool"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:contentDescription="Annuler"
-                android:padding="9dp"
+                android:padding="9dp" android:background="@drawable/bg_btn_round"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_t_undo" />
 
             <ImageButton
                 android:id="@+id/btnRedo"
                 style="@style/BtnTool"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_marginTop="8dp"
                 android:contentDescription="Rétablir"
-                android:padding="9dp"
+                android:padding="9dp" android:background="@drawable/bg_btn_round"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_t_redo" />
         </LinearLayout>
