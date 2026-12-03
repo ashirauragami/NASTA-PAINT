@@ -106,6 +106,40 @@ public class MainActivity extends Activity {
         fabAdd.setVisibility(empty ? View.GONE : View.VISIBLE);
 
         projectList.removeAllViews();
+        if (!projects.isEmpty()) {
+            final Project cLast = projects.get(0);
+            float dd = getResources().getDisplayMetrics().density;
+            LinearLayout cBanner = new LinearLayout(this);
+            cBanner.setOrientation(LinearLayout.HORIZONTAL);
+            cBanner.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            cBanner.setBackgroundResource(R.drawable.bg_card);
+            cBanner.setPadding((int) (10 * dd), (int) (10 * dd), (int) (10 * dd), (int) (10 * dd));
+            ImageView cThumb = new ImageView(this);
+            cThumb.setBackgroundColor(0xFFFFFFFF);
+            cThumb.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            cBanner.addView(cThumb, new LinearLayout.LayoutParams((int) (56 * dd), (int) (72 * dd)));
+            LinearLayout cCol = new LinearLayout(this);
+            cCol.setOrientation(LinearLayout.VERTICAL);
+            TextView cT1 = new TextView(this);
+            cT1.setText("Continuer");
+            cT1.setTextColor(0xFF4C8DF6);
+            cT1.setTextSize(12);
+            TextView cT2 = new TextView(this);
+            cT2.setText(cLast.title);
+            cT2.setTextColor(0xFFFFFFFF);
+            cT2.setTextSize(16);
+            cT2.setSingleLine(true);
+            cCol.addView(cT1);
+            cCol.addView(cT2);
+            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, -2, 1f);
+            cLp.leftMargin = (int) (12 * dd);
+            cBanner.addView(cCol, cLp);
+            LinearLayout.LayoutParams cLp2 = new LinearLayout.LayoutParams(-1, -2);
+            cLp2.setMargins((int) (4 * dd), (int) (4 * dd), (int) (4 * dd), (int) (12 * dd));
+            projectList.addView(cBanner, cLp2);
+            loadThumbnail(cLast, cThumb);
+            cBanner.setOnClickListener(v -> openProject(cLast));
+        }
         LayoutInflater inflater = LayoutInflater.from(this);
         DateFormat df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
 

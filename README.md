@@ -204,3 +204,4 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Correctif build : ajout de drawable/bg_btn_round.xml (fond rond des boutons)
 - Refonte : formats d'illustration ajoutés (HD, 1:1 2K, 3:4 2K, bannière, vertical webtoon) dans PageFormat.java (fait, à tester) ; reste : galerie en grille, barre du bas
 - Refonte : cartes de la galerie arrondies, style bg_card (fait, à tester) ; reste : bandeau Continuer, filtres Manga/Illustration, recherche, barre du bas
+- Refonte : bandeau Continuer en haut de la galerie (dernier projet, un toucher pour rouvrir) (fait, à tester) ; reste : filtres Manga/Illustration, recherche
