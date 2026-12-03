@@ -161,6 +161,8 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 - Interface modernisée : gris doux, coins arrondis, bordures fines, accent bleu
 
 ## Reste à faire
+- Dessin auto (fait) : écran de choix Manga / Croquis / Dessin fini avec aperçus vectoriels, force 1 à 10, passes sur calques séparés. Reste : aperçu réel sur le dessin du projet, tester les 3 profils sur de vraies illustrations, régler la force par défaut
+- Interface (fait) : fond gris doux, boutons ronds, curseurs avec − et +, pastille de couleur, galerie (cartes arrondies, Continuer, recherche, filtres), formats illustration. Reste : barre du bas, boutons ronds en haut à droite (sélection, formes, règle, référence), symétrie miroir, feuille Nouveau en sections
 - Interface façon ibisPaint / Krita / Photoshop / Illustrator : canevas plein écran, barre du haut fine en icônes, barre d'outils en icônes seules, curseurs verticaux (taille, opacité), panneaux en feuilles glissantes, menu en grille d'icônes [fait : curseurs verticaux taille et opacité, crayon à pointe décalée (4 longueurs, avec aperçu du pinceau : couleur et taille réelles) ; reste : barres en icônes, feuilles glissantes, menu en grille] [fait : plein écran immersif (barres système masquées, le téléphone sert de tablette), bouton qui cache ou montre la barre du bas]
 - Gestes : pincer et pivoter faits, tap 2 doigts = annuler et tap 3 doigts = rétablir faits (à tester), appui long = pipette faite (700 ms, activable ou désactivable dans le menu crayon)
 - Dessin automatique : hachures d'ombres faites (mode COMPLEX), reste multi-échelles, couches. Cible : (contours multi-échelles, aplats, hachures, ombres, ordre par couches), relier AutoTracer, ColorPass et les calques

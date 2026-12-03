@@ -598,8 +598,30 @@ public class WorkspaceActivity extends Activity {
                 .show();
     }
 
-    private void autoStartNow() {
+    private void autoClassicAsk() {
         new AlertDialog.Builder(this).setTitle("Mode").setItems(new String[]{"Contours", "Aplats", "Aplats + contours", "Complexe (hachures)"}, (m, k) -> { drawingView.setAutoMode(TraceAlgorithm.Mode.values()[k]); new AlertDialog.Builder(this).setTitle("Vitesse").setItems(new String[]{"Lent", "Moyen", "Rapide", "Max"}, (d, i) -> { drawingView.setAutoSpeed(i); autoRun(); }).show(); }).show();
+    }
+
+    private void autoStartNow() {
+        AutoStylePicker.show(this, new AutoStylePicker.Listener() {
+            public void onStyle(TraceAlgorithm.Mode mode, int force) {
+                drawingView.setAutoMode(mode);
+                TraceAlgorithm.strength = force;
+                autoSpeedAsk();
+            }
+
+            public void onClassic() {
+                autoClassicAsk();
+            }
+        });
+    }
+
+    private void autoSpeedAsk() {
+        new AlertDialog.Builder(this).setTitle("Vitesse")
+                .setItems(new String[]{"Lent", "Moyen", "Rapide", "Max"}, (d, i) -> {
+                    drawingView.setAutoSpeed(i);
+                    autoRun();
+                }).show();
     }
 
     private void autoRun() {
