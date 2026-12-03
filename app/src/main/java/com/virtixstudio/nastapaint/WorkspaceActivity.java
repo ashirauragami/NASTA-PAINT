@@ -178,6 +178,7 @@ public class WorkspaceActivity extends Activity {
         setupSizeSlider();
         setupFillBar();
         setupSidePanel();
+        setupNudge();
 
         currentPage = Math.max(0, Math.min(project.currentPage, project.pageCount - 1));
         if (project.pageCount > 1) {
@@ -784,6 +785,28 @@ public class WorkspaceActivity extends Activity {
     // ------------------------------------------------------------------
     // Panneau d'outils (glisser depuis le bord gauche)
     // ------------------------------------------------------------------
+
+    private void nudge(boolean size, int d) {
+        if (size) {
+            int px = Math.max(1, Math.min(80, seekSize.getProgress() + 1 + d));
+            seekSize.setProgress(px - 1);
+            drawingView.setSize(px);
+            textSize.setText(getString(R.string.size_value, px));
+        } else {
+            int pct = Math.max(1, Math.min(100, seekOpacity.getProgress() + d));
+            seekOpacity.setProgress(pct);
+            drawingView.setToolOpacity(Math.round(pct * 255f / 100f));
+            textOpacity.setText(pct + " %");
+        }
+        saveToolSettings(getSharedPreferences("nasta_tools", MODE_PRIVATE));
+    }
+
+    private void setupNudge() {
+        findViewById(R.id.btnSizeUp).setOnClickListener(v -> nudge(true, 1));
+        findViewById(R.id.btnSizeDown).setOnClickListener(v -> nudge(true, -1));
+        findViewById(R.id.btnOpUp).setOnClickListener(v -> nudge(false, 1));
+        findViewById(R.id.btnOpDown).setOnClickListener(v -> nudge(false, -1));
+    }
 
     private SidePanel sidePanel;
 

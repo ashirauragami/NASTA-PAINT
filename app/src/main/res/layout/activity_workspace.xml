@@ -247,6 +247,10 @@
                 android:rotation="270"
                 android:max="100" />
         </FrameLayout>
+        <Button android:id="@+id/btnSizeUp" style="@style/BtnTool" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="6dp" android:translationY="-124dp" android:background="@drawable/bg_btn_round" android:padding="0dp" android:text="+" android:textSize="18sp" />
+        <Button android:id="@+id/btnSizeDown" style="@style/BtnTool" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="6dp" android:translationY="124dp" android:background="@drawable/bg_btn_round" android:padding="0dp" android:text="−" android:textSize="18sp" />
+        <Button android:id="@+id/btnOpUp" style="@style/BtnTool" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="46dp" android:translationY="-124dp" android:background="@drawable/bg_btn_round" android:padding="0dp" android:text="+" android:textSize="18sp" />
+        <Button android:id="@+id/btnOpDown" style="@style/BtnTool" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="46dp" android:translationY="124dp" android:background="@drawable/bg_btn_round" android:padding="0dp" android:text="−" android:textSize="18sp" />
         <ImageButton
             android:id="@+id/penBtn"
             android:layout_width="44dp"

@@ -199,3 +199,4 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/downloads, puis `termux-open`.
 - Refonte (inspirée d'ibisPaint, identité propre) : fond du canevas gris doux bleuté #CDD0D6 (fait, à tester) ; reste : boutons ronds en haut, curseurs avec − et +, barre du bas, feuille Nouveau, galerie en grille
 - Refonte : boutons annuler/rétablir ronds, à leur place d'origine (fait, à tester) ; reste : curseurs avec − et +, barre du bas, feuille Nouveau, galerie en grille
+- Refonte : boutons − et + sous/sur les curseurs de taille et d'opacité (fait, à tester) ; reste : barre du bas, feuille Nouveau, galerie en grille
