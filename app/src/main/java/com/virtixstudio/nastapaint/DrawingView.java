@@ -454,6 +454,19 @@ public class DrawingView extends View {
     private ScaleGestureDetector scaleDetector;
     public boolean pipetteOn = true;
     private float pdX, pdY;
+    private float tipX, tipY;
+    private boolean tipOn;
+    private final Paint tipPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private void drawTip(Canvas c) {
+        if (!tipOn || penLen <= 0f) { return; }
+        float y = tipY - penLen;
+        tipPaint.setStyle(Paint.Style.STROKE);
+        tipPaint.setStrokeWidth(3f);
+        tipPaint.setColor(0xFFFFFFFF);
+        c.drawCircle(tipX, y, 14f, tipPaint);
+        tipPaint.setColor(0xFF000000);
+        c.drawCircle(tipX, y, 11f, tipPaint);
+    }
     private final Runnable pipetteRun = () -> {
         if (this.mode != MODE_DRAW) { return; }
         cancelStroke();
@@ -1285,6 +1298,7 @@ public class DrawingView extends View {
         }
 
         canvas.restore();
+        drawTip(canvas);
     }
 
     // =========================================================
@@ -1303,6 +1317,7 @@ public class DrawingView extends View {
         if (am0 == MotionEvent.ACTION_DOWN) { pdX = event.getX(); pdY = event.getY(); if (pipetteOn) { postDelayed(pipetteRun, 700); }; }
         else if (am0 == MotionEvent.ACTION_MOVE) { if (Math.abs(event.getX() - pdX) + Math.abs(event.getY() - pdY) > 24) { removeCallbacks(pipetteRun); } }
         else { removeCallbacks(pipetteRun); }
+        tipX = event.getX(); tipY = event.getY(); tipOn = am0 != MotionEvent.ACTION_UP && am0 != MotionEvent.ACTION_CANCEL; if (penLen > 0f) { invalidate(); }
         switch (event.getActionMasked()) {
 
             case MotionEvent.ACTION_DOWN:
