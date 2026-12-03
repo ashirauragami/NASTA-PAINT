@@ -452,6 +452,9 @@ public class DrawingView extends View {
             new PorterDuffXfermode(PorterDuff.Mode.DST_OUT);
 
     private ScaleGestureDetector scaleDetector;
+    private float penLen;
+    private float penDy() { return penLen; }
+    public void setPen(float px) { penLen = Math.max(0f, px); }
     private long tapT;
     private int tapMax;
     private float tapMove;
@@ -1280,7 +1283,7 @@ public class DrawingView extends View {
             case MotionEvent.ACTION_DOWN:
                 tapT = event.getEventTime(); tapMax = 1; tapMove = 0;
                 mode = MODE_DRAW;
-                startStroke(event.getX(), event.getY());
+                startStroke(event.getX(), event.getY() - penDy());
                 break;
 
             case MotionEvent.ACTION_POINTER_DOWN:
@@ -1298,11 +1301,11 @@ public class DrawingView extends View {
                     for (int i = 0; i < event.getHistorySize(); i++) {
                         addPoint(
                                 event.getHistoricalX(i),
-                                event.getHistoricalY(i)
+                                event.getHistoricalY(i) - penDy()
                         );
                     }
 
-                    addPoint(event.getX(), event.getY());
+                    addPoint(event.getX(), event.getY() - penDy());
                     invalidate();
 
                 } else if (mode == MODE_TRANSFORM
@@ -1334,7 +1337,7 @@ applyTwoFingers(event);
             case MotionEvent.ACTION_UP:
                 if (mode == MODE_TRANSFORM) { if (event.getEventTime() - tapT < 300 && tapMove < 30) { if (tapMax == 2) { undo(); } else if (tapMax >= 3) { redo(); } } postInvalidateDelayed(60); }
                 if (mode == MODE_DRAW && current != null) {
-                    addPoint(event.getX(), event.getY());
+                    addPoint(event.getX(), event.getY() - penDy());
                     commitStroke();
                     performClick();
                 }
