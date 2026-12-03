@@ -1,0 +1,90 @@
+package com.virtixstudio.nastapaint;
+
+import android.graphics.Bitmap;
+import java.util.ArrayList;
+
+/** Modes du dessin automatique. Un seul point d'entree : run(). */
+final class TraceAlgorithm {
+
+    enum Mode { LINES, FILLS, FILLS_LINES, COMPLEX }
+
+    private TraceAlgorithm() {
+    }
+
+    static ArrayList<ColorPass.Part> run(Mode m, Bitmap src, int pw, int ph,
+                                         int lineColor, float lineWidth) {
+        ArrayList<ColorPass.Part> out = new ArrayList<>();
+        if (m == Mode.FILLS || m == Mode.FILLS_LINES) {
+            out.addAll(AutoTracer.fills(src, pw, ph, 8));
+        }
+        if (m == Mode.COMPLEX) {
+            out.addAll(AutoTracer.fills(src, pw, ph, 12));
+            out.addAll(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 7, 70f));
+            out.addAll(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 5, 35f));
+        }
+        if (m != Mode.FILLS) {
+            float[] pts = AutoTracer.trace(src, pw, ph);
+            if (pts.length > 0) {
+                ColorPass.Part line = new ColorPass.Part();
+                line.color = lineColor;
+                line.width = lineWidth;
+                line.pts = pts;
+                line.n = pts.length;
+                out.add(line);
+            }
+        }
+        return out;
+    }
+
+    /** Hachures diagonales la ou le gris est sous le seuil (ombres). */
+    private static ArrayList<ColorPass.Part> hatch(Bitmap src, int pw, int ph,
+            int color, float width, int step, float thresh) {
+        int w = Math.min(src.getWidth(), 400);
+        int h = Math.max(1, Math.round(src.getHeight() * (w / (float) src.getWidth())));
+        Bitmap s = Bitmap.createScaledBitmap(src, w, h, true);
+        int[] px = new int[w * h];
+        s.getPixels(px, 0, w, 0, 0, w, h);
+        if (s != src) {
+            s.recycle();
+        }
+        float sx = pw / (float) w;
+        float sy = ph / (float) h;
+        ColorPass.Part p = new ColorPass.Part();
+        p.color = color;
+        p.width = width;
+        p.pts = new float[2048];
+        for (int c = 0; c < w + h; c += step) {
+            boolean in = false;
+            for (int x = Math.max(0, c - h + 1); x < Math.min(w, c + 1); x++) {
+                int y = c - x;
+                int v = px[y * w + x];
+                float g = 0.299f * ((v >> 16) & 255) + 0.587f * ((v >> 8) & 255)
+                        + 0.114f * (v & 255);
+                boolean dark = g < thresh && (v >>> 24) > 40;
+                if (dark) {
+                    add(p, x * sx, y * sy);
+                    in = true;
+                } else if (in) {
+                    add(p, Float.NaN, Float.NaN);
+                    in = false;
+                }
+            }
+            if (in) {
+                add(p, Float.NaN, Float.NaN);
+            }
+        }
+        ArrayList<ColorPass.Part> r = new ArrayList<>();
+        if (p.n > 0) {
+            r.add(p);
+        }
+        return r;
+    }
+
+    private static void add(ColorPass.Part p, float x, float y) {
+        if (p.n + 2 > p.pts.length) {
+            p.pts = java.util.Arrays.copyOf(p.pts, p.pts.length * 2);
+        }
+        p.pts[p.n++] = x;
+        p.pts[p.n++] = y;
+    }
+}
