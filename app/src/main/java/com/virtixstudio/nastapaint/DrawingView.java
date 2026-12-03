@@ -452,6 +452,9 @@ public class DrawingView extends View {
             new PorterDuffXfermode(PorterDuff.Mode.DST_OUT);
 
     private ScaleGestureDetector scaleDetector;
+    private long tapT;
+    private int tapMax;
+    private float tapMove;
 
     /** Remplace le contenu d'un calque existant (utilisé par l'outil Cases). */
     public boolean replaceLayerContent(DrawingLayer l, Bitmap content) {
@@ -1275,11 +1278,13 @@ public class DrawingView extends View {
         switch (event.getActionMasked()) {
 
             case MotionEvent.ACTION_DOWN:
+                tapT = event.getEventTime(); tapMax = 1; tapMove = 0;
                 mode = MODE_DRAW;
                 startStroke(event.getX(), event.getY());
                 break;
 
             case MotionEvent.ACTION_POINTER_DOWN:
+                tapMax = Math.max(tapMax, event.getPointerCount());
                 if (mode == MODE_DRAW) {
                     cancelStroke();
                 }
@@ -1312,6 +1317,7 @@ applyTwoFingers(event);
                             fy - lastFocusY
                     );
 
+                    tapMove += Math.abs(fx - lastFocusX) + Math.abs(fy - lastFocusY);
                     lastFocusX = fx;
                     lastFocusY = fy;
 
@@ -1326,7 +1332,7 @@ applyTwoFingers(event);
                 break;
 
             case MotionEvent.ACTION_UP:
-                if (mode == MODE_TRANSFORM) { postInvalidateDelayed(60); }
+                if (mode == MODE_TRANSFORM) { if (event.getEventTime() - tapT < 300 && tapMove < 30) { if (tapMax == 2) { undo(); } else if (tapMax >= 3) { redo(); } } postInvalidateDelayed(60); }
                 if (mode == MODE_DRAW && current != null) {
                     addPoint(event.getX(), event.getY());
                     commitStroke();

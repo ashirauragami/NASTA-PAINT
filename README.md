@@ -162,7 +162,7 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 
 ## Reste à faire
 - Interface façon ibisPaint / Krita / Photoshop / Illustrator : canevas plein écran, barre du haut fine en icônes, barre d'outils en icônes seules, curseurs verticaux (taille, opacité), panneaux en feuilles glissantes, menu en grille d'icônes
-- Gestes : pincer pour zoomer et pivoter, deux doigts pour annuler, trois doigts pour rétablir, appui long pour la pipette
+- Gestes : pincer et pivoter faits, tap 2 doigts = annuler et tap 3 doigts = rétablir faits (à tester), reste appui long pour la pipette
 - Dessin automatique : hachures d'ombres faites (mode COMPLEX), reste multi-échelles, couches. Cible : (contours multi-échelles, aplats, hachures, ombres, ordre par couches), relier AutoTracer, ColorPass et les calques
 - TraceAlgorithm : fait (4 modes, sélecteur Mode avant Vitesse dans le menu dessin auto), multi-échelles fait (grands contours à 300 px, mode COMPLEX), ordre par couches fait (un calque par passe en mode COMPLEX), reste à tester sur de vraies illustrations
 - Vitesse du dessin auto : lent, moyen, rapide, max (fait, testé)
