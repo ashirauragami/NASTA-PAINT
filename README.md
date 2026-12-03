@@ -155,8 +155,5 @@ Passe d'aplats de couleurs : `ColorPass.java` (quantification en N couleurs, zon
 
 Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une interface `TraceAlgorithm` avec plusieurs modes (contours, hachures, pointillisme, aplats de couleurs, peinture par couches) pour se rapprocher d'une photo réaliste.
 
-<<<<<<< HEAD
-=======
 ## Feuille de route
 - Amélioration de l'algo de dessin automatique
->>>>>>> 759453c (Amélioration algo dessin auto)
