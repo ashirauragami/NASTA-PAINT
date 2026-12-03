@@ -177,6 +177,7 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 - Animation : Project.java reconnaît le type animation (dossier animation, champ fps) ; reste : ProjectStore (liste et enregistrement du fps), filtre galerie, feuille Nouveau animation
 - Animation : ProjectStore liste le dossier animation et enregistre le fps ; reste : filtre galerie, feuille Nouveau animation, import MP4 en frames (MediaMetadataRetriever), export GIF / PNG / MP4, timeline AnimationView
 - Animation : GifEncoder.java fait (GIF animé en boucle, palette fixe 252 couleurs, délai par image) ; limite : peu de niveaux de gris, palette adaptative à faire plus tard ; reste : export PNG, timeline AnimationView, feuille Nouveau animation, filtre galerie, import MP4, filigrane, MP4
+- Animation : AnimationView.java fait (image courante, pelure d'oignon rouge avant / bleu après, timeline qu'on fait glisser, lecture en boucle), pas encore branchée ; reste : AnimationActivity (outils de dessin + boutons), feuille Nouveau animation, filtre galerie, import MP4, filigrane, export
 - Ma nouvelle tâche
 
 ## Build et tests
