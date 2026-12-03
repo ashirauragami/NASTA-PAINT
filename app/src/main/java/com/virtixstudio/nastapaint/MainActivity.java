@@ -55,6 +55,7 @@ public class MainActivity extends Activity {
         store = new ProjectStore(this);
         projectScroll = findViewById(R.id.projectScroll);
         projectList = findViewById(R.id.projectList);
+        buildFilterBar();
         addButton = findViewById(R.id.addButton);
         fabAdd = findViewById(R.id.fabAdd);
         emptyText = findViewById(R.id.emptyText);
@@ -96,9 +97,96 @@ public class MainActivity extends Activity {
         b.setBackground(g);
     }
 
+    private int filterMode = 0;
+    private String searchQuery = "";
+    private View filterBar;
+
+    private List<Project> filterProjects(List<Project> in) {
+        List<Project> out = new java.util.ArrayList<>();
+        for (Project p : in) {
+            boolean manga = "manga".equals(Project.dirOf(p.type));
+            if (filterMode == 1 && !manga) {
+                continue;
+            }
+            if (filterMode == 2 && manga) {
+                continue;
+            }
+            if (!searchQuery.isEmpty()
+                    && (p.title == null || !p.title.toLowerCase().contains(searchQuery))) {
+                continue;
+            }
+            out.add(p);
+        }
+        return out;
+    }
+
+    private void styleChips(TextView[] cs) {
+        for (int i = 0; i < cs.length; i++) {
+            boolean on = i == filterMode;
+            GradientDrawable g = new GradientDrawable();
+            g.setCornerRadius(dp(20));
+            g.setColor(on ? 0xFF4C8DF6 : 0xFF1C1E23);
+            g.setStroke(dp(1), on ? 0xFF4C8DF6 : 0xFF34383F);
+            cs[i].setBackground(g);
+            cs[i].setTextColor(on ? 0xFFFFFFFF : 0xFF9BA1AA);
+        }
+    }
+
+    private void buildFilterBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        android.widget.EditText ed = new android.widget.EditText(this);
+        ed.setHint("Rechercher");
+        ed.setHintTextColor(0xFF9BA1AA);
+        ed.setTextColor(0xFFFFFFFF);
+        ed.setTextSize(14);
+        ed.setSingleLine(true);
+        ed.setBackgroundResource(R.drawable.bg_card);
+        ed.setPadding(dp(14), dp(8), dp(14), dp(8));
+        ed.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int n) {}
+            public void onTextChanged(CharSequence s, int a, int b, int n) {}
+            public void afterTextChanged(android.text.Editable s) {
+                searchQuery = s.toString().trim().toLowerCase();
+                refresh();
+            }
+        });
+        bar.addView(ed, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout chips = new LinearLayout(this);
+        String[] names = {"Tout", "Manga", "Illustration"};
+        final TextView[] cs = new TextView[3];
+        for (int i = 0; i < 3; i++) {
+            final int mode = i;
+            TextView chip = new TextView(this);
+            chip.setText(names[i]);
+            chip.setTextSize(13);
+            chip.setPadding(dp(14), dp(6), dp(14), dp(6));
+            chip.setOnClickListener(v -> {
+                filterMode = mode;
+                styleChips(cs);
+                refresh();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.rightMargin = dp(8);
+            chips.addView(chip, lp);
+            cs[i] = chip;
+        }
+        styleChips(cs);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
+        cp.topMargin = dp(8);
+        bar.addView(chips, cp);
+        LinearLayout par = (LinearLayout) projectScroll.getParent();
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, -2);
+        bp.bottomMargin = dp(10);
+        par.addView(bar, par.indexOfChild(projectScroll), bp);
+        filterBar = bar;
+    }
+
     private void refresh() {
         List<Project> projects = store.list();
         boolean empty = projects.isEmpty();
+        projects = filterProjects(projects);
+        filterBar.setVisibility(empty ? View.GONE : View.VISIBLE);
 
         addButton.setVisibility(empty ? View.VISIBLE : View.GONE);
         emptyText.setVisibility(empty ? View.VISIBLE : View.GONE);
