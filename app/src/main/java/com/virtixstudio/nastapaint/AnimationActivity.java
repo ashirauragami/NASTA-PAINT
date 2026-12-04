@@ -235,15 +235,15 @@ public class AnimationActivity extends Activity {
         b.setTextColor(primary ? BLACK : RED);
         GradientDrawable g = new GradientDrawable();
         g.setColor(primary ? RED : BLACK);
-        g.setStroke((int) (2 * d), RED);
-        g.setCornerRadius(10 * d);
+        g.setStroke((int) d, 0x3DFFFFFF);
+        g.setCornerRadius(24 * d);
         b.setBackground(g);
         b.setStateListAnimator(null);
         b.setMinWidth(0);
         b.setMinHeight(0);
         b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                0, (int) (48 * d), 1f);
+                text.length() == 1 ? (int) (48 * d) : 0, (int) (48 * d), text.length() == 1 ? 0f : 1f);
         lp.setMargins((int) (4 * d), 0, (int) (4 * d), 0);
         b.setLayoutParams(lp);
         return b;
