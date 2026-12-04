@@ -51,6 +51,7 @@ public class DrawingView extends View {
         int kind;
         long seed;
         long seq;
+        boolean twin;
         float[] pts = new float[64];
         int n;
 
@@ -453,6 +454,8 @@ public class DrawingView extends View {
 
     private ScaleGestureDetector scaleDetector;
     public boolean pipetteOn = true;
+    public boolean symmetry;
+    public void setSymmetry(boolean on) { symmetry = on; invalidate(); }
     private float pdX, pdY;
     private float tipX, tipY;
     private boolean tipOn;
@@ -1094,8 +1097,8 @@ public class DrawingView extends View {
             return false;
         }
 
-        Stroke stroke = strokes.remove(strokes.size() - 1);
-        redoStack.add(stroke);
+        Stroke stroke = strokes.remove(strokes.size() - 1); Stroke orig = null; if (stroke.twin) { if (!strokes.isEmpty()) { orig = strokes.remove(strokes.size() - 1); } }
+        redoStack.add(stroke); if (orig != null) { redoStack.add(orig); pendingLog.add(simpleEvent("undo")); }
 
         rebuildAll();
 
@@ -1122,7 +1125,7 @@ public class DrawingView extends View {
         strokes.add(stroke);
         rebuildLayer(stroke.layerId);
 
-        pendingLog.add(simpleEvent("redo"));
+        pendingLog.add(simpleEvent("redo")); if (!redoStack.isEmpty()) { Stroke tw = redoStack.get(redoStack.size() - 1); if (tw.twin) { redoStack.remove(redoStack.size() - 1); strokes.add(tw); rebuildLayer(tw.layerId); pendingLog.add(simpleEvent("redo")); } }
         markChanged();
         invalidate();
 
@@ -1185,7 +1188,7 @@ public class DrawingView extends View {
 
             if (active != null && active.visible) {
                 configurePaint(current, true);
-                drawStroke(canvas, current);
+                drawStroke(canvas, current); if (symmetry) { if (current.kind == 0) { drawStroke(canvas, mirrorOf(current)); } }
                 strokePaint.setXfermode(null);
             }
         }
@@ -1301,7 +1304,7 @@ public class DrawingView extends View {
                 configurePaint(current, true);
                 canvas.save();
                 canvas.clipRect(0f, 0f, pageW, pageH);
-                drawStroke(canvas, current);
+                drawStroke(canvas, current); if (symmetry) { if (current.kind == 0) { drawStroke(canvas, mirrorOf(current)); } }
                 canvas.restore();
                 strokePaint.setXfermode(null);
             }
@@ -1576,6 +1579,17 @@ storePair(event, skipIndex);
         current.add(pt[0], pt[1]);
     }
 
+    private Stroke mirrorOf(Stroke s) {
+        Stroke m = new Stroke();
+        m.layerId = s.layerId; m.color = s.color; m.width = s.width; m.eraser = s.eraser;
+        m.opacity = s.opacity; m.brush = s.brush; m.kind = s.kind; m.seed = s.seed + 1;
+        m.pts = new float[Math.max(2, s.n)];
+        for (int i = 0; i + 1 < s.n; i += 2) { m.pts[i] = pageW - s.pts[i]; m.pts[i + 1] = s.pts[i + 1]; }
+        m.n = s.n;
+        m.twin = true;
+        return m;
+    }
+
     private void cancelStroke() {
         current = null;
         invalidate();
@@ -1615,7 +1629,7 @@ storePair(event, skipIndex);
 
         rebuildLayer(stroke.layerId);
 
-        if (stroke.kind < TOOL_BLUR) { pendingLog.add(strokeEvent(stroke)); } else { logSnap(stroke.layerId); }
+        if (stroke.kind < TOOL_BLUR) { pendingLog.add(strokeEvent(stroke)); } else { logSnap(stroke.layerId); } if (symmetry) { if (stroke.kind == 0) { Stroke mir = mirrorOf(stroke); mir.seq = ++seqCounter; strokes.add(mir); rebuildLayer(mir.layerId); pendingLog.add(strokeEvent(mir)); } }
 
         trimHistory();
         markChanged();

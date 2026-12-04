@@ -224,3 +224,36 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Barre de transport à icônes : précédent, lecture/pause, suivant, boucle, pelure d'oignon, vitesse (i/s).
 - Scène sur feuille blanche avec ombre ; pelure d'oignon activable.
 - Boutons d'action : Dessiner, + Image, Export GIF.
+
+## Règles de travail
+1. Économe en quota : jamais de gros `cat`. On lit avec `grep -n`, `sed -n 'A,Bp'`, `wc -l`, toujours suivis de `| cut -c1-120 | head`.
+2. Modifications : `sed -i` ciblé ou petits fichiers créés avec `cat > fichier <<'EOF'`. Jamais de patch. Avant chaque `sed`, vérifier l'ancre avec `grep -c` (doit afficher 1).
+3. Un seul bloc de commandes à la fois. On attend « ok » avant le suivant.
+4. Après chaque modification : mettre à jour le README.md, puis `git add -A && git commit -qm "..." && git push origin main`.
+5. Travail à deux : toujours `git pull --rebase origin main` avant de commencer et avant de pousser.
+6. Build uniquement par GitHub Actions. `gh run list -L 1` une seule fois (pas de `gh run watch`). Si rouge : `gh run view $(gh run list -L 1 --json databaseId -q '.[0].databaseId') --log-failed | grep "error:" | cut -c1-140 | head -6`.
+7. Test local : `javac` dans ~/jt (pas de /tmp sous Termux). Les erreurs « package R does not exist » sont normales hors build Android.
+8. Design : un seul style, palette et dimensions dans un seul endroit (colors.xml et Ui.java). Pas de couleurs vives en dur. Pas d'emoji : des icônes vectorielles (SVG) cohérentes. On copie les idées des autres apps, jamais leurs icônes ni leur code.
+9. Fiabilité : on ne déclare pas « c'est fini » avant que le build soit vert. Claude lit le code, pas l'écran : le rendu se vérifie sur le téléphone.
+10. Data : clones, APK, images et mises à jour uniquement en Wi-Fi.
+11. KruxAI : remplacer tous les emoji par des SVG « pro », hiérarchie visuelle claire, contrastes noir/blanc et blanc/noir vérifiés.
+12. KruxAI, reste à faire : écran Paramètres, accessibilité, contrastes.
+
+## Style : noir, blanc, transparent
+- Palette unique dans Ui.java : fond noir doux, surfaces en blanc translucide, texte blanc cassé. Pas de bleu d'accent.
+- Boutons à 3 niveaux : principal (fond blanc, texte noir, un seul par écran), secondaire (transparent, bordure blanche à 24 %), discret (texte seul).
+- Arrondis : 12 dp boutons et champs, 16 dp cartes et listes, 24 dp feuilles, pilule pour les filtres et la recherche.
+- Couleur seulement quand elle sert : pelure d'oignon (rouge avant, bleu après) et suppression (rouge).
+- Sélection : fond blanc à 12 % + coche, jamais la couleur seule.
+- Pas d'emoji. Icônes vectorielles cohérentes. On s'inspire des autres apps, on ne copie ni leurs icônes ni leur code.
+
+## Écran Nouveau projet (à coder)
+- Structure type ibis : liste de tailles par groupe, zone Personnalisé (largeur et hauteur en px, verrou des proportions), résolution 72 / 150 / 300 dpi, bouton Créer.
+- Manga à 300 dpi : A4 2480 x 3508, B5 2150 x 3035, A5 1748 x 2480. Illustration et Animation : formats de PageFormat et AnimationFormat.
+- Plus de nom demandé : le projet se crée sous « Sans titre N », renommable depuis la galerie (appui long).
+
+## Reste à faire (ajouts du 04/12)
+- Symétrie miroir : moteur dans DrawingView (symmetry, mirrorOf, undo groupé) puis bouton dans la barre du haut.
+- Ensuite : formes (ligne, rectangle, ellipse), règle et guides, export PNG / JPG.
+- Migrer vers Ui.java écran par écran : dessin, galerie, création, animation. Icônes : plus de rouge ni de jaune vifs.
+- Travail à deux avec Ashira : toujours git pull --rebase avant de pousser, et se mettre d'accord sur le style noir, blanc, transparent.
