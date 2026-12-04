@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
             b.setColorFilter(Color.BLACK);
         } else {
             g.setColor(0xFF000000);
-            g.setStroke(dp(2), 0xFFFF0000);
+            g.setStroke(dp(2), 0xFFF5F5F5);
             b.setColorFilter(Color.WHITE);
         }
         b.setBackground(g);

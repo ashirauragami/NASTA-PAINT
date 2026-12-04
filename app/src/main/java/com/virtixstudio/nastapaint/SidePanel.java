@@ -51,7 +51,7 @@ public class SidePanel {
         GradientDrawable panelBg = new GradientDrawable();
         panelBg.setShape(GradientDrawable.RECTANGLE);
         panelBg.setColor(0xFF000000);
-        panelBg.setStroke(dp(2), 0xFFFF0000);
+        panelBg.setStroke(dp(2), 0xFFF5F5F5);
         panel.setBackground(panelBg);
         panel.setPadding(dp(8), dp(16), dp(8), dp(6));
         panel.setTranslationX(-panelWidth);
@@ -94,7 +94,7 @@ public class SidePanel {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.RECTANGLE);
         g.setColor(0xFF000000);
-        g.setStroke(dp(2), 0xFFFF0000);
+        g.setStroke(dp(2), 0xFFF5F5F5);
         g.setCornerRadius(dp(14));
         b.setBackground(g);
         b.setOnClickListener(v -> {

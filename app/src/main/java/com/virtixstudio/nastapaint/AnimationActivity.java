@@ -24,7 +24,7 @@ import java.util.Locale;
 public class AnimationActivity extends Activity {
 
     public static final String EXTRA_KEY = "project_key";
-    private static final int RED = 0xFFFF0000;
+    private static final int RED = 0xFFF5F5F5;
     private static final int BLACK = 0xFF000000;
 
     private ProjectStore store;
