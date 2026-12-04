@@ -243,10 +243,10 @@
             android:layout_height="44dp"
             android:layout_gravity="start|center_vertical"
             android:layout_marginStart="4dp"
-            android:background="@color/bg"
+            android:background="@drawable/bg_btn_round"
             android:src="@android:drawable/ic_menu_edit" />
-        <ImageButton android:id="@+id/barToggle" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="end|top" android:layout_margin="6dp" android:alpha="0.6" android:background="@color/bg" android:src="@android:drawable/ic_menu_more" />
-        <LinearLayout android:id="@+id/topStrip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|top" android:layout_margin="6dp" android:orientation="horizontal"><ImageButton android:id="@+id/stabBtn" android:layout_width="36dp" android:layout_height="36dp" android:alpha="0.6" android:background="@color/bg" android:src="@android:drawable/ic_menu_manage" /><ImageButton android:id="@+id/symBtn" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="6dp" android:alpha="0.6" android:background="@color/bg" android:contentDescription="Symétrie miroir" android:src="@drawable/ic_symmetry" /></LinearLayout>
+        <ImageButton android:id="@+id/barToggle" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="end|top" android:layout_margin="6dp" android:alpha="0.6" android:background="@drawable/bg_btn_round" android:src="@android:drawable/ic_menu_more" />
+        <LinearLayout android:id="@+id/topStrip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|top" android:layout_margin="6dp" android:orientation="horizontal"><ImageButton android:id="@+id/stabBtn" android:layout_width="36dp" android:layout_height="36dp" android:alpha="0.6" android:background="@drawable/bg_btn_round" android:src="@android:drawable/ic_menu_manage" /><ImageButton android:id="@+id/symBtn" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="6dp" android:alpha="0.6" android:background="@drawable/bg_btn_round" android:contentDescription="Symétrie miroir" android:src="@drawable/ic_symmetry" /></LinearLayout>
     </FrameLayout>
 
     <LinearLayout
