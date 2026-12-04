@@ -31,7 +31,7 @@ public class AnimationActivity extends Activity {
     private Project project;
     private AnimationView view;
     private TextView info;
-    private Button btnPlay;
+    private android.widget.ImageButton btnPlay;
     private SharedPreferences prefs;
     private float d = 1f;
     private boolean exporting = false;
@@ -73,7 +73,7 @@ public class AnimationActivity extends Activity {
         info.setPadding((int) (16 * d), (int) (8 * d), (int) (16 * d), (int) (4 * d));
         root.addView(info);
 
-        btnPlay = btn("Lecture", true, v -> {
+        btnPlay = ib(R.drawable.ic_art_play, true, v -> {
             if (view.isPlaying()) {
                 view.stop();
             } else {
@@ -81,8 +81,8 @@ public class AnimationActivity extends Activity {
             }
             updateInfo();
         });
-        root.addView(row(btnPlay, btn("+", true, v -> addFrame()), btn("Dessiner", false, v -> draw()),
-                btn("⋮", false, v -> new android.app.AlertDialog.Builder(this).setItems(new String[]{"Vitesse", "Export GIF"}, (d, i) -> { if (i == 0) nextFps(); else exportGif(); }).show())));
+        root.addView(row(btnPlay, ib(R.drawable.ic_add, true, v -> addFrame()), ib(R.drawable.ic_art_edit, false, v -> draw()),
+                ib(R.drawable.ic_art_menu, false, v -> new android.app.AlertDialog.Builder(this).setItems(new String[]{"Vitesse", "Export GIF"}, (d, i) -> { if (i == 0) nextFps(); else exportGif(); }).show())));
 
         setContentView(root);
     }
@@ -129,7 +129,7 @@ public class AnimationActivity extends Activity {
     private void updateInfo() {
         info.setText("Image " + (view.getCurrent() + 1) + " / " + project.pageCount
                 + "   ·   " + fps() + " images/s");
-        btnPlay.setText(view.isPlaying() ? "Stop" : "Lecture");
+        btnPlay.setImageResource(view.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_art_play);
     }
 
     private void draw() {
@@ -249,11 +249,28 @@ public class AnimationActivity extends Activity {
         return b;
     }
 
-    private LinearLayout row(Button... bs) {
+    private android.widget.ImageButton ib(int icon, boolean primary, View.OnClickListener l) {
+        android.widget.ImageButton b = new android.widget.ImageButton(this);
+        b.setImageResource(icon);
+        b.setColorFilter(primary ? BLACK : RED);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(primary ? RED : BLACK);
+        g.setStroke((int) d, 0x3DFFFFFF);
+        b.setBackground(g);
+        b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (52 * d), (int) (52 * d));
+        lp.setMargins((int) (10 * d), 0, (int) (10 * d), 0);
+        b.setLayoutParams(lp);
+        return b;
+    }
+
+    private LinearLayout row(View... bs) {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setGravity(android.view.Gravity.CENTER);
         r.setPadding((int) (8 * d), (int) (4 * d), (int) (8 * d), (int) (4 * d));
-        for (Button x : bs) {
+        for (View x : bs) {
             r.addView(x);
         }
         return r;

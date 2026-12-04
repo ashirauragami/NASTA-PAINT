@@ -278,3 +278,4 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 
 ## Curseurs taille et opacité (04/12/2026)
 - Horizontaux en bas de la toile, avec icône, valeur, − et + (fait, à tester).
+- Animation : boutons ronds à icônes (fait, à tester).
