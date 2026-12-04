@@ -455,6 +455,7 @@ public class DrawingView extends View {
     private ScaleGestureDetector scaleDetector;
     public boolean pipetteOn = true;
     public boolean symmetry;
+    private final Paint axisPaint = new Paint();
     public void setSymmetry(boolean on) { symmetry = on; invalidate(); }
     private float pdX, pdY;
     private float tipX, tipY;
@@ -1311,6 +1312,7 @@ public class DrawingView extends View {
         }
 
         canvas.restore();
+        if (symmetry) { axisPaint.setColor(0x99000000); canvas.save(); canvas.concat(matrix); canvas.drawLine(pageW / 2f, 0f, pageW / 2f, pageH, axisPaint); canvas.restore(); }
         drawTip(canvas);
     }
 

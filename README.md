@@ -269,3 +269,6 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 
 ## Nouvelle toile (façon ibis, 04/12/2026)
 - Le « + » ouvre NewCanvasActivity : tailles Écran et Papier (A4, A5, B4, B5 avec dpi au tap), Personnalisé, liens Manga et Animation. Aucun nom : un tap crée « Sans titre N ». Limite 9 millions de pixels.
+
+## Symétrie miroir (04/12/2026)
+- Bouton en haut à gauche, à côté du stabilisateur, avec axe vertical affiché (fait, à tester). Crayon et gomme seulement.
