@@ -279,3 +279,19 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 ## Curseurs taille et opacité (04/12/2026)
 - Horizontaux en bas de la toile, avec icône, valeur, − et + (fait, à tester).
 - Animation : boutons ronds à icônes (fait, à tester).
+
+## À faire : pour un dessin au top
+- Annuler / rétablir : les garder en bas à gauche.
+- Pression et vitesse du trait (épaisseur variable, bouts effilés).
+- Stabilisateur réglable plus fin, avec correction des courbes.
+- Formes : ligne, rectangle, ellipse ; trait maintenu = forme redressée.
+- Règles : droite, parallèle, concentrique, perspective 1 à 3 points.
+- Calques : écrêtage, verrou de transparence, dossiers, calque de référence pour le remplissage.
+- Remplissage : fermeture des petits trous, extension sous le trait.
+- Sélection : déplacer, redimensionner, pivoter, copier.
+- Symétrie : axe horizontal et radial.
+- Brosses : crayon, encrage, aérographe, aquarelle ; réglages enregistrables.
+- Pipette avec loupe, couleurs récentes, palettes.
+- Export PNG (fond transparent), JPG.
+- Sauvegarde automatique et récupération après fermeture.
+- À vérifier sur téléphone : curseurs, bande d'images, boutons + / lecture / menu.
