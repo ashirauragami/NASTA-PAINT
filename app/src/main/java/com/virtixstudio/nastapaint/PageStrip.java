@@ -35,7 +35,7 @@ public class PageStrip {
         t.setPriority(Thread.MIN_PRIORITY);
         return t;
     });
-    private final ScrollView scroll;
+    private final android.widget.HorizontalScrollView scroll;
     private final LinearLayout column;
     private final FrameLayout[] cells;
     private final ImageView[] thumbs;
@@ -53,7 +53,7 @@ public class PageStrip {
         labels = new TextView[n];
 
         column = new LinearLayout(act);
-        column.setOrientation(LinearLayout.VERTICAL);
+        column.setOrientation(LinearLayout.HORIZONTAL);
         column.setGravity(Gravity.CENTER_HORIZONTAL);
         column.setPadding(px(5), px(5), px(5), 0);
 
@@ -80,7 +80,7 @@ public class PageStrip {
             cell.addView(tv, tl);
             cell.setOnClickListener(v -> cb.onPage(index));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cw, ch);
-            lp.bottomMargin = px(6);
+            lp.rightMargin = px(6);
             column.addView(cell, lp);
             cells[i] = cell;
             thumbs[i] = iv;
@@ -88,7 +88,7 @@ public class PageStrip {
             paint(i);
         }
 
-        scroll = new ScrollView(act);
+        scroll = new android.widget.HorizontalScrollView(act);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setClickable(true);
@@ -97,15 +97,15 @@ public class PageStrip {
         bg.setCornerRadius(px(12));
         bg.setStroke(px(1), 0x66FFFFFF);
         scroll.setBackground(bg);
-        scroll.addView(column, new FrameLayout.LayoutParams(-1, -2));
+        scroll.addView(column, new FrameLayout.LayoutParams(-2, -2));
     }
 
     public static PageStrip attach(Activity act, View pageBar, Project p, ProjectStore store, Callback cb) {
         PageStrip s = new PageStrip(act, p, store, cb);
         float d = act.getResources().getDisplayMetrics().density;
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                Math.round(52 * d), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.BOTTOM);
-        lp.setMargins(0, Math.round(140 * d), Math.round(14 * d), Math.round(8 * d));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        lp.setMargins(0, 0, 0, Math.round(92 * d));
         FrameLayout host = null;
         if (pageBar != null && pageBar.getParent() instanceof ViewGroup) {
             ViewGroup row = (ViewGroup) pageBar.getParent();
@@ -158,7 +158,7 @@ public class PageStrip {
         if (old >= 0 && old != idx) {
             reload(old, 900);
         }
-        cells[idx].post(() -> scroll.smoothScrollTo(0, Math.max(0, cells[idx].getTop() - px(60))));
+        cells[idx].post(() -> scroll.smoothScrollTo(Math.max(0, cells[idx].getLeft() - px(60)), 0));
     }
 
     private void loadAll() {
