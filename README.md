@@ -217,3 +217,10 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Refonte : bandeau Continuer en haut de la galerie (dernier projet, un toucher pour rouvrir) (fait, à tester) ; reste : filtres Manga/Illustration, recherche
 - Refonte : galerie avec recherche par nom et filtres Tout / Manga / Illustration (fait, à tester) ; reste : barre du bas, AutoTracer
 - Dessin auto : 3 nouveaux profils MANGA, SKETCH, FINISHED dans TraceAlgorithm, force 1 à 10 (TraceAlgorithm.strength), toutes les passes sur des calques séparés (fait, pas encore dans l'interface) ; reste : cartes de choix avec aperçus vectoriels et curseur de force
+
+## Animation : nouvel affichage (04/12/2026)
+- Écran d'animation refait dans l'esprit de Clip Studio / Krita : palette grise sobre, un seul accent bleu, sans néon.
+- Timeline avec règle graduée, vignettes des images, tête de lecture et défilement au doigt.
+- Barre de transport à icônes : précédent, lecture/pause, suivant, boucle, pelure d'oignon, vitesse (i/s).
+- Scène sur feuille blanche avec ombre ; pelure d'oignon activable.
+- Boutons d'action : Dessiner, + Image, Export GIF.
