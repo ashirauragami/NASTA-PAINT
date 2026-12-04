@@ -21,10 +21,10 @@ public class TutorialActivity extends Activity {
     private static final int BG = 0xFF000000;
     private static final int SURF = 0xFF000000;
     private static final int SURF2 = 0xFF000000;
-    private static final int LINE = 0xFFFFFFFF;
+    private static final int LINE = 0xFFFF0000;
     private static final int INK = 0xFFFFFFFF;
-    private static final int DIM = 0xFFFFFFFF;
-    private static final int ACC = 0xFFFFFFFF;
+    private static final int DIM = 0xFFB00000;
+    private static final int ACC = 0xFFFF0000;
 
     // titre, texte, astuce, icône
     private static final Object[][] PAGES = {

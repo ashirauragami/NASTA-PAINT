@@ -21,9 +21,9 @@ import android.widget.TextView;
 public class SplashActivity extends Activity {
 
     private static final int INK = 0xFFFFFFFF;
-    private static final int DIM = 0xFFFFFFFF;
-    private static final int LINE = 0xFFFFFFFF;
-    private static final int ACCENT = 0xFFFFFFFF;
+    private static final int DIM = 0xFFB00000;
+    private static final int LINE = 0xFFFF0000;
+    private static final int ACCENT = 0xFFFF0000;
 
     private FrameLayout root;
     private IntroView intro;

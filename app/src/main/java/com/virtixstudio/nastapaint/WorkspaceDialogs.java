@@ -22,7 +22,7 @@ import java.util.List;
 
 public class WorkspaceDialogs {
 
-    private static final int ON = 0xFF2196F3;
+    private static final int ON = 0xFFFF0000;
     private static final int OFF = 0xFF9E9E9E;
 
     private static int dp(Activity a, int v) {

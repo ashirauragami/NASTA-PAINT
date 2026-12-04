@@ -292,7 +292,7 @@ public class WorkspaceActivity extends Activity {
             b.setColorFilter(ICON_DARK);
         } else {
             g.setColor(0xFF000000);
-            g.setStroke(dp(2), 0xFFFFFFFF);
+            g.setStroke(dp(2), 0xFFFF0000);
             b.setColorFilter(ICON_LIGHT);
         }
         b.setBackground(g);
@@ -326,7 +326,7 @@ public class WorkspaceActivity extends Activity {
             GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.OVAL);
             g.setColor(PALETTE[i]);
-            g.setStroke(selected ? dp(3) : dp(1), selected ? Color.WHITE : 0xFFFFFFFF);
+            g.setStroke(selected ? dp(3) : dp(1), selected ? Color.WHITE : 0xFFFF0000);
             swatches.get(i).setBackground(g);
         }
     }
@@ -838,7 +838,7 @@ public class WorkspaceActivity extends Activity {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
         g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         g.setColor(drawingView.getToolColor() | 0xFF000000);
-        g.setStroke(Math.round(2 * getResources().getDisplayMetrics().density), 0xFFFFFFFF);
+        g.setStroke(Math.round(2 * getResources().getDisplayMetrics().density), 0xFFFF0000);
         b.setBackground(g);
     }
 

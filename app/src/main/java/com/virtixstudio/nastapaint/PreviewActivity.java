@@ -145,7 +145,7 @@ public class PreviewActivity extends Activity {
         b.setPadding(dp(8), dp(8), dp(8), dp(8));
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(12));
-        g.setColor(0xFF000000); if (accent) g.setStroke(dp(2), 0xFFFFFFFF);
+        g.setColor(0xFF000000); if (accent) g.setStroke(dp(2), 0xFFFF0000);
         b.setBackground(g);
         b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(56), dp(40));
@@ -353,7 +353,7 @@ public class PreviewActivity extends Activity {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            canvas.drawColor(0xFF1A1A1C);
+            canvas.drawColor(0xFF000000);
             if (bmp == null) {
                 return;
             }

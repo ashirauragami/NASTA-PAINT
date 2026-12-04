@@ -127,7 +127,7 @@ public class PageStrip {
         tab.setGravity(Gravity.CENTER);
         GradientDrawable tg = new GradientDrawable();
         tg.setColor(0xFF000000);
-        tg.setStroke(Math.round(1 * d), 0xFFFFFFFF);
+        tg.setStroke(Math.round(1 * d), 0xFFFF0000);
         tg.setCornerRadii(new float[]{8 * d, 8 * d, 0f, 0f, 0f, 0f, 8 * d, 8 * d});
         tab.setBackground(tg);
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
@@ -212,7 +212,7 @@ public class PageStrip {
         GradientDrawable g = new GradientDrawable();
         g.setColor(0xFF000000);
         g.setCornerRadius(px(6));
-        g.setStroke(px(on ? 3 : 1), on ? 0xFFFFFFFF : 0x66FFFFFF);
+        g.setStroke(px(on ? 3 : 1), on ? 0xFFFF0000 : 0x66FFFFFF);
         cells[i].setBackground(g);
         GradientDrawable b = new GradientDrawable();
         b.setColor(on ? 0xFFFFFFFF : 0xCC000000);

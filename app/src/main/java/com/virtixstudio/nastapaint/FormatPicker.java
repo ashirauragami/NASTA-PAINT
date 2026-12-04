@@ -21,13 +21,13 @@ import java.util.List;
 /** Choix du format : la forme de la page en grand, le nom en petit dessous. */
 final class FormatPicker {
 
-    private static final int ACCENT = 0xFFFFFFFF;
-    private static final int LINE = 0xFFFFFFFF;
-    private static final int BORDER = 0xFFFFFFFF;
+    private static final int ACCENT = 0xFFFF0000;
+    private static final int LINE = 0xFFFF0000;
+    private static final int BORDER = 0xFFFF0000;
     private static final int SURFACE = 0xFF000000;
     private static final int PAPER = 0xFFFFFFFF;
     private static final int SHADOW = 0xFF000000;
-    private static final int DIM = 0xFFFFFFFF;
+    private static final int DIM = 0xFFB00000;
 
     private FormatPicker() {
     }

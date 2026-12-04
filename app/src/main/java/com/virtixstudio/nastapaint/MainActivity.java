@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
             b.setColorFilter(Color.BLACK);
         } else {
             g.setColor(0xFF000000);
-            g.setStroke(dp(2), 0xFFFFFFFF);
+            g.setStroke(dp(2), 0xFFFF0000);
             b.setColorFilter(Color.WHITE);
         }
         b.setBackground(g);
@@ -450,7 +450,7 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
                 if (edit != null) {
                     ((View) edit.getParent()).setVisibility(sel ? View.VISIBLE : View.GONE);
                 }
-                it.setBackgroundColor(sel ? 0xFF3A3A44 : 0xFF232326);
+                it.setBackgroundColor(sel ? 0xFF400000 : 0xFF000000);
             }
         }
     }

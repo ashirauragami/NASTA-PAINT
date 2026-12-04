@@ -20,8 +20,8 @@ final class IntroView extends View {
     private static final int BG = 0xFF000000;
     private static final int PAPER = 0xFF000000;
     private static final int PANEL = 0xFF000000;
-    private static final int ACCENT = 0xFFFFFFFF;
-    private static final int DIM = 0xFFFFFFFF;
+    private static final int ACCENT = 0xFFFF0000;
+    private static final int DIM = 0xFFB00000;
 
     private static final class Node {
         final RectF r;

@@ -125,7 +125,7 @@ public class TextEditor {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(18));
         g.setColor(on ? 0xFFFFFFFF : 0xFF000000);
-        g.setStroke(dp(2), 0xFFFFFFFF);
+        g.setStroke(dp(2), 0xFFFF0000);
         t.setBackground(g);
         t.setTextColor(on ? Color.BLACK : Color.WHITE);
     }
@@ -485,7 +485,7 @@ public class TextEditor {
         GradientDrawable hg = new GradientDrawable();
         hg.setShape(GradientDrawable.OVAL);
         hg.setColor(0xFF000000);
-        hg.setStroke(dp(2), 0xFFFFFFFF);
+        hg.setStroke(dp(2), 0xFFFF0000);
         handle.setBackground(hg);
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(dp(28), dp(28),
                 Gravity.END | Gravity.BOTTOM);
@@ -524,7 +524,7 @@ public class TextEditor {
         GradientDrawable mhg = new GradientDrawable();
         mhg.setShape(GradientDrawable.OVAL);
         mhg.setColor(0xFF000000);
-        mhg.setStroke(dp(2), 0xFFFFFFFF);
+        mhg.setStroke(dp(2), 0xFFFF0000);
         mh.setBackground(mhg);
         FrameLayout.LayoutParams mhl = new FrameLayout.LayoutParams(dp(28), dp(28),
                 Gravity.START | Gravity.TOP);
@@ -660,7 +660,7 @@ public class TextEditor {
             g.setShape(GradientDrawable.OVAL);
             g.setColor(COLORS[i]);
             boolean on = COLORS[i] == selected;
-            g.setStroke(on ? dp(3) : dp(1), on ? 0xFFFFFFFF : 0xFF888888);
+            g.setStroke(on ? dp(3) : dp(1), on ? 0xFFFF0000 : 0xFF888888);
             dots.get(i).setBackground(g);
         }
     }

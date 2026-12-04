@@ -277,7 +277,7 @@ final class TimelapseExporter {
     // ---------------- rejeu du dessin ----------------
 
     private void compose(Canvas fc) {
-        fc.drawColor(0xFF1C1C1E);
+        fc.drawColor(0xFF000000);
         int ox = (vw - bw) / 2;
         int oy = (vh - bh) / 2;
         fc.drawRect(ox, oy, ox + bw, oy + bh, paper);

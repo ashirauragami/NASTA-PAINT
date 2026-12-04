@@ -507,7 +507,7 @@ public class TimelapseActivity extends Activity {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            canvas.drawColor(0xFF1C1C1E);
+            canvas.drawColor(0xFF000000);
             float s = Math.min(getWidth() / (float) pw, getHeight() / (float) ph);
             float ox = (getWidth() - pw * s) / 2f;
             float oy = (getHeight() - ph * s) / 2f;
