@@ -272,3 +272,6 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 
 ## Symétrie miroir (04/12/2026)
 - Bouton en haut à gauche, à côté du stabilisateur, avec axe vertical affiché (fait, à tester). Crayon et gomme seulement.
+
+## Animation : stockage de la grille (04/12/2026)
+- CellStore.java : un PNG par cellule, cache de lecture, composition d'une image, timeline.txt. Pas encore branché ; reste : pelure d'oignon, export depuis la grille, nouvel écran.
