@@ -31,7 +31,7 @@ public class AnimationView extends View {
     private static final int COL_LINE = 0xFF45484F;
     private static final int COL_CELL = 0xFF383B41;
     private static final int COL_CELL_SEL = 0xFF454A53;
-    private static final int COL_ACCENT = 0xFF4F86E8;
+    private static final int COL_ACCENT = 0xFF4C8DF6;
     private static final int COL_ACCENT_TXT = 0xFF8DB4FF;
     private static final int COL_MUTED = 0xFF9AA0A8;
 
@@ -90,7 +90,7 @@ public class AnimationView extends View {
         hint.setColor(COL_MUTED);
         onionBack.setColorFilter(new PorterDuffColorFilter(0xFFE05050, PorterDuff.Mode.MULTIPLY));
         onionBack.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DARKEN));
-        onionFront.setColorFilter(new PorterDuffColorFilter(0xFF4080E0, PorterDuff.Mode.MULTIPLY));
+        onionFront.setColorFilter(new PorterDuffColorFilter(0xFF3A74D6, PorterDuff.Mode.MULTIPLY));
         onionFront.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DARKEN));
     }
 
