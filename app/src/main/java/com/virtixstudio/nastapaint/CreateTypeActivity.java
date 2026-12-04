@@ -4,9 +4,17 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+import java.io.IOException;
 
 /** Choix du type de création : manga, illustration ou animation. */
 public class CreateTypeActivity extends Activity {
+
+    private int fmtIndex = 0;
+    private int fpsIndex = 1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,13 +32,88 @@ public class CreateTypeActivity extends Activity {
             startActivity(i);
         });
 
-        findViewById(R.id.cardAnimation).setOnClickListener(v -> showInfo(R.string.soon_animation));
+        findViewById(R.id.cardAnimation).setOnClickListener(v -> showAnimationSetup());
     }
 
-    private void showInfo(int messageRes) {
+    private String fmtLabel() {
+        AnimationFormat f = AnimationFormat.ALL[fmtIndex];
+        return "Format : " + f.label + " (" + f.width + "×" + f.height + ")";
+    }
+
+    private String fpsLabel() {
+        return "Vitesse : " + AnimationFormat.FPS_CHOICES[fpsIndex] + " images/s";
+    }
+
+    private void showAnimationSetup() {
+        fmtIndex = 0;
+        fpsIndex = 1;
+        float d = getResources().getDisplayMetrics().density;
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (20 * d), (int) (12 * d), (int) (20 * d), 0);
+
+        final EditText name = new EditText(this);
+        name.setHint("Nom de l'animation");
+        name.setSingleLine(true);
+        name.setTextColor(0xFFFFFFFF);
+        name.setHintTextColor(0xFF888888);
+        box.addView(name);
+
+        final Button fmt = new Button(this);
+        fmt.setAllCaps(false);
+        fmt.setText(fmtLabel());
+        fmt.setOnClickListener(v -> {
+            fmtIndex = (fmtIndex + 1) % AnimationFormat.ALL.length;
+            fmt.setText(fmtLabel());
+        });
+        box.addView(fmt);
+
+        final Button spd = new Button(this);
+        spd.setAllCaps(false);
+        spd.setText(fpsLabel());
+        spd.setOnClickListener(v -> {
+            fpsIndex = (fpsIndex + 1) % AnimationFormat.FPS_CHOICES.length;
+            spd.setText(fpsLabel());
+        });
+        box.addView(spd);
+
         new AlertDialog.Builder(this)
-                .setMessage(messageRes)
-                .setPositiveButton(R.string.ok, null)
+                .setTitle("Nouvelle animation")
+                .setView(box)
+                .setPositiveButton("Créer", (dlg, w) ->
+                        createAnimation(name.getText().toString().trim()))
+                .setNegativeButton("Annuler", null)
                 .show();
+    }
+
+    private void createAnimation(String title) {
+        if (title.isEmpty()) {
+            Toast.makeText(this, "Donne un nom à l'animation", Toast.LENGTH_LONG).show();
+            return;
+        }
+        ProjectStore store = new ProjectStore(this);
+        if (store.nameExists(Project.TYPE_ANIMATION, title)) {
+            Toast.makeText(this, "Ce nom existe déjà", Toast.LENGTH_LONG).show();
+            return;
+        }
+        AnimationFormat f = AnimationFormat.ALL[fmtIndex];
+        Project p;
+        try {
+            p = store.create(Project.TYPE_ANIMATION, title, 1, f.width, f.height, f.label);
+        } catch (IOException e) {
+            Toast.makeText(this, "Nom invalide ou création impossible", Toast.LENGTH_LONG).show();
+            return;
+        }
+        getSharedPreferences("anim", MODE_PRIVATE).edit()
+                .putInt("fps_" + p.key(), AnimationFormat.FPS_CHOICES[fpsIndex]).apply();
+
+        Intent home = new Intent(this, MainActivity.class);
+        home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent anim = new Intent(this, AnimationActivity.class);
+        anim.putExtra(AnimationActivity.EXTRA_KEY, p.key());
+        startActivity(home);
+        startActivity(anim);
+        finish();
     }
 }
