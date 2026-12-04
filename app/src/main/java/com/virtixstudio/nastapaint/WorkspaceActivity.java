@@ -184,6 +184,32 @@ public class WorkspaceActivity extends Activity {
             btnNext.setVisibility(View.GONE);
             pageStrip = PageStrip.attach(this, findViewById(R.id.pageBar), project, store, pgIdx -> goToPage(pgIdx));
             pageStrip.setCurrent(currentPage);
+if (Project.TYPE_ANIMATION.equals(project.type)) {
+    float fd = getResources().getDisplayMetrics().density;
+    android.widget.LinearLayout animFab = new android.widget.LinearLayout(this);
+    int[] fIcons = {R.drawable.ic_add, R.drawable.ic_art_play};
+    for (int fi = 0; fi < 2; fi++) {
+        final int act = fi;
+        android.widget.ImageButton fb = new android.widget.ImageButton(this);
+        fb.setImageResource(fIcons[fi]);
+        fb.setColorFilter(ICON_LIGHT);
+        fb.setBackgroundResource(R.drawable.bg_btn_round);
+        fb.setOnClickListener(fv -> {
+            persist(true);
+            if (act == 1) { startActivity(new android.content.Intent(this, AnimationActivity.class).putExtras(getIntent())); return; }
+            project.pageCount++;
+            try { store.save(project); } catch (java.io.IOException e) { project.pageCount--; return; }
+            goToPage(project.pageCount - 1);
+            recreate();
+        });
+        android.widget.LinearLayout.LayoutParams fl = new android.widget.LinearLayout.LayoutParams((int) (48 * fd), (int) (48 * fd));
+        fl.setMargins((int) (4 * fd), 0, (int) (4 * fd), 0);
+        animFab.addView(fb, fl);
+    }
+    android.widget.FrameLayout.LayoutParams fp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM | android.view.Gravity.END);
+    fp.setMargins(0, 0, (int) (8 * fd), (int) (160 * fd));
+    ((android.view.ViewGroup) drawingView.getParent()).addView(animFab, fp);
+}
         }
         if (!loadPage(currentPage)) {
             finish();
