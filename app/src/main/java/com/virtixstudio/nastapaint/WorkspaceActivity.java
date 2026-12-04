@@ -187,8 +187,8 @@ public class WorkspaceActivity extends Activity {
 if (Project.TYPE_ANIMATION.equals(project.type)) {
     float fd = getResources().getDisplayMetrics().density;
     android.widget.LinearLayout animFab = new android.widget.LinearLayout(this);
-    int[] fIcons = {R.drawable.ic_add, R.drawable.ic_art_play};
-    for (int fi = 0; fi < 2; fi++) {
+    int[] fIcons = {R.drawable.ic_add, R.drawable.ic_art_play, R.drawable.ic_art_menu};
+    for (int fi = 0; fi < 3; fi++) {
         final int act = fi;
         android.widget.ImageButton fb = new android.widget.ImageButton(this);
         fb.setImageResource(fIcons[fi]);
@@ -196,6 +196,15 @@ if (Project.TYPE_ANIMATION.equals(project.type)) {
         fb.setBackgroundResource(R.drawable.bg_btn_round);
         fb.setOnClickListener(fv -> {
             persist(true);
+            if (act == 2) {
+                new android.app.AlertDialog.Builder(this).setItems(new String[]{"Première image", "Dernière image", "8 images/s", "12 images/s", "24 images/s", "Exporter (écran animation)"}, (md, mi) -> {
+                    if (mi == 0) { goToPage(0); }
+                    else if (mi == 1) { goToPage(project.pageCount - 1); }
+                    else if (mi == 5) { startActivity(new android.content.Intent(this, AnimationActivity.class).putExtras(getIntent())); }
+                    else { project.fps = new int[]{8, 12, 24}[mi - 2]; try { store.save(project); } catch (java.io.IOException e) { android.widget.Toast.makeText(this, "Enregistrement impossible", android.widget.Toast.LENGTH_SHORT).show(); } }
+                }).show();
+                return;
+            }
             if (act == 1) { startActivity(new android.content.Intent(this, AnimationActivity.class).putExtras(getIntent())); return; }
             project.pageCount++;
             try { store.save(project); } catch (java.io.IOException e) { project.pageCount--; return; }
