@@ -275,3 +275,6 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 
 ## Animation : stockage de la grille (04/12/2026)
 - CellStore.java : un PNG par cellule, cache de lecture, composition d'une image, timeline.txt. Pas encore branché ; reste : pelure d'oignon, export depuis la grille, nouvel écran.
+
+## Curseurs taille et opacité (04/12/2026)
+- Horizontaux en bas de la toile, avec icône, valeur, − et + (fait, à tester).
