@@ -81,12 +81,8 @@ public class AnimationActivity extends Activity {
             }
             updateInfo();
         });
-        root.addView(row(btnPlay,
-                btn("Dessiner", false, v -> draw()),
-                btn("+ Image", false, v -> addFrame())));
-        root.addView(row(
-                btn("Vitesse", false, v -> nextFps()),
-                btn("Export GIF", false, v -> exportGif())));
+        root.addView(row(btnPlay, btn("+", true, v -> addFrame()), btn("Dessiner", false, v -> draw()),
+                btn("⋮", false, v -> new android.app.AlertDialog.Builder(this).setItems(new String[]{"Vitesse", "Export GIF"}, (d, i) -> { if (i == 0) nextFps(); else exportGif(); }).show())));
 
         setContentView(root);
     }
