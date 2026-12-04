@@ -261,3 +261,7 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 ## Écran de départ (atelier, 04/12/2026)
 - Raccourcis Manga / Illustration / Animation en haut, œuvres en feuilles nues (sans carte arrondie), barre du bas façon ibisPaint : Galerie, Nouveau, Tutoriels.
 - Reste : logo en trait de pinceau, vraies feuilles de papier crème, filtres, état vide.
+
+## Moteur d'animation (04/12/2026)
+- AnimTimeline.java : grille calques x images (une cellule = un dessin tenu sur plusieurs images), pistes visibles avec opacité, insertion et suppression d'images, enregistrement en texte. Pas encore branché : remplacera AnimationClip + FrameStore (images aplaties).
+- Reste : un PNG par cellule sur disque, cache de lecture, pelure d'oignon, export GIF / PNG / MP4 depuis la grille, nouvel écran d'animation (l'actuel sera supprimé).
