@@ -52,6 +52,7 @@ public class ProjectSetupActivity extends Activity {
         TextView labelFormat = findViewById(R.id.labelFormat);
         LinearLayout pagesBlock = findViewById(R.id.pagesBlock);
         editName = findViewById(R.id.editName);
+        editName.setHint("Sans titre (facultatif)");
         editPages = findViewById(R.id.editPages);
         editWidth = findViewById(R.id.editWidth);
         editHeight = findViewById(R.id.editHeight);
@@ -163,13 +164,14 @@ public class ProjectSetupActivity extends Activity {
     private void onCreateClicked() {
         String name = editName.getText().toString().trim();
         String folder = ProjectStore.sanitize(name);
-        if (name.isEmpty() || folder.isEmpty()) {
-            editName.setError(getString(R.string.err_name_required));
-            editName.requestFocus();
-            return;
-        }
 
         String type = animation ? Project.TYPE_ANIMATION : (oneShot ? Project.TYPE_MANGA_ONESHOT : Project.TYPE_ILLUSTRATION);
+        if (name.isEmpty() || folder.isEmpty()) {
+            int n = 1;
+            while (store.nameExists(type, "Sans titre " + n)) n++;
+            name = "Sans titre " + n;
+            folder = ProjectStore.sanitize(name);
+        }
         if (store.nameExists(type, name)) {
             editName.setError(getString(R.string.err_name_exists));
             editName.requestFocus();
