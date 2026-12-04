@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
         emptyText = findViewById(R.id.emptyText);
 
         View.OnClickListener openCreate = v ->
-                startActivity(new Intent(MainActivity.this, CreateTypeActivity.class));
+                startActivity(new Intent(MainActivity.this, NewCanvasActivity.class));
         addButton.setOnClickListener(openCreate);
         fabAdd.setOnClickListener(openCreate);
         findViewById(R.id.navNew).setOnClickListener(openCreate);
