@@ -64,6 +64,15 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, CreateTypeActivity.class));
         addButton.setOnClickListener(openCreate);
         fabAdd.setOnClickListener(openCreate);
+        findViewById(R.id.navNew).setOnClickListener(openCreate);
+        findViewById(R.id.scAnim).setOnClickListener(openCreate);
+        findViewById(R.id.navTuto).setOnClickListener(v -> startActivity(new Intent(MainActivity.this, TutorialActivity.class)));
+        findViewById(R.id.scManga).setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MangaModeActivity.class)));
+        findViewById(R.id.scIllu).setOnClickListener(v -> {
+            Intent i = new Intent(MainActivity.this, ProjectSetupActivity.class);
+            i.putExtra(ProjectSetupActivity.EXTRA_KIND, ProjectSetupActivity.KIND_ILLUSTRATION);
+            startActivity(i);
+        });
     }
 
     @Override
@@ -199,7 +208,7 @@ public class MainActivity extends Activity {
         addButton.setVisibility(empty ? View.VISIBLE : View.GONE);
         emptyText.setVisibility(empty ? View.VISIBLE : View.GONE);
         projectScroll.setVisibility(empty ? View.GONE : View.VISIBLE);
-        fabAdd.setVisibility(empty ? View.GONE : View.VISIBLE);
+        fabAdd.setVisibility(View.GONE);
 
         projectList.removeAllViews();
         if (!projects.isEmpty()) {

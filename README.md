@@ -242,7 +242,7 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 ## Style : noir, blanc, transparent
 - Palette unique dans Ui.java : fond noir doux, surfaces en blanc translucide, texte blanc cassé. Pas de bleu d'accent.
 - Boutons à 3 niveaux : principal (fond blanc, texte noir, un seul par écran), secondaire (transparent, bordure blanche à 24 %), discret (texte seul).
-- Arrondis : 12 dp boutons et champs, 16 dp cartes et listes, 24 dp feuilles, pilule pour les filtres et la recherche.
+- Arrondis : discrets (4 dp max), jamais de cartes arrondies autour des œuvres ; pilule seulement pour les filtres et la recherche.
 - Couleur seulement quand elle sert : pelure d'oignon (rouge avant, bleu après) et suppression (rouge).
 - Sélection : fond blanc à 12 % + coche, jamais la couleur seule.
 - Pas d'emoji. Icônes vectorielles cohérentes. On s'inspire des autres apps, on ne copie ni leurs icônes ni leur code.
@@ -257,3 +257,7 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Ensuite : formes (ligne, rectangle, ellipse), règle et guides, export PNG / JPG.
 - Migrer vers Ui.java écran par écran : dessin, galerie, création, animation. Icônes : plus de rouge ni de jaune vifs.
 - Travail à deux avec Ashira : toujours git pull --rebase avant de pousser, et se mettre d'accord sur le style noir, blanc, transparent.
+
+## Écran de départ (atelier, 04/12/2026)
+- Raccourcis Manga / Illustration / Animation en haut, œuvres en feuilles nues (sans carte arrondie), barre du bas façon ibisPaint : Galerie, Nouveau, Tutoriels.
+- Reste : logo en trait de pinceau, vraies feuilles de papier crème, filtres, état vide.
