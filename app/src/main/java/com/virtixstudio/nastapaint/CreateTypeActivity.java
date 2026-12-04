@@ -44,6 +44,12 @@ public class CreateTypeActivity extends Activity {
         return "Vitesse : " + AnimationFormat.FPS_CHOICES[fpsIndex] + " images/s";
     }
 
+    private LinearLayout.LayoutParams mp(float d) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, (int) (48 * d));
+        p.topMargin = (int) (10 * d);
+        return p;
+    }
+
     private void showAnimationSetup() {
         fmtIndex = 0;
         fpsIndex = 1;
@@ -57,26 +63,26 @@ public class CreateTypeActivity extends Activity {
         name.setHint("Nom de l'animation");
         name.setSingleLine(true);
         name.setTextColor(0xFFFFFFFF);
-        name.setHintTextColor(0xFF888888);
-        box.addView(name);
+        name.setHintTextColor(0xFF9BA1AA); name.setBackgroundResource(R.drawable.bg_card); name.setPadding((int)(14*d),0,(int)(14*d),0);
+        box.addView(name, mp(d));
 
         final Button fmt = new Button(this);
-        fmt.setAllCaps(false);
+        fmt.setAllCaps(false); fmt.setBackgroundResource(R.drawable.bg_btn_secondary); fmt.setTextColor(0xFFE8EAED);
         fmt.setText(fmtLabel());
         fmt.setOnClickListener(v -> {
             fmtIndex = (fmtIndex + 1) % AnimationFormat.ALL.length;
             fmt.setText(fmtLabel());
         });
-        box.addView(fmt);
+        box.addView(fmt, mp(d));
 
         final Button spd = new Button(this);
-        spd.setAllCaps(false);
+        spd.setAllCaps(false); spd.setBackgroundResource(R.drawable.bg_btn_secondary); spd.setTextColor(0xFFE8EAED);
         spd.setText(fpsLabel());
         spd.setOnClickListener(v -> {
             fpsIndex = (fpsIndex + 1) % AnimationFormat.FPS_CHOICES.length;
             spd.setText(fpsLabel());
         });
-        box.addView(spd);
+        box.addView(spd, mp(d));
 
         new AlertDialog.Builder(this)
                 .setTitle("Nouvelle animation")

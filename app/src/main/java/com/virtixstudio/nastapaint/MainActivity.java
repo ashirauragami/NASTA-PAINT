@@ -120,11 +120,19 @@ public class MainActivity extends Activity {
         return out;
     }
 
+    private GradientDrawable pill(int fill, int stroke) {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(dp(24));
+        g.setColor(fill);
+        g.setStroke(dp(1), stroke);
+        return g;
+    }
+
     private void styleChips(TextView[] cs) {
         for (int i = 0; i < cs.length; i++) {
             boolean on = i == filterMode;
             GradientDrawable g = new GradientDrawable();
-            g.setCornerRadius(dp(20));
+            g.setCornerRadius(dp(24));
             g.setColor(on ? 0xFF4C8DF6 : 0xFF1C1E23);
             g.setStroke(dp(1), on ? 0xFF4C8DF6 : 0xFF34383F);
             cs[i].setBackground(g);
@@ -141,8 +149,8 @@ public class MainActivity extends Activity {
         ed.setTextColor(0xFFFFFFFF);
         ed.setTextSize(14);
         ed.setSingleLine(true);
-        ed.setBackgroundResource(R.drawable.bg_card);
-        ed.setPadding(dp(14), dp(8), dp(14), dp(8));
+        ed.setBackground(pill(0xFF1C1E23, 0xFF34383F)); ed.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        ed.setPadding(dp(18), 0, dp(18), 0);
         ed.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int n) {}
             public void onTextChanged(CharSequence s, int a, int b, int n) {}
@@ -151,7 +159,7 @@ public class MainActivity extends Activity {
                 refresh();
             }
         });
-        bar.addView(ed, new LinearLayout.LayoutParams(-1, -2));
+        bar.addView(ed, new LinearLayout.LayoutParams(-1, dp(44)));
         LinearLayout chips = new LinearLayout(this);
         String[] names = {"Tout", "Manga", "Illustration"};
         final TextView[] cs = new TextView[3];
@@ -160,7 +168,7 @@ public class MainActivity extends Activity {
             TextView chip = new TextView(this);
             chip.setText(names[i]);
             chip.setTextSize(13);
-            chip.setPadding(dp(14), dp(6), dp(14), dp(6));
+            chip.setPadding(dp(16), dp(8), dp(16), dp(8));
             chip.setOnClickListener(v -> {
                 filterMode = mode;
                 styleChips(cs);
