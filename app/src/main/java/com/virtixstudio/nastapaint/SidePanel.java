@@ -133,6 +133,10 @@ public class SidePanel {
                 }).start();
     }
 
+    public boolean isOpen() {
+        return open;
+    }
+
     public boolean closeIfOpen() {
         if (open) {
             close();

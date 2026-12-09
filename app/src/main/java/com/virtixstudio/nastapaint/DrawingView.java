@@ -1160,6 +1160,10 @@ public class DrawingView extends View {
     // COMPOSITION ET RENDU
     // =========================================================
 
+    public Bitmap exportBitmap() {
+        return renderComposite();
+    }
+
     private Bitmap renderComposite() {
         Bitmap result = Bitmap.createBitmap(
                 pageW,
