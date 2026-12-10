@@ -1637,6 +1637,25 @@ storePair(event, skipIndex);
         return m;
     }
 
+    /** Trace des points ecran avec le pinceau actuel (sans stabilisateur). */
+    public boolean strokeFromPoints(float[] xy) {
+        if (current != null || xy.length < 2) {
+            return false;
+        }
+        float k = stabK;
+        stabK = 1f;
+        startStroke(xy[0], xy[1]);
+        boolean ok = current != null;
+        if (ok) {
+            for (int i = 2; i + 1 < xy.length; i += 2) {
+                addPoint(xy[i], xy[i + 1]);
+            }
+            commitStroke();
+        }
+        stabK = k;
+        return ok;
+    }
+
     private void cancelStroke() {
         current = null;
         invalidate();
