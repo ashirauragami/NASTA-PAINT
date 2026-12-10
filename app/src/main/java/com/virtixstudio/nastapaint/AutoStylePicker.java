@@ -35,16 +35,17 @@ final class AutoStylePicker {
     static void show(final Activity a, final Listener l) {
         final float d = a.getResources().getDisplayMetrics().density;
         final TraceAlgorithm.Mode[] modes = {
-            TraceAlgorithm.Mode.MANGA, TraceAlgorithm.Mode.SKETCH, TraceAlgorithm.Mode.FINISHED};
-        final String[] names = {"Manga", "Croquis", "Dessin fini"};
+            TraceAlgorithm.Mode.MANGA, TraceAlgorithm.Mode.SKETCH, TraceAlgorithm.Mode.FINISHED, TraceAlgorithm.Mode.ILLUSTRATION};
+        final String[] names = {"Manga", "Croquis", "Dessin fini", "Illustration"};
         final String[] infos = {
             "Noir et blanc, ombres hachurées",
             "Traits légers, hachures fines",
-            "Couleurs, ombres et contours"};
+            "Couleurs, ombres et contours",
+            "Photo en style manga ou fan art, couleurs réinterprétées"};
         final int[] icons = {
-            R.drawable.ic_style_manga, R.drawable.ic_style_sketch, R.drawable.ic_style_finished};
+            R.drawable.ic_style_manga, R.drawable.ic_style_sketch, R.drawable.ic_style_finished, R.drawable.ic_style_finished};
         final int[] sel = {0};
-        final LinearLayout[] cards = new LinearLayout[3];
+        final LinearLayout[] cards = new LinearLayout[4];
 
         LinearLayout root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -56,7 +57,7 @@ final class AutoStylePicker {
         info.setText(infos[0]);
 
         LinearLayout row = new LinearLayout(a);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             final int k = i;
             LinearLayout card = new LinearLayout(a);
             card.setOrientation(LinearLayout.VERTICAL);

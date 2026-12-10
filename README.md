@@ -324,3 +324,8 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 
 ## Netteté AutoTracer (11/12/2026)
 - TracePrep.java : étirement du contraste (2 % / 98 %) + accentuation (unsharp mask) avant le flou et le Sobel. Réglage TracePrep.force (0 = off, 1 = normal, 2 = fort), pas encore dans le menu. Reste : à tester sur images floues et photos nettes, curseur Netteté dans le menu dessin auto.
+
+## Mode Illustration (11/12/2026)
+- IllustrationFx.java : photo réduite à 320 px, lissage qui garde les contours (2 passes), teintes par pas de 15°, saturation +30 %, ombres en 3 à 5 paliers selon la force (cel shading). Couleurs réinterprétées, pas fidèles à la photo.
+- TraceAlgorithm.Mode.ILLUSTRATION : aplats (5 à 10 couleurs), encre (coarse), ombres hachurées, un calque par passe. 4e carte dans AutoStylePicker (icône de Dessin fini réutilisée).
+- Reste : tester sur portraits et paysages, icône dédiée, variantes Manga N&B / Fan art couleur, vérifier que 4 cartes tiennent à l'écran.

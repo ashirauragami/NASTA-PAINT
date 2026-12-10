@@ -6,7 +6,7 @@ import java.util.ArrayList;
 /** Modes du dessin automatique. Un seul point d'entree : run(). */
 final class TraceAlgorithm {
 
-    enum Mode { LINES, FILLS, FILLS_LINES, COMPLEX, MANGA, SKETCH, FINISHED }
+    enum Mode { LINES, FILLS, FILLS_LINES, COMPLEX, MANGA, SKETCH, FINISHED, ILLUSTRATION }
 
     /** Force du dessin auto : 1 (léger) à 10 (très détaillé). */
     static int strength = 5;
@@ -40,6 +40,12 @@ final class TraceAlgorithm {
             out.addAll(tag(coarse(src, pw, ph, lineColor, lineWidth * 1.6f), "Contours larges"));
             out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 7, 70f), "Ombres"));
             out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 5, 35f), "Ombres"));
+        }
+        if (m == Mode.ILLUSTRATION) {
+            Bitmap st = IllustrationFx.stylize(src, s);
+            out.addAll(tag(AutoTracer.fills(st, pw, ph, 5 + (s + 1) / 2), "Aplats"));
+            out.addAll(tag(coarse(st, pw, ph, lineColor, lineWidth * 1.3f), "Encre"));
+            out.addAll(tag(hatch(st, pw, ph, lineColor, lineWidth * 0.4f, Math.max(4, 11 - s), 10f * s), "Ombres"));
         }
         return out;
     }
