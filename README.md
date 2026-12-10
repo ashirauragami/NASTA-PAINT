@@ -297,3 +297,11 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - À vérifier sur téléphone : curseurs, bande d'images, boutons + / lecture / menu.
 - Panneau latéral : Enregistrer sur le téléphone + Retour ; le bouton retour d'Android ouvre le panneau, seul Retour du panneau quitte (fait, à tester)
 - Soleil réécrit : disque dégradé + couronne + rayons, 3 couches d'ombrage (propre, portée, lumière rasante) calculées en basse résolution dans un thread (fait, à tester)
+
+## Nouveautés (décembre 2026)
+
+- **Couleurs plus fidèles** : jusqu'à 24 couleurs réelles, analyse à 1600 px
+- **Crayon physique** : activable, distance, inclinaison, taille et pointe réglables
+- **Constellation** : poser des étoiles, les relier, valider avec son pinceau
+- **Couleurs automatiques** : peindre avec les couleurs de l'image
+- **Écran de dessin** : la barre d'outils ne chevauche plus les curseurs
