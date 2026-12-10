@@ -670,13 +670,22 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (sidePanel != null && sidePanel.closeIfOpen()) {
+        if (sidePanel != null && sidePanel.isOpen()) {
             return;
         }
         if (importer != null && importer.isActive()) {
             importer.cancel();
             return;
         }
+        if (sidePanel != null) {
+            sidePanel.open();
+            return;
+        }
+        quitWorkspace();
+    }
+
+    /** Seule sortie de l'espace de travail : bouton Retour du panneau latéral. */
+    private void quitWorkspace() {
         persist(true);
         super.onBackPressed();
     }
@@ -1007,6 +1016,8 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
+        sidePanel.addItem(R.drawable.ic_p_save, "Enregistrer sur le téléphone", () -> PhoneSaver.save(this, drawingView.exportBitmap(), "NASTA-PAINT"));
+        sidePanel.addItem(R.drawable.ic_p_retour, "Retour", () -> quitWorkspace());
 
         final View edge = findViewById(R.id.edgeSwipe);
         final float threshold = dp(48);

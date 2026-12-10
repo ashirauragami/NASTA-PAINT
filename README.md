@@ -295,3 +295,5 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Export PNG (fond transparent), JPG.
 - Sauvegarde automatique et récupération après fermeture.
 - À vérifier sur téléphone : curseurs, bande d'images, boutons + / lecture / menu.
+- Panneau latéral : Enregistrer sur le téléphone + Retour ; le bouton retour d'Android ouvre le panneau, seul Retour du panneau quitte (fait, à tester)
+- Soleil réécrit : disque dégradé + couronne + rayons, 3 couches d'ombrage (propre, portée, lumière rasante) calculées en basse résolution dans un thread (fait, à tester)
