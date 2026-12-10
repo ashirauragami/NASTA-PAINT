@@ -222,14 +222,14 @@
             </LinearLayout>
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:orientation="vertical" android:background="#E60B0B0C" android:clickable="true" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="4dp" android:paddingBottom="4dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:gravity="center_vertical" android:orientation="horizontal">
                 <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_size" android:contentDescription="Taille" />
                 <TextView android:id="@+id/textSize" android:layout_width="52dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="#F5F5F5" android:textSize="12sp" />
                 <Button android:id="@+id/btnSizeDown" style="@style/BtnTool" android:layout_width="32dp" android:layout_height="32dp" android:minWidth="0dp" android:layout_marginStart="8dp" android:background="@drawable/bg_btn_round" android:padding="0dp" android:text="−" android:textSize="18sp" />
                 <SeekBar android:id="@+id/seekSize" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:max="79" android:maxHeight="12dp" android:progressDrawable="@drawable/track_size" android:thumb="@drawable/thumb_round" android:thumbTint="#FFFFFF" android:thumbTintMode="multiply" android:splitTrack="false" android:paddingStart="12dp" android:paddingEnd="12dp" />
                 <Button android:id="@+id/btnSizeUp" style="@style/BtnTool" android:layout_width="32dp" android:layout_height="32dp" android:minWidth="0dp" android:background="@drawable/bg_btn_round" android:padding="0dp" android:text="+" android:textSize="18sp" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:gravity="center_vertical" android:orientation="horizontal">
                 <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_opacity" android:contentDescription="Opacité" />
                 <TextView android:id="@+id/textOpacity" android:layout_width="52dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="#F5F5F5" android:textSize="12sp" />
                 <Button android:id="@+id/btnOpDown" style="@style/BtnTool" android:layout_width="32dp" android:layout_height="32dp" android:minWidth="0dp" android:layout_marginStart="8dp" android:background="@drawable/bg_btn_round" android:padding="0dp" android:text="−" android:textSize="18sp" />
@@ -445,8 +445,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:id="@+id/bottomBar"
-        android:layout_marginTop="-56dp"
-        android:background="@android:color/transparent"
+        android:background="#E60B0B0C"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="6dp"

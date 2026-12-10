@@ -461,21 +461,52 @@ public class DrawingView extends View {
     private float tipX, tipY;
     private boolean tipOn;
     private final Paint tipPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path penShape = new android.graphics.Path();
+    private float penLean, penLastX;
+
+    private void penPart(Canvas c, int col, float... p) {
+        penShape.rewind();
+        penShape.moveTo(p[0], p[1]);
+        for (int i = 2; i < p.length; i += 2) {
+            penShape.lineTo(p[i], p[i + 1]);
+        }
+        penShape.close();
+        tipPaint.setColor(col);
+        c.drawPath(penShape, tipPaint);
+    }
+
+    /** Vrai crayon : la mine est sur le point dessine, le corps descend vers le doigt. */
     private void drawTip(Canvas c) {
-        if (!tipOn || penLen <= 0f) { return; }
+        if (!tipOn || penLen <= 0f) { penLastX = Float.NaN; penLean = 0f; return; }
         float y = tipY - penLen;
-        float r = Math.max(4f, matrix.mapRadius(size * 0.5f));
+        float dx = Float.isNaN(penLastX) ? 0f : tipX - penLastX;
+        penLastX = tipX;
+        penLean += (Math.max(-14f, Math.min(14f, dx * 0.7f)) - penLean) * 0.2f;
+        float r = Math.max(3f, matrix.mapRadius(size * 0.5f));
         tipPaint.setStyle(Paint.Style.STROKE);
         tipPaint.setStrokeWidth(2f);
-        tipPaint.setColor(0x66FFFFFF);
-        c.drawLine(tipX, tipY, tipX, y, tipPaint);
-        tipPaint.setStyle(Paint.Style.FILL);
-        tipPaint.setColor((color & 0x00FFFFFF) | 0xAA000000);
+        tipPaint.setColor(0x99888888);
         c.drawCircle(tipX, y, r, tipPaint);
-        tipPaint.setStyle(Paint.Style.STROKE);
-        tipPaint.setColor(0x99FFFFFF);
-        c.drawCircle(tipX, y, r + 2f, tipPaint);
+        tipPaint.setStyle(Paint.Style.FILL);
+        float u = getResources().getDisplayMetrics().density;
+        c.save();
+        c.translate(tipX, y);
+        c.rotate(penLean - 28f);
+        c.scale(u, u);
+        penPart(c, 0x33000000, 3, 4, 17, 28, 17, 160, 3, 160);
+        penPart(c, 0xFFE8C08A, 0, 0, 9, 26, -9, 26);
+        penPart(c, 0xFFC99A62, 0, 0, 9, 26, 3, 23);
+        penPart(c, 0xFF000000 | color, 0, 0, 3.2f, 9, -3.2f, 9);
+        penPart(c, 0xFFFFD23F, -9, 26, -3, 23, -3, 132, -9, 132);
+        penPart(c, 0xFFF2B21B, -3, 23, 3, 23, 3, 132, -3, 132);
+        penPart(c, 0xFFC98A0C, 3, 23, 9, 26, 9, 132, 3, 132);
+        penPart(c, 0xFFB9BEC6, -9, 132, 9, 132, 9, 146, -9, 146);
+        penPart(c, 0xFF80868F, -9, 136, 9, 136, 9, 138, -9, 138);
+        penPart(c, 0xFF80868F, -9, 141, 9, 141, 9, 143, -9, 143);
+        penPart(c, 0xFFE9808F, -9, 146, 9, 146, 9, 156, 5, 160, -5, 160, -9, 156);
+        c.restore();
     }
+
     private final Runnable pipetteRun = () -> {
         if (this.mode != MODE_DRAW) { return; }
         cancelStroke();

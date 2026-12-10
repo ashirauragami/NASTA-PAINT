@@ -118,32 +118,6 @@ public class WorkspaceActivity extends Activity {
         findViewById(R.id.symBtn).setOnClickListener(v -> { boolean on = !drawingView.symmetry; drawingView.setSymmetry(on); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Symétrie activée" : "Symétrie désactivée", Toast.LENGTH_SHORT).show(); });
         findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); b.setVisibility(b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); });
         findViewById(R.id.penBtn).setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Crayon (pointe décalée)").setItems(new String[]{"Désactivé", "Court", "Moyen", "Long", "Très long", "Pipette appui long on/off"}, (d, i) -> { if (i == 5) { drawingView.pipetteOn = !drawingView.pipetteOn; } else { drawingView.setPen(i * 45 * getResources().getDisplayMetrics().density); } }).show());
-        {
-            View penBtn = findViewById(R.id.btnPen);
-            View dv = findViewById(R.id.drawingView);
-            if (penBtn != null && dv != null
-                    && penBtn.getParent() instanceof android.widget.LinearLayout
-                    && dv.getParent() instanceof android.widget.FrameLayout) {
-                android.widget.LinearLayout bar = (android.widget.LinearLayout) penBtn.getParent();
-                android.widget.FrameLayout host = (android.widget.FrameLayout) dv.getParent();
-                float dd = getResources().getDisplayMetrics().density;
-                ((android.view.ViewGroup) bar.getParent()).removeView(bar);
-                bar.setBackgroundColor(0x00000000);
-                bar.setPadding(0, 0, 0, 0);
-                for (int i = 0; i < bar.getChildCount(); i++) {
-                    android.widget.LinearLayout.LayoutParams cl = new android.widget.LinearLayout.LayoutParams(
-                            Math.round(44 * dd), Math.round(40 * dd));
-                    cl.setMargins(Math.round(3 * dd), 0, Math.round(3 * dd), 0);
-                    bar.getChildAt(i).setLayoutParams(cl);
-                }
-                android.widget.FrameLayout.LayoutParams bl = new android.widget.FrameLayout.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                        android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                        android.view.Gravity.START | android.view.Gravity.BOTTOM);
-                bl.setMargins(Math.round(8 * dd), 0, 0, Math.round(10 * dd));
-                host.addView(bar, bl);
-            }
-        }
         textTitle = findViewById(R.id.textTitle);
         textPage = findViewById(R.id.textPage);
         textSize = findViewById(R.id.textSize);
