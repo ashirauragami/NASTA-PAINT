@@ -278,6 +278,39 @@ public class ImageImporter {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         overlay = root;
+
+        final Button[] mb = new Button[3];
+        final String[] mn = {"Vue", "Perspective", "Étirer"};
+        final String[] mh = {"Glisse pour déplacer · coins : taille · rond du haut : rotation",
+                "Perspective : glisse chacun des 4 coins", "Étirer : glisse un milieu de côté"};
+        LinearLayout modes = new LinearLayout(activity);
+        modes.setOrientation(LinearLayout.HORIZONTAL);
+        modes.setGravity(Gravity.CENTER);
+        modes.setPadding(dp(8), dp(4), dp(8), dp(4));
+        for (int i = 0; i < 3; i++) {
+            final int mi = i;
+            mb[i] = barButton(mn[i], true);
+            mb[i].setTextSize(13f);
+            mb[i].setAlpha(i == 0 ? 1f : 0.5f);
+            mb[i].setOnClickListener(v -> {
+                transformView.setMode(mi);
+                for (int k = 0; k < 3; k++) {
+                    mb[k].setAlpha(k == mi ? 1f : 0.5f);
+                }
+                hint.setText(mh[mi]);
+                hint.setVisibility(View.VISIBLE);
+                hint.postDelayed(() -> hint.setVisibility(View.GONE), 3500L);
+            });
+            LinearLayout.LayoutParams lm = new LinearLayout.LayoutParams(0, dp(40), 1f);
+            lm.setMargins(dp(4), 0, dp(4), 0);
+            modes.addView(mb[i], lm);
+        }
+        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM);
+        mlp.bottomMargin = dp(66);
+        root.addView(modes, mlp);
     }
 
     private void confirm() {
@@ -337,6 +370,7 @@ public class ImageImporter {
         private final Matrix inv = new Matrix();
         private final Matrix tmp = new Matrix();
         private final float[] corner = new float[8];
+        int mode = 0; float sw = 1f, sh = 1f; float[] pq = null; int dragQ = -1, dragE = -1;
         private final float[] one = new float[2];
         private final float[] vals = new float[9];
         private final int[] locA = new int[2];
@@ -424,7 +458,7 @@ public class ImageImporter {
         private void imageToPage(Matrix m) {
             m.reset();
             m.postTranslate(-bw / 2f, -bh / 2f);
-            m.postScale(scale, scale);
+            m.postScale(scale * sw, scale * sh);
             m.postRotate(angle);
             m.postTranslate(cx, cy);
         }
@@ -434,6 +468,7 @@ public class ImageImporter {
             updateMatrices();
             imageToPage(tmp);
 
+            if (pq != null) { drawPerspective(canvas); return; }
             // Partie hors page : affichée en transparence
             canvas.save();
             canvas.concat(pageToScreen);
@@ -488,6 +523,7 @@ public class ImageImporter {
             for (int i = 0; i < 4; i++) {
                 drawHandle(canvas, corner[2 * i], corner[2 * i + 1], hr);
             }
+            if (mode == 2) { for (int i = 0; i < 4; i++) { int j = (i + 1) % 4; drawHandle(canvas, (corner[2 * i] + corner[2 * j]) / 2f, (corner[2 * i + 1] + corner[2 * j + 1]) / 2f, hr); } }
             drawHandle(canvas, rotX, rotY, hr);
         }
 
@@ -583,6 +619,8 @@ public class ImageImporter {
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
+            if (pq != null) { return touchPerspective(e); }
+            if (mode == 2 && touchStretch(e)) { return true; }
             int pc9 = e.getPointerCount();
             int am9 = e.getActionMasked();
             if (pc9 >= 3) {
@@ -673,10 +711,158 @@ public class ImageImporter {
         }
 
         /** Dessine l'image à sa position finale dans un bitmap de la taille de la page. */
+        void setMode(int m) {
+            if (m == mode) {
+                return;
+            }
+            if (m == 1) {
+                imageToPage(tmp);
+                pq = new float[]{0f, 0f, bw, 0f, bw, bh, 0f, bh};
+                tmp.mapPoints(pq);
+            } else {
+                pq = null;
+            }
+            dragQ = -1;
+            dragE = -1;
+            mode = m;
+            invalidate();
+        }
+
+        private Matrix quadMatrix() {
+            Matrix pm = new Matrix();
+            pm.setPolyToPoly(new float[]{0f, 0f, bw, 0f, bw, bh, 0f, bh}, 0, pq, 0, 4);
+            return pm;
+        }
+
+        private void drawMesh(Canvas c, Matrix pm, int alpha) {
+            final int n = 16;
+            float[] v = new float[(n + 1) * (n + 1) * 2];
+            int k = 0;
+            for (int iy = 0; iy <= n; iy++) {
+                for (int ix = 0; ix <= n; ix++) {
+                    v[k++] = bw * ix / n;
+                    v[k++] = bh * iy / n;
+                }
+            }
+            pm.mapPoints(v);
+            bmpPaint.setAlpha(alpha);
+            c.drawBitmapMesh(bmp, n, n, v, 0, null, 0, bmpPaint);
+        }
+
+        private void drawPerspective(Canvas c) {
+            Matrix pm = quadMatrix();
+            c.save();
+            c.concat(pageToScreen);
+            drawMesh(c, pm, 70);
+            c.restore();
+            c.save();
+            c.concat(pageToScreen);
+            c.clipRect(0f, 0f, drawing.importPageW(), drawing.importPageH());
+            drawMesh(c, pm, 255);
+            c.restore();
+            float[] s = pq.clone();
+            pageToScreen.mapPoints(s);
+            for (int i = 0; i < 4; i++) {
+                int j = (i + 1) % 4;
+                c.drawLine(s[2 * i], s[2 * i + 1], s[2 * j], s[2 * j + 1], linePaint);
+            }
+            float hr = 9f * density;
+            for (int i = 0; i < 4; i++) {
+                drawHandle(c, s[2 * i], s[2 * i + 1], hr);
+            }
+        }
+
+        private boolean touchPerspective(MotionEvent e) {
+            float x = e.getX();
+            float y = e.getY();
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_DOWN) {
+                updateMatrices();
+                float[] s = pq.clone();
+                pageToScreen.mapPoints(s);
+                float best = 28f * density;
+                dragQ = -1;
+                for (int i = 0; i < 4; i++) {
+                    float d = dist(x, y, s[2 * i], s[2 * i + 1]);
+                    if (d <= best) {
+                        best = d;
+                        dragQ = i;
+                    }
+                }
+                return true;
+            }
+            if (a == MotionEvent.ACTION_MOVE && dragQ >= 0) {
+                one[0] = x;
+                one[1] = y;
+                screenToPage.mapPoints(one);
+                pq[2 * dragQ] = one[0];
+                pq[2 * dragQ + 1] = one[1];
+                invalidate();
+                return true;
+            }
+            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                dragQ = -1;
+            }
+            return true;
+        }
+
+        private boolean touchStretch(MotionEvent e) {
+            float x = e.getX();
+            float y = e.getY();
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_DOWN) {
+                dragE = -1;
+                float best = 26f * density;
+                for (int i = 0; i < 4; i++) {
+                    int j = (i + 1) % 4;
+                    float d = dist(x, y, (corner[2 * i] + corner[2 * j]) / 2f,
+                            (corner[2 * i + 1] + corner[2 * j + 1]) / 2f);
+                    if (d <= best) {
+                        best = d;
+                        dragE = i;
+                    }
+                }
+                return dragE >= 0;
+            }
+            if (dragE < 0) {
+                return false;
+            }
+            if (a == MotionEvent.ACTION_MOVE) {
+                if (!imgToScreen.invert(inv)) {
+                    return true;
+                }
+                one[0] = x;
+                one[1] = y;
+                inv.mapPoints(one);
+                float r;
+                if (dragE == 0) {
+                    r = (bh / 2f - one[1]) / (bh / 2f);
+                } else if (dragE == 1) {
+                    r = (one[0] - bw / 2f) / (bw / 2f);
+                } else if (dragE == 2) {
+                    r = (one[1] - bh / 2f) / (bh / 2f);
+                } else {
+                    r = (bw / 2f - one[0]) / (bw / 2f);
+                }
+                if (dragE == 1 || dragE == 3) {
+                    sw = Math.max(0.1f, Math.min(10f, sw * r));
+                } else {
+                    sh = Math.max(0.1f, Math.min(10f, sh * r));
+                }
+                invalidate();
+                return true;
+            }
+            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                dragE = -1;
+            }
+            return true;
+        }
+
         Bitmap render() {
             int pw = drawing.importPageW();
             int ph = drawing.importPageH();
             Bitmap out = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
+            if (pq != null) { new Canvas(out).drawBitmap(bmp, quadMatrix(), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG)); return out; }
 
             // Réduction par paliers pour garder une image nette quand on la rétrécit
             Bitmap src = bmp;
@@ -693,8 +879,8 @@ public class ImageImporter {
                 own = true;
             }
 
-            float sx = scale * bw / src.getWidth();
-            float sy = scale * bh / src.getHeight();
+            float sx = scale * sw * bw / src.getWidth();
+            float sy = scale * sh * bh / src.getHeight();
             Matrix m = new Matrix();
             m.postTranslate(-src.getWidth() / 2f, -src.getHeight() / 2f);
             m.postScale(sx, sy);

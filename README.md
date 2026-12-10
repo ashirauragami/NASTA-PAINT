@@ -329,3 +329,7 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - IllustrationFx.java : photo réduite à 320 px, lissage qui garde les contours (2 passes), teintes par pas de 15°, saturation +30 %, ombres en 3 à 5 paliers selon la force (cel shading). Couleurs réinterprétées, pas fidèles à la photo.
 - TraceAlgorithm.Mode.ILLUSTRATION : aplats (5 à 10 couleurs), encre (coarse), ombres hachurées, un calque par passe. 4e carte dans AutoStylePicker (icône de Dessin fini réutilisée).
 - Reste : tester sur portraits et paysages, icône dédiée, variantes Manga N&B / Fan art couleur, vérifier que 4 cartes tiennent à l'écran.
+
+## Import d'image : 3 modes (11/12/2026)
+- ImageImporter : boutons Vue / Perspective / Étirer au-dessus de Annuler/Valider. Étirer : poignées au milieu des côtés (sw, sh, symétrique autour du centre). Perspective : 4 coins libres (pq), aperçu en drawBitmapMesh 16x16, rendu final en setPolyToPoly. Quitter Perspective l'annule.
+- Reste : page déplaçable (2 doigts hors de l'image), bouton Réinitialiser, flou de l'aperçu perspective sur grande image.
