@@ -52,6 +52,7 @@ public class DrawingView extends View {
         long seed;
         long seq;
         boolean twin;
+        Bitmap source; // image dont le trait prend les couleurs
         float[] pts = new float[64];
         int n;
 
@@ -1591,6 +1592,9 @@ storePair(event, skipIndex);
         current.kind = tool >= TOOL_BLUR ? tool : 0;
         current.brush = brushIndex;
         current.seed = System.nanoTime();
+        if (current.kind == 0 && !current.eraser) {
+            current.source = autoColorSource;
+        }
 
         if (!matrix.invert(inverse)) {
             current = null;
@@ -1634,6 +1638,7 @@ storePair(event, skipIndex);
         for (int i = 0; i + 1 < s.n; i += 2) { m.pts[i] = pageW - s.pts[i]; m.pts[i + 1] = s.pts[i + 1]; }
         m.n = s.n;
         m.twin = true;
+        m.source = s.source;
         return m;
     }
 
@@ -1726,7 +1731,45 @@ storePair(event, skipIndex);
         }
     }
 
+    private Bitmap autoColorSource;
+    private final Paint sourcePaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+
+    /** Active ou coupe les couleurs automatiques ; renvoie le nouvel etat. */
+    public boolean toggleAutoColor() {
+        if (autoColorSource != null) {
+            autoColorSource = null;
+            return false;
+        }
+        try {
+            autoColorSource = renderComposite();
+        } catch (OutOfMemoryError e) {
+            return false;
+        }
+        addLayer("Couleurs auto");
+        return true;
+    }
+
     private void drawStroke(Canvas canvas, Stroke stroke) {
+        if (stroke.source == null || stroke.n < 2) {
+            drawPlainStroke(canvas, stroke);
+            return;
+        }
+        float left = stroke.pts[0], top = stroke.pts[1], right = left, bottom = top;
+        for (int i = 2; i + 1 < stroke.n; i += 2) {
+            left = Math.min(left, stroke.pts[i]);
+            right = Math.max(right, stroke.pts[i]);
+            top = Math.min(top, stroke.pts[i + 1]);
+            bottom = Math.max(bottom, stroke.pts[i + 1]);
+        }
+        float m = stroke.width * 3f + 4f;
+        int save = canvas.saveLayer(new android.graphics.RectF(left - m, top - m, right + m, bottom + m), null);
+        drawPlainStroke(canvas, stroke);
+        sourcePaint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN));
+        canvas.drawBitmap(stroke.source, 0, 0, sourcePaint);
+        canvas.restoreToCount(save);
+    }
+
+    private void drawPlainStroke(Canvas canvas, Stroke stroke) {
         if (stroke.kind >= TOOL_BLUR) { drawSpecialPreview(canvas, stroke); return; }
         if (stroke.brush >= 0 && !stroke.clear && stroke.n >= 2) {
             drawBrushStroke(canvas, stroke);

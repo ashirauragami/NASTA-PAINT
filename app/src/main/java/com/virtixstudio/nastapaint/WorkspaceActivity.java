@@ -116,6 +116,21 @@ public class WorkspaceActivity extends Activity {
         drawingView = findViewById(R.id.drawingView);
         findViewById(R.id.stabBtn).setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Stabilisateur").setItems(new String[]{"Désactivé", "1 (léger)", "2", "3", "4 (fort)"}, (d, i) -> drawingView.setStabilizer(i)).show());
         ConstellationView.attach(this, drawingView);
+        {
+            android.widget.LinearLayout strip = findViewById(R.id.topStrip);
+            int side = Math.round(36 * getResources().getDisplayMetrics().density);
+            android.widget.ImageButton auto = new android.widget.ImageButton(this);
+            auto.setImageResource(android.R.drawable.ic_menu_gallery);
+            auto.setBackgroundResource(R.drawable.bg_btn_round);
+            auto.setContentDescription("Couleurs automatiques");
+            auto.setAlpha(0.6f);
+            auto.setOnClickListener(v -> {
+                boolean on = drawingView.toggleAutoColor();
+                v.setAlpha(on ? 1f : 0.6f);
+                Toast.makeText(this, on ? "Couleurs auto : peins sur le nouveau calque" : "Couleurs auto coup\u00e9es", Toast.LENGTH_SHORT).show();
+            });
+            strip.addView(auto, new android.widget.LinearLayout.LayoutParams(side, side));
+        }
         findViewById(R.id.symBtn).setOnClickListener(v -> { boolean on = !drawingView.symmetry; drawingView.setSymmetry(on); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Symétrie activée" : "Symétrie désactivée", Toast.LENGTH_SHORT).show(); });
         findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); b.setVisibility(b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); });
         setupPen();
