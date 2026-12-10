@@ -748,13 +748,22 @@ public class WorkspaceActivity extends Activity {
             public void onStyle(TraceAlgorithm.Mode mode, int force) {
                 drawingView.setAutoMode(mode);
                 TraceAlgorithm.strength = force;
-                autoSpeedAsk();
+                autoSharpAsk();
             }
 
             public void onClassic() {
                 autoClassicAsk();
             }
         });
+    }
+
+    private void autoSharpAsk() {
+        new AlertDialog.Builder(this).setTitle("Netteté")
+                .setItems(new String[]{"Désactivée", "Normale (image floue)", "Forte"}, (d, k) -> {
+                    TracePrep.force = k;
+                    autoSpeedAsk();
+                })
+                .show();
     }
 
     private void autoSpeedAsk() {

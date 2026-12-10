@@ -305,6 +305,17 @@ public class ImageImporter {
             lm.setMargins(dp(4), 0, dp(4), 0);
             modes.addView(mb[i], lm);
         }
+        Button rs = barButton("↺", true);
+        rs.setTextSize(13f);
+        rs.setOnClickListener(v -> {
+            transformView.resetAll();
+            for (int k = 0; k < 3; k++) {
+                mb[k].setAlpha(k == 0 ? 1f : 0.5f);
+            }
+        });
+        LinearLayout.LayoutParams lr = new LinearLayout.LayoutParams(dp(56), dp(40));
+        lr.setMargins(dp(4), 0, dp(4), 0);
+        modes.addView(rs, lr);
         FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -370,7 +381,8 @@ public class ImageImporter {
         private final Matrix inv = new Matrix();
         private final Matrix tmp = new Matrix();
         private final float[] corner = new float[8];
-        int mode = 0; float sw = 1f, sh = 1f; float[] pq = null; int dragQ = -1, dragE = -1;
+        int xmode = 0; float sw = 1f, sh = 1f; float[] pq = null; int dragQ = -1, dragE = -1;
+        boolean pageG, init0; float pgX, pgY, pgD, icx, icy, isc, ian;
         private final float[] one = new float[2];
         private final float[] vals = new float[9];
         private final int[] locA = new int[2];
@@ -465,6 +477,7 @@ public class ImageImporter {
 
         @Override
         protected void onDraw(Canvas canvas) {
+            if (!init0) { init0 = true; icx = cx; icy = cy; isc = scale; ian = angle; }
             updateMatrices();
             imageToPage(tmp);
 
@@ -523,7 +536,7 @@ public class ImageImporter {
             for (int i = 0; i < 4; i++) {
                 drawHandle(canvas, corner[2 * i], corner[2 * i + 1], hr);
             }
-            if (mode == 2) { for (int i = 0; i < 4; i++) { int j = (i + 1) % 4; drawHandle(canvas, (corner[2 * i] + corner[2 * j]) / 2f, (corner[2 * i + 1] + corner[2 * j + 1]) / 2f, hr); } }
+            if (xmode == 2) { for (int i = 0; i < 4; i++) { int j = (i + 1) % 4; drawHandle(canvas, (corner[2 * i] + corner[2 * j]) / 2f, (corner[2 * i + 1] + corner[2 * j + 1]) / 2f, hr); } }
             drawHandle(canvas, rotX, rotY, hr);
         }
 
@@ -619,8 +632,9 @@ public class ImageImporter {
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
+            if (touchPage(e)) { return true; }
             if (pq != null) { return touchPerspective(e); }
-            if (mode == 2 && touchStretch(e)) { return true; }
+            if (xmode == 2 && touchStretch(e)) { return true; }
             int pc9 = e.getPointerCount();
             int am9 = e.getActionMasked();
             if (pc9 >= 3) {
@@ -712,7 +726,7 @@ public class ImageImporter {
 
         /** Dessine l'image à sa position finale dans un bitmap de la taille de la page. */
         void setMode(int m) {
-            if (m == mode) {
+            if (m == xmode) {
                 return;
             }
             if (m == 1) {
@@ -724,7 +738,7 @@ public class ImageImporter {
             }
             dragQ = -1;
             dragE = -1;
-            mode = m;
+            xmode = m;
             invalidate();
         }
 
@@ -856,6 +870,60 @@ public class ImageImporter {
                 dragE = -1;
             }
             return true;
+        }
+
+        private boolean touchPage(MotionEvent e) {
+            int a = e.getActionMasked();
+            int pc = e.getPointerCount();
+            if (pageG) {
+                if (pc != 2 || a == MotionEvent.ACTION_POINTER_UP
+                        || a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                    pageG = false;
+                    return pc == 2 && a == MotionEvent.ACTION_POINTER_UP;
+                }
+                if (a == MotionEvent.ACTION_MOVE) {
+                    float fx = (e.getX(0) + e.getX(1)) / 2f;
+                    float fy = (e.getY(0) + e.getY(1)) / 2f;
+                    float d = Math.max(1f, dist(e.getX(0), e.getY(0), e.getX(1), e.getY(1)));
+                    updateMatrices();
+                    drawing.panBy(fx - pgX, fy - pgY);
+                    drawing.zoomPage(d / pgD, fx - (locA[0] - locB[0]), fy - (locA[1] - locB[1]));
+                    pgX = fx;
+                    pgY = fy;
+                    pgD = d;
+                    invalidate();
+                }
+                return true;
+            }
+            if (a == MotionEvent.ACTION_POINTER_DOWN && pc == 2) {
+                boolean out = pq != null
+                        || (!inside(e.getX(0), e.getY(0)) && !inside(e.getX(1), e.getY(1)));
+                if (out) {
+                    pageG = true;
+                    mode = NONE;
+                    dragQ = -1;
+                    dragE = -1;
+                    pgX = (e.getX(0) + e.getX(1)) / 2f;
+                    pgY = (e.getY(0) + e.getY(1)) / 2f;
+                    pgD = Math.max(1f, dist(e.getX(0), e.getY(0), e.getX(1), e.getY(1)));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        void resetAll() {
+            cx = icx;
+            cy = icy;
+            scale = isc;
+            angle = ian;
+            sw = 1f;
+            sh = 1f;
+            pq = null;
+            xmode = 0;
+            dragQ = -1;
+            dragE = -1;
+            invalidate();
         }
 
         Bitmap render() {

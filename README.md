@@ -333,3 +333,8 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 ## Import d'image : 3 modes (11/12/2026)
 - ImageImporter : boutons Vue / Perspective / Étirer au-dessus de Annuler/Valider. Étirer : poignées au milieu des côtés (sw, sh, symétrique autour du centre). Perspective : 4 coins libres (pq), aperçu en drawBitmapMesh 16x16, rendu final en setPolyToPoly. Quitter Perspective l'annule.
 - Reste : page déplaçable (2 doigts hors de l'image), bouton Réinitialiser, flou de l'aperçu perspective sur grande image.
+
+## Import : page déplaçable, reset, netteté au menu (11/12/2026)
+- Import d'image : champ xmode (le champ mode existait déjà). Deux doigts hors de l'image = déplacer et zoomer la page (DrawingView.zoomPage) ; en mode Perspective deux doigts agissent toujours sur la page. Bouton ↺ = resetAll.
+- Dessin auto : question Netteté (Désactivée / Normale / Forte) avant Vitesse, règle TracePrep.force.
+- Reste : suppression d'arrière-plan (demain), icône dédiée au mode Illustration, tests sur téléphone.

@@ -668,6 +668,20 @@ public class DrawingView extends View {
         c.drawCircle(curX, curY, r9, curPaint);
     }
 
+    /** Zoome la page autour d'un point (import d'image : deux doigts hors de l'image). */
+    public void zoomPage(float f, float fx, float fy) {
+        float[] v = new float[9];
+        matrix.getValues(v);
+        float s = v[Matrix.MSCALE_X];
+        if (s <= 0f) {
+            return;
+        }
+        float ns = Math.max(0.05f, Math.min(64f, s * f));
+        float k = ns / s;
+        matrix.postScale(k, k, fx, fy);
+        invalidate();
+    }
+
     /** Déplace la page (utilisé par l'import d'image : trois doigts). */
     public void panBy(float dx, float dy) {
         matrix.postTranslate(dx, dy);
