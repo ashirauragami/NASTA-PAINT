@@ -368,32 +368,73 @@ final class MannequinTool {
         float[] waist = add(root, mv(T1, 0, 1.0f * tr, 0));
         float[] S = add(waist, mv(T2, 0, 1.3f * tr, 0));
 
-        L.add(ell(root, mv(P, .72f, 0, 0), mv(P, 0, .45f, 0), mv(P, 0, 0, .45f), 0));
-        L.add(cap(add(root, mv(T1, 0, .3f, 0)), add(waist, mv(T2, 0, .25f, 0)), .46f, .5f, 0));
-        L.add(ell(add(waist, mv(T2, 0, .55f, 0)),
-                mv(T2, .9f, 0, 0), mv(T2, 0, .7f, 0), mv(T2, 0, 0, .5f), 0));
+        // Bassin (volume carre) puis taille qui se tord
+        L.add(ell(add(root, mv(T1, 0, .12f, 0)),
+                mv(T1, .58f, 0, 0), mv(T1, 0, .40f, 0), mv(T1, 0, 0, .36f), 0));
+        L.add(cap(add(root, mv(T1, 0, .38f, 0)), add(waist, mv(T2, 0, -.06f, 0)),
+                .44f, .45f, 0));
+        // Cage thoracique en oeuf : etroite en bas, large aux epaules
+        L.add(ell(add(waist, mv(T2, 0, .28f, 0)),
+                mv(T2, .55f, 0, 0), mv(T2, 0, .40f, 0), mv(T2, 0, 0, .41f), 0));
+        L.add(ell(add(waist, mv(T2, 0, .86f, 0)),
+                mv(T2, .70f, 0, 0), mv(T2, 0, .42f, 0), mv(T2, 0, 0, .44f), 0));
 
         float[] H = mul(T2, mul(rx(q[6] * DEG), mul(ry(q[7] * DEG), rz(q[8] * DEG))));
         float[] nb = add(S, mv(T2, 0, .1f, 0));
         float[] hc = add(nb, mv(H, 0, .52f * hs, 0));
-        L.add(cap(add(S, mv(T2, 0, -.05f, 0)), add(nb, mv(H, 0, .2f, 0)), .18f, .16f, 0));
+        L.add(cap(add(S, mv(T2, 0, -.02f, 0)), add(nb, mv(H, 0, .2f, 0)), .19f, .15f, 0));
         L.add(ell(hc, mv(H, .38f * hs, 0, 0), mv(H, 0, .5f * hs, 0), mv(H, 0, 0, .45f * hs), 0));
         L.add(ell(add(hc, mv(H, 0, -.08f * hs, .46f * hs)),
                 mv(H, .07f, 0, 0), mv(H, 0, .1f, 0), mv(H, 0, 0, .07f), 3));
 
         for (int s = 1; s >= -1; s -= 2) {
             int b = s > 0 ? 9 : 13;
-            float[] sh = add(S, mv(T2, s * .95f, -.12f, 0));
+            float[] sh = add(S, mv(T2, s * .88f, -.10f, 0));
             float[] Mu = mul(T2, mul(rz(s * q[b + 1] * DEG),
                     mul(rx(-q[b] * DEG), ry(q[b + 2] * DEG))));
             float[] el = add(sh, mv(Mu, 0, -1.45f * lm, 0));
             float[] Mf = mul(Mu, rx(-q[b + 3] * DEG));
             float[] wr = add(el, mv(Mf, 0, -1.2f * lm, 0));
-            L.add(cap(sh, sh, .27f, .27f, 2));
-            L.add(cap(sh, el, .24f, .18f, 2));
-            L.add(cap(el, wr, .18f, .12f, 2));
-            L.add(ell(add(wr, mv(Mf, 0, -.4f, 0)),
-                    mv(Mf, 0, .42f, 0), mv(Mf, .17f, 0, 0), mv(Mf, 0, 0, .07f), 2));
+
+            // Trapeze, epaule (deltoide), bras, biceps, coude, avant-bras, poignet
+            L.add(cap(add(S, mv(T2, 0, .18f, 0)), add(sh, mv(T2, s * .02f, .08f, 0)),
+                    .18f, .14f, 0));
+            L.add(ell(sh, mv(Mu, .30f, 0, 0), mv(Mu, 0, .32f, 0), mv(Mu, 0, 0, .30f), 2));
+            L.add(cap(sh, el, .22f, .155f, 2));
+            L.add(ell(add(sh, mv(Mu, 0, -.62f, 0)),
+                    mv(Mu, .16f, 0, 0), mv(Mu, 0, .40f, 0), mv(Mu, 0, 0, .15f), 2));
+            L.add(cap(el, el, .155f, .155f, 2));
+            L.add(cap(el, wr, .165f, .105f, 2));
+            L.add(cap(wr, wr, .10f, .10f, 2));
+
+            // Main : paume aplatie, 4 doigts de 3 phalanges, pouce de 2
+            float[] down = mv(Mf, 0, -1, 0);
+            float[] sidev = mv(Mf, 1, 0, 0);
+            float[] fwd = mv(Mf, 0, 0, 1);
+            float[] inw = sc(sidev, -s);
+            L.add(ell(add(wr, mv(Mf, 0, -.40f, 0)),
+                    mv(Mf, .17f, 0, 0), mv(Mf, 0, .21f, 0), mv(Mf, 0, 0, .075f), 2));
+            float[] fl = {.135f, .095f, .075f};
+            float[] fr = {.045f, .038f, .032f, .026f};
+            float[] fc = {.16f, .30f, .44f};
+            for (int f = 0; f < 4; f++) {
+                float[] pt = add(wr, mv(Mf, -.12f + f * .08f, -.60f, .01f));
+                for (int k = 0; k < 3; k++) {
+                    float[] d = add(down, sc(inw, fc[k]));
+                    float n = (float) Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+                    d = sc(d, 1f / Math.max(n, 1e-4f));
+                    float[] p2 = add(pt, sc(d, fl[k]));
+                    L.add(cap(pt, p2, fr[k], fr[k + 1], 2));
+                    pt = p2;
+                }
+            }
+            float[] tb = add(add(wr, mv(Mf, s * .02f, -.26f, 0)), sc(fwd, .06f));
+            float[] td = add(add(down, sc(fwd, .85f)), sc(inw, .20f));
+            float n = (float) Math.sqrt(td[0] * td[0] + td[1] * td[1] + td[2] * td[2]);
+            td = sc(td, 1f / Math.max(n, 1e-4f));
+            float[] tm = add(tb, sc(td, .12f));
+            L.add(cap(tb, tm, .042f, .036f, 2));
+            L.add(cap(tm, add(tm, sc(add(td, sc(fwd, .35f)), .09f)), .036f, .030f, 2));
         }
 
         for (int s = 1; s >= -1; s -= 2) {
@@ -401,9 +442,9 @@ final class MannequinTool {
             float[] hip = add(root, mv(P, s * .42f, -.15f, 0));
             float[] Mt = mul(P, mul(rx(-q[b] * DEG),
                     mul(rz(s * q[b + 1] * DEG), ry(q[b + 2] * DEG))));
-            float[] kn = add(hip, mv(Mt, 0, -2.0f * lm, 0));
+            float[] kn = add(hip, mv(Mt, 0, -2.05f * lm, 0));
             float[] Ms = mul(Mt, rx(q[b + 3] * DEG));
-            float[] an = add(kn, mv(Ms, 0, -1.65f * lm, 0));
+            float[] an = add(kn, mv(Ms, 0, -1.7f * lm, 0));
             float[] dsh = mv(Ms, 0, -1, 0);
             float[] fw = mv(Ms, 0, 0, 1);
             float yaw;
@@ -418,10 +459,26 @@ final class MannequinTool {
                     mv(rx(-q[b + 4] * DEG), 0, 0, 1)[1], mv(rx(-q[b + 4] * DEG), 0, 0, 1)[2]);
             float[] side = mv(ry(yaw), 1, 0, 0);
             float[] upv = cross(fd, side);
-            L.add(cap(hip, kn, .38f, .27f, 0));
-            L.add(cap(kn, an, .27f, .16f, 0));
-            L.add(ell(add(add(an, sc(fd, .3f)), new float[]{0, -.1f, 0}),
-                    sc(fd, .55f), sc(upv, .17f), sc(side, .17f), 1));
+            // Cuisse, quadriceps, genou, tibia, mollet, cheville
+            L.add(cap(hip, kn, .36f, .245f, 0));
+            L.add(ell(add(add(hip, mv(Mt, 0, -.60f, 0)), mv(Mt, 0, 0, .04f)),
+                    mv(Mt, .20f, 0, 0), mv(Mt, 0, .46f, 0), mv(Mt, 0, 0, .19f), 0));
+            L.add(cap(kn, kn, .20f, .20f, 0));
+            L.add(cap(kn, an, .21f, .125f, 0));
+            L.add(ell(add(add(kn, mv(Ms, 0, -.45f, 0)), mv(Ms, 0, 0, -.06f)),
+                    mv(Ms, .155f, 0, 0), mv(Ms, 0, .40f, 0), mv(Ms, 0, 0, .15f), 0));
+            L.add(cap(an, an, .12f, .12f, 0));
+            // Pied : talon, cou-de-pied, orteils
+            L.add(ell(add(add(an, sc(fd, -.10f)), new float[]{0, -.13f, 0}),
+                    sc(fd, .24f), sc(upv, .15f), sc(side, .15f), 1));
+            L.add(cap(add(an, new float[]{0, -.10f, 0}),
+                    add(add(an, sc(fd, .40f)), new float[]{0, -.16f, 0}),
+                    .16f, .13f, 1));
+            L.add(cap(add(add(an, sc(fd, .38f)), new float[]{0, -.19f, 0}),
+                    add(add(an, sc(fd, .74f)), new float[]{0, -.20f, 0}),
+                    .125f, .095f, 1));
+            L.add(ell(add(add(an, sc(fd, .74f)), new float[]{0, -.20f, 0}),
+                    sc(fd, .10f), sc(upv, .085f), sc(side, .10f), 1));
         }
         return L;
     }
