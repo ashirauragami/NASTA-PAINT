@@ -117,7 +117,7 @@ public class WorkspaceActivity extends Activity {
         findViewById(R.id.stabBtn).setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Stabilisateur").setItems(new String[]{"Désactivé", "1 (léger)", "2", "3", "4 (fort)"}, (d, i) -> drawingView.setStabilizer(i)).show());
         findViewById(R.id.symBtn).setOnClickListener(v -> { boolean on = !drawingView.symmetry; drawingView.setSymmetry(on); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Symétrie activée" : "Symétrie désactivée", Toast.LENGTH_SHORT).show(); });
         findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); b.setVisibility(b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); });
-        findViewById(R.id.penBtn).setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Crayon (pointe décalée)").setItems(new String[]{"Désactivé", "Court", "Moyen", "Long", "Très long", "Pipette appui long on/off"}, (d, i) -> { if (i == 5) { drawingView.pipetteOn = !drawingView.pipetteOn; } else { drawingView.setPen(i * 45 * getResources().getDisplayMetrics().density); } }).show());
+        setupPen();
         textTitle = findViewById(R.id.textTitle);
         textPage = findViewById(R.id.textPage);
         textSize = findViewById(R.id.textSize);
@@ -1163,5 +1163,71 @@ public class WorkspaceActivity extends Activity {
                     | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                     | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
         }
+    }
+
+    private void setupPen() {
+        applyPen();
+        findViewById(R.id.penBtn).setOnClickListener(v -> showPenDialog());
+    }
+
+    private void applyPen() {
+        android.content.SharedPreferences p = getSharedPreferences("pen", MODE_PRIVATE);
+        DrawingView dv = findViewById(R.id.drawingView);
+        boolean on = p.getBoolean("on", false);
+        float dp = getResources().getDisplayMetrics().density;
+        dv.setPen(on ? p.getInt("dist", 90) * dp : 0f);
+        dv.setPenStyle(p.getInt("angle", 28), p.getInt("size", 100) / 100f, p.getInt("tip", 26));
+        dv.pipetteOn = p.getBoolean("pipette", true);
+        findViewById(R.id.penBtn).setAlpha(on ? 1f : 0.5f);
+    }
+
+    private void showPenDialog() {
+        android.content.SharedPreferences p = getSharedPreferences("pen", MODE_PRIVATE);
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, pad / 2);
+        penSwitch(box, p, "on", "Crayon physique", false);
+        penSlider(box, p, "dist", "Distance de la pointe", 30, 220, 90);
+        penSlider(box, p, "angle", "Inclinaison", 0, 60, 28);
+        penSlider(box, p, "size", "Taille du crayon (%)", 60, 150, 100);
+        penSlider(box, p, "tip", "Longueur de la pointe", 14, 48, 26);
+        penSwitch(box, p, "pipette", "Pipette par appui long", true);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(box);
+        new AlertDialog.Builder(this).setTitle("Crayon").setView(scroll)
+                .setPositiveButton("OK", null).show();
+    }
+
+    private void penSwitch(android.widget.LinearLayout box, android.content.SharedPreferences p,
+            String key, String label, boolean def) {
+        android.widget.Switch s = new android.widget.Switch(this);
+        s.setText(label);
+        s.setChecked(p.getBoolean(key, def));
+        s.setOnCheckedChangeListener((view, on) -> {
+            p.edit().putBoolean(key, on).apply();
+            applyPen();
+        });
+        box.addView(s);
+    }
+
+    private void penSlider(android.widget.LinearLayout box, android.content.SharedPreferences p,
+            String key, String label, int min, int max, int def) {
+        TextView t = new TextView(this);
+        android.widget.SeekBar bar = new android.widget.SeekBar(this);
+        bar.setMax(max - min);
+        bar.setProgress(p.getInt(key, def) - min);
+        t.setText(label + " : " + p.getInt(key, def));
+        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(android.widget.SeekBar s, int value, boolean user) {
+                p.edit().putInt(key, min + value).apply();
+                t.setText(label + " : " + (min + value));
+                applyPen();
+            }
+            public void onStartTrackingTouch(android.widget.SeekBar s) { }
+            public void onStopTrackingTouch(android.widget.SeekBar s) { }
+        });
+        box.addView(t);
+        box.addView(bar);
     }
 }

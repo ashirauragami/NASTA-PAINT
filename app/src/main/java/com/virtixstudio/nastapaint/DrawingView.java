@@ -463,6 +463,14 @@ public class DrawingView extends View {
     private final Paint tipPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final android.graphics.Path penShape = new android.graphics.Path();
     private float penLean, penLastX;
+    private float penAngle = 28f, penScale = 1f, penTip = 26f;
+
+    public void setPenStyle(float angle, float scale, float tip) {
+        penAngle = angle;
+        penScale = scale;
+        penTip = tip;
+        invalidate();
+    }
 
     private void penPart(Canvas c, int col, float... p) {
         penShape.rewind();
@@ -491,12 +499,14 @@ public class DrawingView extends View {
         float u = getResources().getDisplayMetrics().density;
         c.save();
         c.translate(tipX, y);
-        c.rotate(penLean - 28f);
-        c.scale(u, u);
-        penPart(c, 0x33000000, 3, 4, 17, 28, 17, 160, 3, 160);
-        penPart(c, 0xFFE8C08A, 0, 0, 9, 26, -9, 26);
-        penPart(c, 0xFFC99A62, 0, 0, 9, 26, 3, 23);
-        penPart(c, 0xFF000000 | color, 0, 0, 3.2f, 9, -3.2f, 9);
+        c.rotate(penLean - penAngle);
+        c.scale(u * penScale, u * penScale);
+        float t = penTip, m = t * 0.35f;
+        penPart(c, 0x33000000, 3, 4, 17, t + 2, 17, t + 134, 3, t + 134);
+        penPart(c, 0xFFE8C08A, 0, 0, 9, t, -9, t);
+        penPart(c, 0xFFC99A62, 0, 0, 9, t, 3, t - 3);
+        penPart(c, 0xFF000000 | color, 0, 0, 3.2f, m, -3.2f, m);
+        c.translate(0, t - 26);
         penPart(c, 0xFFFFD23F, -9, 26, -3, 23, -3, 132, -9, 132);
         penPart(c, 0xFFF2B21B, -3, 23, 3, 23, 3, 132, -3, 132);
         penPart(c, 0xFFC98A0C, 3, 23, 9, 26, 9, 132, 3, 132);
