@@ -32,8 +32,8 @@ public class Watermark {
         Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
         t.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         t.setTextSize(u * 1.7f);
-        t.setColor(0xDDFFFFFF);
-        t.setShadowLayer(u * 0.35f, 0, 0, 0xCC000000);
+        t.setColor(0xCC1A1A1A);
+        t.setShadowLayer(u * 0.35f, 0, 0, 0xEEFFFFFF);
         String s = "Nasta Paint ";
         float x = w - u - t.measureText(s);
         float y = h - u;
