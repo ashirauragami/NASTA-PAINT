@@ -71,6 +71,7 @@ final class AutoTracer {
             gray[i] = lum * a + 255f * (1f - a);
         }
 
+        gray = TracePrep.run(gray, w, h);
         // 2. Flou gaussien 5x5 (séparable)
         float[] b = blur(gray, w, h);
 
@@ -274,7 +275,7 @@ final class AutoTracer {
         return out.toArray();
     }
 
-    private static float[] blur(float[] src, int w, int h) {
+    static float[] blur(float[] src, int w, int h) {
         float[] tmp = new float[src.length];
         float[] dst = new float[src.length];
         for (int y = 0; y < h; y++) {

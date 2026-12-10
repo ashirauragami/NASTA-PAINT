@@ -321,3 +321,6 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - ExportDialog.java : choix origine / 2K / 4K / 8K + case Éclaircir (contraste et luminosité), ouvert par « Enregistrer sur le téléphone ». Agrandissement lissé (pas de détails en plus). OutOfMemory géré par un message.
 - Watermark dessine en place si le bitmap est modifiable (économie de mémoire en 8K).
 - Reste : netteté AutoTracer, import d'image 3 modes, suppression d'arrière-plan.
+
+## Netteté AutoTracer (11/12/2026)
+- TracePrep.java : étirement du contraste (2 % / 98 %) + accentuation (unsharp mask) avant le flou et le Sobel. Réglage TracePrep.force (0 = off, 1 = normal, 2 = fort), pas encore dans le menu. Reste : à tester sur images floues et photos nettes, curseur Netteté dans le menu dessin auto.
