@@ -627,10 +627,21 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
 
         StringBuilder sb = new StringBuilder();
         sb.append("Titre : ").append(p.title).append('\n');
-        sb.append("Type : ").append(Project.TYPE_ILLUSTRATION.equals(p.type)
-                ? "Illustration" : "Manga (one shot)").append('\n');
+        sb.append("Type : ");
+        if (Project.TYPE_ANIMATION.equals(p.type)) {
+            sb.append("Animation");
+        } else if (Project.TYPE_ILLUSTRATION.equals(p.type)) {
+            sb.append("Illustration");
+        } else {
+            sb.append("Manga (one shot)");
+        }
+        sb.append('\n');
         sb.append("Format : ").append(p.width).append(" x ").append(p.height).append(" px\n");
-        sb.append("Pages : ").append(p.pageCount).append('\n');
+        sb.append(Project.TYPE_ANIMATION.equals(p.type) ? "Images : " : "Pages : ")
+                .append(p.pageCount).append('\n');
+        if (Project.TYPE_ANIMATION.equals(p.type)) {
+            sb.append("Vitesse : ").append(p.fps).append(" images/s\n");
+        }
         sb.append("Créée le : ").append(df.format(new Date(p.createdAt))).append('\n');
         sb.append("Modifiée le : ").append(df.format(new Date(p.updatedAt))).append('\n');
         sb.append("Traits enregistrés : ").append(strokes).append('\n');
@@ -694,7 +705,16 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
 
     private String buildMeta(Project p, DateFormat df) {
         StringBuilder sb = new StringBuilder();
-        if (Project.TYPE_ILLUSTRATION.equals(p.type)) {
+        if (Project.TYPE_ANIMATION.equals(p.type)) {
+            sb.append(getString(R.string.label_animation));
+            sb.append(" · ");
+            if (p.pageCount == 1) {
+                sb.append(getString(R.string.images_one));
+            } else {
+                sb.append(getString(R.string.images_many, p.pageCount));
+            }
+            sb.append(" · ").append(p.fps).append(" i/s");
+        } else if (Project.TYPE_ILLUSTRATION.equals(p.type)) {
             sb.append(getString(R.string.label_illustration));
             sb.append(" · ").append(getString(R.string.format_info, p.width, p.height));
         } else {

@@ -17,6 +17,8 @@ import java.io.InputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -75,6 +77,118 @@ public class ProjectStore {
         return new File(projectDir(p), String.format(Locale.US, "page_%04d.png", index + 1));
     }
 
+    // =========================================================
+    // IMAGES D'ANIMATION (déplacement, copie, suppression)
+    // =========================================================
+
+    /** Index temporaire utilisé pendant les échanges de fichiers. */
+    private static final int PAGE_TEMP_INDEX = 9000;
+
+    private static String pagePrefix(int index) {
+        return String.format(Locale.US, "page_%04d", index + 1);
+    }
+
+    /** Fichiers d'une image : PNG aplati, JSON des calques et PNG des calques. */
+    private List<File> pageFiles(Project p, int index) {
+        List<File> out = new ArrayList<>();
+        File[] all = projectDir(p).listFiles();
+        if (all == null) {
+            return out;
+        }
+        String prefix = pagePrefix(index);
+        for (File f : all) {
+            String name = f.getName();
+            if (name.equals(prefix + ".png")
+                    || name.equals(prefix + "_layers.json")
+                    || (name.startsWith(prefix + "_layer_") && name.endsWith(".png"))) {
+                out.add(f);
+            }
+        }
+        return out;
+    }
+
+    /** Échange deux images sans perte de calques. */
+    public void swapPages(Project p, int a, int b) throws IOException {
+        if (a == b) {
+            return;
+        }
+        synchronized (LOCK) {
+            int tmp = PAGE_TEMP_INDEX;
+            while (!pageFiles(p, tmp).isEmpty()) {
+                tmp++;
+            }
+            renamePageFiles(p, a, tmp);
+            renamePageFiles(p, b, a);
+            renamePageFiles(p, tmp, b);
+        }
+    }
+
+    /** Insère une copie de l'image à l'index donné et décale les suivantes. */
+    public void duplicatePage(Project p, int index) throws IOException {
+        synchronized (LOCK) {
+            for (int i = p.pageCount - 1; i > index; i--) {
+                renamePageFiles(p, i, i + 1);
+            }
+            copyPageFiles(p, index, index + 1);
+        }
+    }
+
+    /** Supprime les fichiers d'une image et décale les suivantes vers le bas. */
+    public void deletePage(Project p, int index) throws IOException {
+        synchronized (LOCK) {
+            for (File f : pageFiles(p, index)) {
+                if (f.exists() && !f.delete()) {
+                    throw new IOException("Suppression de l'image impossible");
+                }
+            }
+            for (int i = index + 1; i < p.pageCount; i++) {
+                renamePageFiles(p, i, i - 1);
+            }
+        }
+    }
+
+    private void renamePageFiles(Project p, int from, int to) throws IOException {
+        List<File> files = pageFiles(p, from);
+        if (files.isEmpty()) {
+            return;
+        }
+        File dir = projectDir(p);
+        String fromPrefix = pagePrefix(from);
+        String toPrefix = pagePrefix(to);
+        File layers = null;
+        for (File f : files) {
+            String name = f.getName();
+            if (name.equals(fromPrefix + "_layers.json")) {
+                layers = f;
+                continue;
+            }
+            String suffix = name.substring(fromPrefix.length());
+            Files.move(f.toPath(), new File(dir, toPrefix + suffix).toPath(),
+                    StandardCopyOption.REPLACE_EXISTING);
+        }
+        if (layers != null) {
+            // Le JSON référence les PNG de calques : on réécrit le préfixe.
+            String text = readText(layers).replace(fromPrefix, toPrefix);
+            writeText(new File(dir, toPrefix + "_layers.json"), text);
+            Files.deleteIfExists(layers.toPath());
+        }
+    }
+
+    private void copyPageFiles(Project p, int from, int to) throws IOException {
+        File dir = projectDir(p);
+        String fromPrefix = pagePrefix(from);
+        String toPrefix = pagePrefix(to);
+        for (File f : pageFiles(p, from)) {
+            String suffix = f.getName().substring(fromPrefix.length());
+            File dest = new File(dir, toPrefix + suffix);
+            if (suffix.equals("_layers.json")) {
+                writeText(dest, readText(f).replace(fromPrefix, toPrefix));
+            } else {
+                Files.copy(f.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+    }
+
     public boolean nameExists(String type, String title) {
         String folder = sanitize(title);
         if (folder.isEmpty()) {
@@ -111,6 +225,7 @@ public class ProjectStore {
             p.createdAt = now;
             p.updatedAt = now;
             p.currentPage = 0;
+            p.ensureHolds();
             save(p);
             return p;
         }
@@ -176,6 +291,11 @@ public class ProjectStore {
             p.updatedAt = o.optLong("updatedAt", 0L);
             p.currentPage = Math.max(0, Math.min(o.optInt("currentPage", 0), p.pageCount - 1));
             p.fps = o.optInt("fps", 12);
+            p.holds = new int[p.pageCount];
+            JSONArray holds = o.optJSONArray("holds");
+            for (int i = 0; i < p.pageCount; i++) {
+                p.holds[i] = holds != null ? Math.max(1, holds.optInt(i, 1)) : 1;
+            }
             if (p.width <= 0 || p.height <= 0) {
                 return null;
             }
@@ -205,6 +325,12 @@ public class ProjectStore {
             o.put("updatedAt", p.updatedAt);
             o.put("currentPage", p.currentPage);
             o.put("fps", p.fps);
+            p.ensureHolds();
+            JSONArray holds = new JSONArray();
+            for (int i = 0; i < p.pageCount; i++) {
+                holds.put(p.holdAt(i));
+            }
+            o.put("holds", holds);
             File dir = projectDir(p);
             File tmp = new File(dir, PROJECT_FILE + ".tmp");
             writeText(tmp, o.toString());

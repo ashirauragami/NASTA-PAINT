@@ -22,11 +22,11 @@ final class TraceAlgorithm {
                                          int lineColor, float lineWidth) {
         ArrayList<ColorPass.Part> out = new ArrayList<>();
         if (m == Mode.FILLS || m == Mode.FILLS_LINES) {
-            out.addAll(AutoTracer.fills(src, pw, ph, 8));
+            out.addAll(AutoTracer.fills(src, pw, ph, 24));
         }
         int s = Math.max(1, Math.min(10, strength));
         if (m == Mode.FINISHED) {
-            out.addAll(tag(AutoTracer.fills(src, pw, ph, 4 + s), "Aplats"));
+            out.addAll(tag(AutoTracer.fills(src, pw, ph, 14 + s), "Aplats"));
         }
         if (m == Mode.MANGA || m == Mode.FINISHED) {
             out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, Math.max(3, 12 - s), 14f * s), "Ombres"));
@@ -36,7 +36,7 @@ final class TraceAlgorithm {
             out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.35f, Math.max(4, 14 - s), 5f * s), "Hachures"));
         }
         if (m == Mode.COMPLEX) {
-            out.addAll(tag(AutoTracer.fills(src, pw, ph, 12), "Aplats"));
+            out.addAll(tag(AutoTracer.fills(src, pw, ph, 24), "Aplats"));
             out.addAll(tag(coarse(src, pw, ph, lineColor, lineWidth * 1.6f), "Contours larges"));
             out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 7, 70f), "Ombres"));
             out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, 5, 35f), "Ombres"));

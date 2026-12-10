@@ -3,7 +3,7 @@ package com.virtixstudio.nastapaint;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-/** Passe aplats : K couleurs (k-means), peintes en bandes horizontales, grandes surfaces d'abord. */
+/** Passe aplats : jusqu'a K couleurs reelles de l'image, ligne par ligne, grandes surfaces d'abord. */
 final class ColorPass {
 
     static final class Part {
@@ -20,62 +20,19 @@ final class ColorPass {
     static ArrayList<Part> run(int[] px, int w, int h, float sx, float sy, int k) {
         int total = w * h;
         k = Math.max(2, Math.min(24, k));
-        int[] smp = new int[total / 5 + 1];
-        int ns = 0;
-        for (int i = 0; i < total; i += 5) {
-            if ((px[i] >>> 24) >= 16) {
-                smp[ns++] = px[i];
-            }
-        }
+        int[] pal = palette(px, w, h, k);
+        k = pal.length;
         ArrayList<Part> out = new ArrayList<>();
-        if (ns < k) {
+        if (k == 0) {
             return out;
         }
         float[] cr = new float[k];
         float[] cg = new float[k];
         float[] cb = new float[k];
-        float[] dmin = new float[ns];
-        Arrays.fill(dmin, Float.MAX_VALUE);
-        int pick = ns / 2;
         for (int c = 0; c < k; c++) {
-            cr[c] = (smp[pick] >> 16) & 255;
-            cg[c] = (smp[pick] >> 8) & 255;
-            cb[c] = smp[pick] & 255;
-            float best = -1f;
-            for (int i = 0; i < ns; i++) {
-                float d = dist(smp[i], cr[c], cg[c], cb[c]);
-                if (d < dmin[i]) {
-                    dmin[i] = d;
-                }
-                if (dmin[i] > best) {
-                    best = dmin[i];
-                    pick = i;
-                }
-            }
-        }
-        float[] sr = new float[k];
-        float[] sg = new float[k];
-        float[] sb = new float[k];
-        int[] cnt = new int[k];
-        for (int it = 0; it < 6; it++) {
-            Arrays.fill(sr, 0);
-            Arrays.fill(sg, 0);
-            Arrays.fill(sb, 0);
-            Arrays.fill(cnt, 0);
-            for (int i = 0; i < ns; i++) {
-                int c = nearest(smp[i], cr, cg, cb, k);
-                sr[c] += (smp[i] >> 16) & 255;
-                sg[c] += (smp[i] >> 8) & 255;
-                sb[c] += smp[i] & 255;
-                cnt[c]++;
-            }
-            for (int c = 0; c < k; c++) {
-                if (cnt[c] > 0) {
-                    cr[c] = sr[c] / cnt[c];
-                    cg[c] = sg[c] / cnt[c];
-                    cb[c] = sb[c] / cnt[c];
-                }
-            }
+            cr[c] = (pal[c] >> 16) & 255;
+            cg[c] = (pal[c] >> 8) & 255;
+            cb[c] = pal[c] & 255;
         }
         byte[] lab = new byte[total];
         final long[] area = new long[k];
@@ -88,20 +45,17 @@ final class ColorPass {
                 area[c]++;
             }
         }
-        int rs = Math.max(1, (int) Math.ceil(h / 400f));
-        float bw = rs * sy * 1.1f;
+        float bw = Math.max(1f, sy * 1.2f);
         Part[] parts = new Part[k];
         for (int c = 0; c < k; c++) {
             parts[c] = new Part();
             parts[c].pts = new float[256];
             parts[c].width = bw;
-            parts[c].color = 0xFF000000 | (Math.round(cr[c]) << 16)
-                    | (Math.round(cg[c]) << 8) | Math.round(cb[c]);
+            parts[c].color = pal[c];
         }
-        for (int y = 0; y < h; y += rs) {
-            int bh = Math.min(rs, h - y);
-            int row = Math.min(h - 1, y + bh / 2) * w;
-            float cy = (y + bh / 2f) * sy;
+        for (int y = 0; y < h; y++) {
+            int row = y * w;
+            float cy = (y + 0.5f) * sy;
             int x = 0;
             while (x < w) {
                 int c = lab[row + x];
@@ -137,11 +91,83 @@ final class ColorPass {
         p.pts[p.n++] = y;
     }
 
+    /** Couleurs reellement presentes : lues sur les zones unies, jamais moyennees. */
+    private static int[] palette(int[] px, int w, int h, int k) {
+        int[] smp = new int[w * h];
+        int ns = 0;
+        for (int pass = 0; pass < 2 && ns == 0; pass++) {
+            for (int y = 0; y < h - 1; y++) {
+                for (int x = 0; x < w - 1; x++) {
+                    int i = y * w + x;
+                    int p = px[i];
+                    if ((p >>> 24) < 16) {
+                        continue;
+                    }
+                    // passe 0 : on ignore les bords flous
+                    if (pass == 1 || (near(p, px[i + 1]) && near(p, px[i + w]))) {
+                        smp[ns++] = p | 0xFF000000;
+                    }
+                }
+            }
+        }
+        Arrays.sort(smp, 0, ns);
+        // 32768 cases ; chaque case garde sa couleur exacte la plus frequente
+        int[] count = new int[32768];
+        int[] bestRun = new int[32768];
+        int[] exact = new int[32768];
+        for (int i = 0, j; i < ns; i = j) {
+            int p = smp[i];
+            for (j = i + 1; j < ns && smp[j] == p; j++) {
+            }
+            int bin = ((p >> 9) & 0x7C00) | ((p >> 6) & 0x3E0) | ((p >> 3) & 31);
+            count[bin] += j - i;
+            if (j - i > bestRun[bin]) {
+                bestRun[bin] = j - i;
+                exact[bin] = p;
+            }
+        }
+        int minCount = Math.max(1, ns / 5000);
+        float[] d = new float[32768];
+        Arrays.fill(d, Float.MAX_VALUE);
+        int[] pal = new int[k];
+        int n = 0;
+        while (n < k) {
+            int pick = -1;
+            float best = 0;
+            for (int b = 0; b < 32768; b++) {
+                // d < 150 : teinte quasi identique a une couleur deja prise
+                if (count[b] < minCount || d[b] < 150f) {
+                    continue;
+                }
+                float score = count[b] * Math.min(d[b], 3000f);
+                if (score > best) {
+                    best = score;
+                    pick = b;
+                }
+            }
+            if (pick < 0) {
+                break;
+            }
+            int c = exact[pick];
+            pal[n++] = c;
+            for (int b = 0; b < 32768; b++) {
+                if (count[b] >= minCount) {
+                    d[b] = Math.min(d[b], dist(exact[b], (c >> 16) & 255, (c >> 8) & 255, c & 255));
+                }
+            }
+        }
+        return Arrays.copyOf(pal, n);
+    }
+
+    private static boolean near(int a, int b) {
+        return dist(a, (b >> 16) & 255, (b >> 8) & 255, b & 255) < 100f;
+    }
+
     private static float dist(int p, float r, float g, float b) {
         float dr = ((p >> 16) & 255) - r;
         float dg = ((p >> 8) & 255) - g;
         float db = (p & 255) - b;
-        return 0.30f * dr * dr + 0.59f * dg * dg + 0.11f * db * db;
+        return 0.30f * dr * dr + 0.50f * dg * dg + 0.20f * db * db;
     }
 
     private static int nearest(int p, float[] cr, float[] cg, float[] cb, int k) {

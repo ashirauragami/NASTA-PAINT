@@ -111,8 +111,13 @@ public class CreateTypeActivity extends Activity {
             Toast.makeText(this, "Nom invalide ou création impossible", Toast.LENGTH_LONG).show();
             return;
         }
-        getSharedPreferences("anim", MODE_PRIVATE).edit()
-                .putInt("fps_" + p.key(), AnimationFormat.FPS_CHOICES[fpsIndex]).apply();
+        p.fps = AnimationFormat.FPS_CHOICES[fpsIndex];
+        p.ensureHolds();
+        try {
+            store.save(p);
+        } catch (IOException e) {
+            // Vitesse par défaut conservée si l'écriture échoue.
+        }
 
         Intent home = new Intent(this, MainActivity.class);
         home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);

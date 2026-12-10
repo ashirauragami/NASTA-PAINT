@@ -2,7 +2,6 @@ package com.virtixstudio.nastapaint;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -18,7 +17,6 @@ import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.Locale;
 
 /** Écran d'animation : lecture, images, vitesse et export GIF. Une image = une page du projet. */
 public class AnimationActivity extends Activity {
@@ -32,7 +30,6 @@ public class AnimationActivity extends Activity {
     private AnimationView view;
     private TextView info;
     private android.widget.ImageButton btnPlay;
-    private SharedPreferences prefs;
     private float d = 1f;
     private boolean exporting = false;
 
@@ -41,7 +38,6 @@ public class AnimationActivity extends Activity {
         super.onCreate(b);
         d = getResources().getDisplayMetrics().density;
         store = new ProjectStore(this);
-        prefs = getSharedPreferences("anim", MODE_PRIVATE);
         project = store.load(getIntent().getStringExtra(EXTRA_KEY));
         if (project == null) {
             finish();
@@ -55,12 +51,19 @@ public class AnimationActivity extends Activity {
         root.setBackgroundColor(BLACK);
         root.setPadding(0, (int) (8 * d), 0, (int) (8 * d));
 
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        header.setPadding((int) (8 * d), (int) (4 * d), (int) (8 * d), 0);
+        header.addView(btn("←", false, v -> finish()));
         TextView title = new TextView(this);
         title.setText(project.title);
         title.setTextColor(RED);
         title.setTextSize(20);
-        title.setPadding((int) (16 * d), (int) (8 * d), (int) (16 * d), (int) (8 * d));
-        root.addView(title);
+        title.setPadding((int) (8 * d), (int) (4 * d), (int) (16 * d), (int) (4 * d));
+        header.addView(title, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        root.addView(header);
 
         view = new AnimationView(this);
         root.addView(view, new LinearLayout.LayoutParams(
@@ -81,8 +84,10 @@ public class AnimationActivity extends Activity {
             }
             updateInfo();
         });
-        root.addView(row(btnPlay, ib(R.drawable.ic_add, true, v -> addFrame()), ib(R.drawable.ic_art_edit, false, v -> draw()),
-                ib(R.drawable.ic_art_menu, false, v -> new android.app.AlertDialog.Builder(this).setItems(new String[]{"Vitesse", "Export GIF"}, (d, i) -> { if (i == 0) nextFps(); else exportGif(); }).show())));
+        root.addView(row(btnPlay,
+                ib(R.drawable.ic_add, true, v -> addFrame()),
+                ib(R.drawable.ic_art_edit, false, v -> draw()),
+                ib(R.drawable.ic_art_menu, false, v -> menu())));
 
         setContentView(root);
     }
@@ -103,12 +108,47 @@ public class AnimationActivity extends Activity {
         }
     }
 
-    private String fpsKey() {
-        return "fps_" + project.key();
+    private void menu() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Animation")
+                .setItems(new String[]{
+                        "Dupliquer l'image",
+                        "Supprimer l'image",
+                        "Déplacer à gauche",
+                        "Déplacer à droite",
+                        "Durée de l'image…",
+                        "Vitesse de lecture",
+                        "Exporter en GIF"
+                }, (dlg, which) -> {
+                    switch (which) {
+                        case 0:
+                            duplicateFrame();
+                            break;
+                        case 1:
+                            deleteFrame();
+                            break;
+                        case 2:
+                            moveFrame(-1);
+                            break;
+                        case 3:
+                            moveFrame(1);
+                            break;
+                        case 4:
+                            chooseHold();
+                            break;
+                        case 5:
+                            nextFps();
+                            break;
+                        default:
+                            exportGif();
+                            break;
+                    }
+                })
+                .show();
     }
 
     private int fps() {
-        return prefs.getInt(fpsKey(), AnimationFormat.DEFAULT_FPS);
+        return Math.max(1, project.fps);
     }
 
     private void rebuild(int keep) {
@@ -116,10 +156,12 @@ public class AnimationActivity extends Activity {
         if (fresh != null) {
             project = fresh;
         }
+        project.ensureHolds();
         AnimationClip clip = new AnimationClip();
         clip.fps = fps();
         for (int i = 0; i < project.pageCount; i++) {
-            clip.add(String.format(Locale.US, "page_%04d.png", i + 1));
+            AnimationClip.Frame frame = clip.add(store.pageFile(project, i).getName());
+            frame.hold = project.holdAt(i);
         }
         view.setClip(clip, store.projectDir(project));
         view.setCurrent(Math.max(0, Math.min(keep, project.pageCount - 1)));
@@ -127,8 +169,10 @@ public class AnimationActivity extends Activity {
     }
 
     private void updateInfo() {
-        info.setText("Image " + (view.getCurrent() + 1) + " / " + project.pageCount
-                + "   ·   " + fps() + " images/s");
+        int i = view.getCurrent();
+        info.setText("Image " + (i + 1) + " / " + project.pageCount
+                + "   ·   " + fps() + " images/s"
+                + "   ·   tenue " + project.holdAt(i));
         btnPlay.setImageResource(view.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_art_play);
     }
 
@@ -143,20 +187,141 @@ public class AnimationActivity extends Activity {
         }
         Intent i = new Intent(this, WorkspaceActivity.class);
         i.putExtra(WorkspaceActivity.EXTRA_KEY, project.key());
+        // Réutilise l'atelier déjà ouvert plutôt que d'empiler une instance périmée.
+        i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(i);
+        finish();
     }
 
     private void addFrame() {
         view.stop();
         project.pageCount++;
+        project.ensureHolds();
+        project.currentPage = project.pageCount - 1;
         try {
             store.save(project);
         } catch (IOException e) {
             project.pageCount--;
+            project.ensureHolds();
             Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_LONG).show();
             return;
         }
         rebuild(project.pageCount - 1);
+    }
+
+    private void duplicateFrame() {
+        final int index = view.getCurrent();
+        view.stop();
+        try {
+            store.duplicatePage(project, index);
+        } catch (IOException e) {
+            Toast.makeText(this, "Duplication impossible", Toast.LENGTH_LONG).show();
+            return;
+        }
+        int[] old = project.holds == null ? new int[0] : project.holds;
+        project.pageCount++;
+        int[] holds = new int[project.pageCount];
+        for (int i = 0; i < holds.length; i++) {
+            if (i <= index) {
+                holds[i] = i < old.length ? Math.max(1, old[i]) : 1;
+            } else if (i == index + 1) {
+                holds[i] = index < old.length ? Math.max(1, old[index]) : 1;
+            } else {
+                holds[i] = (i - 1) < old.length ? Math.max(1, old[i - 1]) : 1;
+            }
+        }
+        project.holds = holds;
+        project.currentPage = index + 1;
+        try {
+            store.save(project);
+        } catch (IOException e) {
+            Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_LONG).show();
+        }
+        rebuild(index + 1);
+    }
+
+    private void deleteFrame() {
+        final int index = view.getCurrent();
+        if (project.pageCount <= 1) {
+            Toast.makeText(this, "Une animation garde au moins une image.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Supprimer l'image " + (index + 1) + " ?")
+                .setMessage("L'image et ses calques seront supprimés définitivement.")
+                .setPositiveButton("Supprimer", (dlg, w) -> deleteFrameNow(index))
+                .setNegativeButton("Annuler", null)
+                .show();
+    }
+
+    private void deleteFrameNow(int index) {
+        view.stop();
+        try {
+            store.deletePage(project, index);
+        } catch (IOException e) {
+            Toast.makeText(this, "Suppression impossible", Toast.LENGTH_LONG).show();
+            return;
+        }
+        int[] old = project.holds == null ? new int[0] : project.holds;
+        project.pageCount--;
+        int[] holds = new int[project.pageCount];
+        for (int i = 0; i < holds.length; i++) {
+            int from = i < index ? i : i + 1;
+            holds[i] = from < old.length ? Math.max(1, old[from]) : 1;
+        }
+        project.holds = holds;
+        project.currentPage = Math.min(index, project.pageCount - 1);
+        try {
+            store.save(project);
+        } catch (IOException e) {
+            Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_LONG).show();
+        }
+        rebuild(project.currentPage);
+    }
+
+    private void moveFrame(int delta) {
+        final int from = view.getCurrent();
+        final int to = from + delta;
+        if (to < 0 || to >= project.pageCount) {
+            Toast.makeText(this, "L'image est déjà au bord.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        view.stop();
+        try {
+            store.swapPages(project, from, to);
+        } catch (IOException e) {
+            Toast.makeText(this, "Déplacement impossible", Toast.LENGTH_LONG).show();
+            return;
+        }
+        project.ensureHolds();
+        int hold = project.holds[from];
+        project.holds[from] = project.holds[to];
+        project.holds[to] = hold;
+        project.currentPage = to;
+        try {
+            store.save(project);
+        } catch (IOException e) {
+            Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_LONG).show();
+        }
+        rebuild(to);
+    }
+
+    private void chooseHold() {
+        final int index = view.getCurrent();
+        project.ensureHolds();
+        final String[] choices = {"1 image", "2 images", "3 images", "4 images", "5 images", "6 images"};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Durée de l'image " + (index + 1))
+                .setItems(choices, (dlg, which) -> {
+                    project.holds[index] = which + 1;
+                    try {
+                        store.save(project);
+                    } catch (IOException e) {
+                        Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_LONG).show();
+                    }
+                    rebuild(index);
+                })
+                .show();
     }
 
     private void nextFps() {
@@ -169,7 +334,12 @@ public class AnimationActivity extends Activity {
             }
         }
         int nf = ch[(idx + 1) % ch.length];
-        prefs.edit().putInt(fpsKey(), nf).apply();
+        project.fps = nf;
+        try {
+            store.save(project);
+        } catch (IOException e) {
+            Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_LONG).show();
+        }
         view.stop();
         view.getClip().fps = nf;
         updateInfo();
@@ -206,12 +376,18 @@ public class AnimationActivity extends Activity {
                         Bitmap src = FrameStore.load(store.pageFile(p, i));
                         c.drawColor(Color.WHITE);
                         if (src != null) {
-                            c.drawBitmap(src, null, new Rect(0, 0, w, h), null);
+                            try {
+                                c.drawBitmap(src, null, new Rect(0, 0, w, h), null);
+                            } finally {
+                                // FrameStore.load décode une image neuve : on la libère tout de suite.
+                                src.recycle();
+                            }
                         }
                         frame.getPixels(px, 0, w, 0, 0, w, h);
-                        enc.addFrame(px, GifEncoder.delayCs(1, fps));
+                        enc.addFrame(px, GifEncoder.delayCs(p.holdAt(i), fps));
                     }
                     enc.finish();
+                    frame.recycle();
                 } finally {
                     os.close();
                 }

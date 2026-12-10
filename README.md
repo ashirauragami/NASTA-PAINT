@@ -11,7 +11,7 @@ Application Android de dessin pour créer des **mangas** et des **illustrations*
 - **Timelapse** : revoir et exporter le dessin en vidéo
 - **Import d'images**, images de référence et tracé automatique
 - **Sauvegarde** et partage des projets
-- **Animation** : bientôt disponible
+- **Animation** : images clés, pelure d'oignon, lecture et export GIF
 
 ## Technologies
 

@@ -60,6 +60,10 @@ public class WorkspaceActivity extends Activity {
     private ProjectStore store;
     private Project project;
     private int currentPage = 0;
+    /** Vrai quand le projet vient d'être relu : ne pas réécrire l'état périmé au onPause. */
+    private boolean skipPersistOnce = false;
+    /** Vrai quand l'écran animation a été ouvert depuis cet atelier. */
+    private boolean returningFromAnimation = false;
 
     private DrawingView drawingView;
     private TextView textTitle;
@@ -184,47 +188,104 @@ public class WorkspaceActivity extends Activity {
             btnNext.setVisibility(View.GONE);
             pageStrip = PageStrip.attach(this, findViewById(R.id.pageBar), project, store, pgIdx -> goToPage(pgIdx));
             pageStrip.setCurrent(currentPage);
-if (Project.TYPE_ANIMATION.equals(project.type)) {
-    float fd = getResources().getDisplayMetrics().density;
-    android.widget.LinearLayout animFab = new android.widget.LinearLayout(this);
-    int[] fIcons = {R.drawable.ic_add, R.drawable.ic_art_play, R.drawable.ic_art_menu};
-    for (int fi = 0; fi < 3; fi++) {
-        final int act = fi;
-        android.widget.ImageButton fb = new android.widget.ImageButton(this);
-        fb.setImageResource(fIcons[fi]);
-        fb.setColorFilter(ICON_LIGHT);
-        fb.setBackgroundResource(R.drawable.bg_btn_round);
-        fb.setOnClickListener(fv -> {
-            persist(true);
-            if (act == 2) {
-                new android.app.AlertDialog.Builder(this).setItems(new String[]{"Première image", "Dernière image", "8 images/s", "12 images/s", "24 images/s", "Exporter (écran animation)"}, (md, mi) -> {
-                    if (mi == 0) { goToPage(0); }
-                    else if (mi == 1) { goToPage(project.pageCount - 1); }
-                    else if (mi == 5) { startActivity(new android.content.Intent(this, AnimationActivity.class).putExtras(getIntent())); }
-                    else { project.fps = new int[]{8, 12, 24}[mi - 2]; try { store.save(project); } catch (java.io.IOException e) { android.widget.Toast.makeText(this, "Enregistrement impossible", android.widget.Toast.LENGTH_SHORT).show(); } }
-                }).show();
-                return;
-            }
-            if (act == 1) { startActivity(new android.content.Intent(this, AnimationActivity.class).putExtras(getIntent())); return; }
-            project.pageCount++;
-            try { store.save(project); } catch (java.io.IOException e) { project.pageCount--; return; }
-            goToPage(project.pageCount - 1);
-            recreate();
-        });
-        android.widget.LinearLayout.LayoutParams fl = new android.widget.LinearLayout.LayoutParams((int) (48 * fd), (int) (48 * fd));
-        fl.setMargins((int) (4 * fd), 0, (int) (4 * fd), 0);
-        animFab.addView(fb, fl);
-    }
-    android.widget.FrameLayout.LayoutParams fp = new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM | android.view.Gravity.END);
-    fp.setMargins(0, 0, (int) (8 * fd), (int) (160 * fd));
-    ((android.view.ViewGroup) drawingView.getParent()).addView(animFab, fp);
-}
+        }
+        if (Project.TYPE_ANIMATION.equals(project.type)) {
+            setupAnimationButtons();
         }
         if (!loadPage(currentPage)) {
             finish();
             return;
         }
         selectTool(T_PEN);
+    }
+
+    /** Boutons flottants propres aux animations : nouvelle image, lecture, options. */
+    private void setupAnimationButtons() {
+        float fd = getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout animFab = new android.widget.LinearLayout(this);
+        int[] icons = {R.drawable.ic_add, R.drawable.ic_art_play, R.drawable.ic_art_menu};
+        String[] labels = {"Nouvelle image", "Lire l'animation", "Options d'animation"};
+        for (int i = 0; i < icons.length; i++) {
+            final int action = i;
+            android.widget.ImageButton fb = new android.widget.ImageButton(this);
+            fb.setImageResource(icons[i]);
+            fb.setColorFilter(ICON_LIGHT);
+            fb.setBackgroundResource(R.drawable.bg_btn_round);
+            fb.setContentDescription(labels[i]);
+            fb.setOnClickListener(v -> onAnimationAction(action));
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    (int) (48 * fd), (int) (48 * fd));
+            lp.setMargins((int) (4 * fd), 0, (int) (4 * fd), 0);
+            animFab.addView(fb, lp);
+        }
+        android.widget.FrameLayout.LayoutParams fp = new android.widget.FrameLayout.LayoutParams(
+                -2, -2, android.view.Gravity.BOTTOM | android.view.Gravity.END);
+        fp.setMargins(0, 0, (int) (8 * fd), (int) (160 * fd));
+        ((android.view.ViewGroup) drawingView.getParent()).addView(animFab, fp);
+    }
+
+    private void onAnimationAction(int action) {
+        persist(true);
+        if (action == 1) {
+            openAnimationScreen();
+        } else if (action == 2) {
+            showAnimationMenu();
+        } else {
+            addAnimationFrame();
+        }
+    }
+
+    private void openAnimationScreen() {
+        returningFromAnimation = true;
+        Intent i = new Intent(this, AnimationActivity.class);
+        i.putExtra(AnimationActivity.EXTRA_KEY, project.key());
+        startActivity(i);
+    }
+
+    private void showAnimationMenu() {
+        new AlertDialog.Builder(this)
+                .setItems(new String[]{
+                        "Première image", "Dernière image",
+                        "8 images/s", "12 images/s", "24 images/s",
+                        "Exporter (écran animation)"
+                }, (dlg, which) -> {
+                    if (which == 0) {
+                        goToPage(0);
+                    } else if (which == 1) {
+                        goToPage(project.pageCount - 1);
+                    } else if (which == 5) {
+                        openAnimationScreen();
+                    } else {
+                        setAnimationFps(new int[]{8, 12, 24}[which - 2]);
+                    }
+                })
+                .show();
+    }
+
+    private void setAnimationFps(int fps) {
+        project.fps = fps;
+        try {
+            store.save(project);
+            Toast.makeText(this, fps + " images/s", Toast.LENGTH_SHORT).show();
+        } catch (IOException e) {
+            Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Ajoute une image vierge et rouvre l'atelier directement dessus. */
+    private void addAnimationFrame() {
+        project.pageCount++;
+        project.ensureHolds();
+        project.currentPage = project.pageCount - 1;
+        try {
+            store.save(project);
+        } catch (IOException e) {
+            project.pageCount--;
+            project.ensureHolds();
+            Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        recreate();
     }
 
     // ------------------------------------------------------------------
@@ -378,7 +439,9 @@ if (Project.TYPE_ANIMATION.equals(project.type)) {
     }
 
     private void updatePageUi() {
-        textPage.setText(getString(R.string.page_label, currentPage + 1, project.pageCount));
+        textPage.setText(Project.TYPE_ANIMATION.equals(project.type)
+                ? getString(R.string.image_label, currentPage + 1, project.pageCount)
+                : getString(R.string.page_label, currentPage + 1, project.pageCount));
         if (pageStrip != null) pageStrip.setCurrent(currentPage);
         btnPrev.setEnabled(currentPage > 0);
         btnPrev.setAlpha(currentPage > 0 ? 1f : 0.35f);
@@ -557,10 +620,52 @@ if (Project.TYPE_ANIMATION.equals(project.type)) {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (!returningFromAnimation) {
+            return;
+        }
+        returningFromAnimation = false;
+        if (drawingView == null || drawingView.isDirty()) {
+            return;
+        }
+        Project fresh = store.load(project.key());
+        if (fresh == null) {
+            return;
+        }
+        project = fresh;
+        currentPage = Math.max(0, Math.min(fresh.currentPage, fresh.pageCount - 1));
+        skipPersistOnce = true;
+        recreate();
+    }
+
+    @Override
     protected void onPause() {
         if (drawingView != null) { drawingView.cancelAutoTrace(); }
-        persist(true);
+        if (skipPersistOnce) {
+            skipPersistOnce = false;
+        } else {
+            persist(true);
+        }
         super.onPause();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        // L'écran animation a pu ajouter, supprimer ou déplacer des images :
+        // on repart du projet disque au lieu d'écraser ses changements.
+        Project fresh = store.load(intent.getStringExtra(EXTRA_KEY));
+        if (fresh == null) {
+            finish();
+            return;
+        }
+        project = fresh;
+        currentPage = Math.max(0, Math.min(fresh.currentPage, fresh.pageCount - 1));
+        returningFromAnimation = false;
+        skipPersistOnce = true;
+        recreate();
     }
 
     @Override

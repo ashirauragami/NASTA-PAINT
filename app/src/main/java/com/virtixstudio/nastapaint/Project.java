@@ -21,6 +21,31 @@ public class Project {
     public int currentPage = 0;
     /** Images par seconde (animation seulement). */
     public int fps = 12;
+    /** Durée d'affichage de chaque image en tops (animation seulement). */
+    public int[] holds = new int[0];
+
+    /** Durée d'affichage d'une image ; 1 par défaut. */
+    public int holdAt(int index) {
+        if (holds == null || index < 0 || index >= holds.length) {
+            return 1;
+        }
+        return Math.max(1, holds[index]);
+    }
+
+    /** Aligne le tableau des durées sur le nombre d'images. */
+    public void ensureHolds() {
+        if (holds == null) {
+            holds = new int[0];
+        }
+        if (holds.length == pageCount) {
+            return;
+        }
+        int[] fixed = new int[Math.max(0, pageCount)];
+        for (int i = 0; i < fixed.length; i++) {
+            fixed[i] = i < holds.length ? Math.max(1, holds[i]) : 1;
+        }
+        holds = fixed;
+    }
 
     /** Dossier parent selon le type : "manga" ou "illustration". */
     public static String dirOf(String type) {
@@ -55,6 +80,7 @@ public class Project {
         p.updatedAt = updatedAt;
         p.currentPage = currentPage;
         p.fps = fps;
+        p.holds = holds == null ? new int[0] : holds.clone();
         return p;
     }
 }

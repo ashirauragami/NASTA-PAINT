@@ -17,6 +17,7 @@ import java.util.Comparator;
 final class AutoTracer {
 
     private static final int MAX_SIDE = 800;
+    private static final int FILL_SIDE = 1600;
     private static final int MIN_LEN = 10;
     private static final float SIMPLIFY = 0.7f;
     private static final int BRIDGE_R = 6;
@@ -45,7 +46,7 @@ final class AutoTracer {
     static java.util.ArrayList<ColorPass.Part> fills(Bitmap src, int pageW, int pageH, int k) {
         int sw = src.getWidth();
         int sh = src.getHeight();
-        float s = Math.min(1f, MAX_SIDE / (float) Math.max(sw, sh));
+        float s = Math.min(1f, FILL_SIDE / (float) Math.max(sw, sh));
         int w = Math.max(8, Math.round(sw * s));
         int h = Math.max(8, Math.round(sh * s));
         Bitmap small = (w == sw && h == sh) ? src : Bitmap.createScaledBitmap(src, w, h, true);

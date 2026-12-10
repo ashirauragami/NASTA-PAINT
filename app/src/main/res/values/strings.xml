@@ -16,7 +16,7 @@
     <string name="type_illustration">ILLUSTRATION</string>
     <string name="type_illustration_desc">Une toile individuelle</string>
     <string name="type_animation">ANIMATION</string>
-    <string name="type_animation_desc">Bientôt disponible</string>
+    <string name="type_animation_desc">Images clés, pelure d\'oignon et export GIF</string>
     <string name="soon_animation">L’animation n’est pas encore disponible. Elle sera ajoutée dans une prochaine version.</string>
 
     <string name="manga_mode_title">Quel type de manga ?</string>
@@ -63,6 +63,10 @@
     <string name="label_size">Taille</string>
     <string name="size_value">%1$d px</string>
     <string name="page_label">Page %1$d / %2$d</string>
+    <string name="image_label">Image %1$d / %2$d</string>
+    <string name="label_animation">Animation</string>
+    <string name="images_many">%1$d images</string>
+    <string name="images_one">1 image</string>
     <string name="saved">Projet enregistré</string>
     <string name="clear_title">Effacer la page ?</string>
     <string name="clear_msg">Tout le dessin de cette page sera effacé. Vous pourrez annuler avec le bouton Annuler.</string>
