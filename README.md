@@ -161,6 +161,12 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 - Interface modernisée : gris doux, coins arrondis, bordures fines, accent bleu
 
 ## Reste à faire
+- Mannequin style manga : torse et bassin en volumes, membres qui s'affinent, mains détaillées
+- Couleurs : traits encore tracés à 800 px, à affiner ; tester les aplats à 24 couleurs
+- Constellation (fait) : reste à tester ; recherche de formes ou de lettres
+- Couleurs automatiques (fait) : reste à tester la vitesse et le timelapse
+- Crayon physique (fait) : reste à tester les réglages
+- Interface : galerie à aérer, icônes du haut à harmoniser
 - Dessin auto (fait) : écran de choix Manga / Croquis / Dessin fini avec aperçus vectoriels, force 1 à 10, passes sur calques séparés. Reste : aperçu réel sur le dessin du projet, tester les 3 profils sur de vraies illustrations, régler la force par défaut
 - Interface (fait) : fond gris doux, boutons ronds, curseurs avec − et +, pastille de couleur, galerie (cartes arrondies, Continuer, recherche, filtres), formats illustration. Reste : barre du bas, boutons ronds en haut à droite (sélection, formes, règle, référence), symétrie miroir, feuille Nouveau en sections
 - Interface façon ibisPaint / Krita / Photoshop / Illustrator : canevas plein écran, barre du haut fine en icônes, barre d'outils en icônes seules, curseurs verticaux (taille, opacité), panneaux en feuilles glissantes, menu en grille d'icônes [fait : curseurs verticaux taille et opacité, crayon à pointe décalée (4 longueurs, avec aperçu du pinceau : couleur et taille réelles) ; reste : barres en icônes, feuilles glissantes, menu en grille] [fait : plein écran immersif (barres système masquées, le téléphone sert de tablette), bouton qui cache ou montre la barre du bas]
