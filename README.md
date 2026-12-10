@@ -311,3 +311,8 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - **Constellation** : poser des étoiles, les relier, valider avec son pinceau
 - **Couleurs automatiques** : peindre avec les couleurs de l'image
 - **Écran de dessin** : la barre d'outils ne chevauche plus les curseurs
+
+## Filigrane et barre du bas (11/12/2026)
+- Filigrane : Watermark.java (icône + NASTA PAINT · VIRTIX STUDIO, bas droite), activé par défaut, appliqué dans PhoneSaver. Réglage caché : appui long sur le bouton qui masque la barre du bas (espace de dessin). Reste : partage et export GIF.
+- Barre noire du bas de la galerie masquée (visibility gone), bouton + (fabAdd) affiché à la place. Reste : Tutoriels n'a plus d'entrée.
+- Prochain : export 2K / 4K / 8K + éclaircir, import d'image 3 modes, AutoTracer netteté.

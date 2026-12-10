@@ -19,8 +19,8 @@ import java.io.OutputStream;
 /** Enregistre l'illustration en PNG dans Images/NASTA-PAINT du téléphone. */
 public class PhoneSaver {
 
-    public static void save(final Activity a, final Bitmap bmp, String base) {
-        if (bmp == null) {
+    public static void save(final Activity a, final Bitmap bmp0, String base) {
+        if (bmp0 == null) {
             Toast.makeText(a, "Rien à enregistrer", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -33,6 +33,7 @@ public class PhoneSaver {
         final String name = base + "_" + System.currentTimeMillis() + ".png";
         new Thread(() -> {
             boolean ok = false;
+            final Bitmap bmp = Watermark.apply(a, bmp0);
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();

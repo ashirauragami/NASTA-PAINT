@@ -147,6 +147,7 @@
         android:layout_height="60dp"
         android:layout_gravity="bottom"
         android:background="@drawable/bg_bottom_bar"
+        android:visibility="gone"
         android:orientation="horizontal">
         <LinearLayout android:id="@+id/navGallery" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_home_gallery" />

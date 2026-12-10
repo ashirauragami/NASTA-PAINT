@@ -64,6 +64,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, NewCanvasActivity.class));
         addButton.setOnClickListener(openCreate);
         fabAdd.setOnClickListener(openCreate);
+        fabAdd.setVisibility(android.view.View.VISIBLE);
         findViewById(R.id.navNew).setOnClickListener(openCreate);
         findViewById(R.id.scAnim).setOnClickListener(openCreate);
         findViewById(R.id.navTuto).setOnClickListener(v -> startActivity(new Intent(MainActivity.this, TutorialActivity.class)));
