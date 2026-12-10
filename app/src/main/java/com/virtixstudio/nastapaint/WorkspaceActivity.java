@@ -1007,7 +1007,7 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
-        sidePanel.addItem(R.drawable.ic_p_save, "Enregistrer sur le téléphone", () -> PhoneSaver.save(this, drawingView.exportBitmap(), "NASTA-PAINT"));
+        sidePanel.addItem(R.drawable.ic_p_save, "Enregistrer sur le téléphone", () -> ExportDialog.show(this, drawingView.exportBitmap()));
         sidePanel.addItem(R.drawable.ic_p_retour, "Retour", () -> quitWorkspace());
 
         final View edge = findViewById(R.id.edgeSwipe);

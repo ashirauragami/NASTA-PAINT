@@ -316,3 +316,8 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Filigrane : Watermark.java (icône + NASTA PAINT · VIRTIX STUDIO, bas droite), activé par défaut, appliqué dans PhoneSaver. Réglage caché : appui long sur le bouton qui masque la barre du bas (espace de dessin). Reste : partage et export GIF.
 - Barre noire du bas de la galerie masquée (visibility gone), bouton + (fabAdd) affiché à la place. Reste : Tutoriels n'a plus d'entrée.
 - Prochain : export 2K / 4K / 8K + éclaircir, import d'image 3 modes, AutoTracer netteté.
+
+## Export en taille et éclaircir (11/12/2026)
+- ExportDialog.java : choix origine / 2K / 4K / 8K + case Éclaircir (contraste et luminosité), ouvert par « Enregistrer sur le téléphone ». Agrandissement lissé (pas de détails en plus). OutOfMemory géré par un message.
+- Watermark dessine en place si le bitmap est modifiable (économie de mémoire en 8K).
+- Reste : netteté AutoTracer, import d'image 3 modes, suppression d'arrière-plan.

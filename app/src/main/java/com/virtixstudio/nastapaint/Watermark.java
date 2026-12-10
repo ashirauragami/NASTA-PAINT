@@ -24,7 +24,7 @@ public class Watermark {
 
     public static Bitmap apply(Context c, Bitmap src) {
         if (src == null || !isOn(c)) return src;
-        Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
+        Bitmap out = src.isMutable() ? src : src.copy(Bitmap.Config.ARGB_8888, true);
         if (out == null) return src;
         Canvas cv = new Canvas(out);
         float w = out.getWidth(), h = out.getHeight();
