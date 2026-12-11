@@ -83,6 +83,7 @@ public class AnimationActivity extends Activity {
                 audioPlay(0);
             }
         });
+        AnimSettings.apply(this, view);
         view.audioHook = new AnimationView.AudioHook() {
             @Override
             public void onPlay(long posMs) {
@@ -210,19 +211,7 @@ public class AnimationActivity extends Activity {
     }
 
     private void animSettings() {
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("Paramètres d'animation")
-                .setItems(new String[]{
-                        "Vitesse de lecture : " + fps() + " images/s",
-                        "Durée de l'image… (tenue " + project.holdAt(view.getCurrent()) + ")"
-                }, (dlg, which) -> {
-                    if (which == 0) {
-                        nextFps();
-                    } else {
-                        chooseHold();
-                    }
-                })
-                .show();
+        AnimSettings.show(this, view, project, store, this::updateInfo, this::chooseHold);
     }
 
     private void menu() {

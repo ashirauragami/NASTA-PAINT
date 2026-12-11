@@ -238,6 +238,8 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 
 - Animation : son (piste audio via le menu ⋮, lecture synchronisée, export MP4 avec audio m4a ou aac) et exemple d animation (bouton Exemple dans Nouvelle animation) ; export MP4 : le fichier est maintenant finalisé avant l enregistrement
 
+- Animation : Paramètres d animation façon ibis (images par seconde avec - et +, lecture boucle / aller-retour / une fois, pelure d oignon : mode, nombre, première et dernière opacité, couleurs passé et futur) ; réglages gardés pour toutes les animations, sauf la vitesse (par animation)
+
 ## Règles de travail
 1. Économe en quota : jamais de gros `cat`. On lit avec `grep -n`, `sed -n 'A,Bp'`, `wc -l`, toujours suivis de `| cut -c1-120 | head`.
 2. Modifications : `sed -i` ciblé ou petits fichiers créés avec `cat > fichier <<'EOF'`. Jamais de patch. Avant chaque `sed`, vérifier l'ancre avec `grep -c` (doit afficher 1).

@@ -294,7 +294,7 @@ public class AnimationView extends View {
             }
             return;
         }
-        changeTo(clip.frameAt(el, loop));
+        changeTo(pingPong ? clip.frameAt(pingTime(el), false) : clip.frameAt(el, loop));
     }
 
     @Override
@@ -325,11 +325,11 @@ public class AnimationView extends View {
         c.drawRect(stage, fill);
         c.drawBitmap(cur, null, stage, paint);
         if (onionOn && !playing) {
-            for (int k = 1; k <= clip.onionBefore; k++) {
-                onion(c, current - k, stage, onionBack, 110 / k);
+            for (int k = 1; k <= onBefore; k++) {
+                onion(c, current - k, stage, onionBack, onionAlpha(k, onBefore));
             }
-            for (int k = 1; k <= clip.onionAfter; k++) {
-                onion(c, current + k, stage, onionFront, 110 / k);
+            for (int k = 1; k <= onAfter; k++) {
+                onion(c, current + k, stage, onionFront, onionAlpha(k, onAfter));
             }
         }
         line.setColor(0xFF1B1C1F);
@@ -489,4 +489,48 @@ public class AnimationView extends View {
     }
 
     public AudioHook audioHook;
+
+    private int onBefore = 1;
+    private int onAfter = 1;
+    private int alphaFirst = 127;
+    private int alphaLast = 127;
+    private boolean pingPong = false;
+    private int playMode = 0;
+
+    private int onionAlpha(int k, int n) {
+        if (n <= 1) {
+            return alphaFirst;
+        }
+        return alphaFirst + (alphaLast - alphaFirst) * (k - 1) / (n - 1);
+    }
+
+    private long pingTime(long el) {
+        long d = clip.durationMs();
+        if (d <= 0) {
+            return 0;
+        }
+        long m = el % (2 * d);
+        return m < d ? m : Math.max(0, 2 * d - 1 - m);
+    }
+
+    public void setOnionConfig(int before, int after, int first, int last, int colPast, int colFuture) {
+        onBefore = before;
+        onAfter = after;
+        alphaFirst = first;
+        alphaLast = last;
+        onionBack.setColorFilter(new PorterDuffColorFilter(colPast, PorterDuff.Mode.MULTIPLY));
+        onionFront.setColorFilter(new PorterDuffColorFilter(colFuture, PorterDuff.Mode.MULTIPLY));
+        invalidate();
+    }
+
+    /** 0 = boucle, 1 = aller-retour, 2 = une fois. */
+    public void setPlayMode(int mode) {
+        playMode = mode;
+        pingPong = mode == 1;
+        loop = mode != 2;
+    }
+
+    public int getPlayMode() {
+        return playMode;
+    }
 }
