@@ -7,11 +7,12 @@ Application Android de dessin pour créer des **mangas** et des **illustrations*
 - **Manga** : mode *one shot* avec le nombre de pages et le format de votre choix (le mode *série* arrive bientôt)
 - **Illustration** : une toile individuelle, avec largeur et hauteur personnalisées
 - **Outils de dessin** : pinceaux, calques, remplissage, texte, bulles, cases (panels), mannequin, soleil
-- **Sélecteur de couleurs** et bibliothèque de pinceaux
+- **Sélecteur de couleurs** (roue, palette, RVB, HSB, opacité) et bibliothèque de pinceaux
 - **Timelapse** : revoir et exporter le dessin en vidéo
 - **Import d'images**, images de référence et tracé automatique
 - **Sauvegarde** et partage des projets
-- **Animation** : images clés, pelure d'oignon, lecture et export GIF
+- **Animation** : images clés, pelure d'oignon, bande de miniatures, lecture, export GIF et MP4 (480p à 8K selon le téléphone)
+- **Import vidéo** : 7 min max, découpe rapide, extraction d'images et dessin auto des images
 
 ## Technologies
 
