@@ -669,12 +669,15 @@ final class MannequinTool {
         gv.setVerticalSpacing(Math.round(8 * d));
         gv.setPadding(Math.round(6 * d), Math.round(6 * d), Math.round(6 * d), Math.round(6 * d));
         final AlertDialog[] dlg = new AlertDialog[1];
+        final java.util.ArrayList<Integer> vus = new java.util.ArrayList<>();
+        for (int i = 0; i < POSES.size(); i++) vus.add(i);
         gv.setAdapter(new android.widget.BaseAdapter() {
-            @Override public int getCount() { return POSES.size(); }
-            @Override public Object getItem(int i) { return NAMES.get(i); }
-            @Override public long getItemId(int i) { return i; }
-            @Override public android.view.View getView(int i, android.view.View cv,
+            @Override public int getCount() { return vus.size(); }
+            @Override public Object getItem(int i) { return NAMES.get(vus.get(i)); }
+            @Override public long getItemId(int i) { return vus.get(i); }
+            @Override public android.view.View getView(int rang, android.view.View cv,
                                                        ViewGroup parent) {
+                                                       final int i = vus.get(rang);
                 LinearLayout cell = new LinearLayout(a);
                 cell.setOrientation(LinearLayout.VERTICAL);
                 cell.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -711,7 +714,7 @@ final class MannequinTool {
             }
         });
         gv.setOnItemClickListener((p, v, pos, id) -> {
-            sPose = pos;
+            sPose = (int) id;
             if (dlg[0] != null) {
                 dlg[0].dismiss();
             }
@@ -719,7 +722,7 @@ final class MannequinTool {
         });
         dlg[0] = new AlertDialog.Builder(a)
                 .setTitle("Poses (" + POSES.size() + ")")
-                .setView(gv)
+                .setView(Recherche.poses(a, gv, NAMES, vus))
                 .setNegativeButton("Fermer", null)
                 .show();
         gv.setSelection(sPose);

@@ -45,12 +45,13 @@ final class BubbleTool {
                 }
                 imp.startWithBitmap(render(idx, 1200, 900), "Bulle ");
             });
+            iv.setTag(Recherche.bulle(idx));
             grid.addView(iv);
         }
         sv.addView(grid);
         box[0] = new AlertDialog.Builder(a)
                 .setTitle("Bulles (300)")
-                .setView(sv)
+                .setView(Recherche.grille(a, grid, sv, "Chercher : nuage, cri, haut droite…"))
                 .setNegativeButton("Fermer", null)
                 .show();
     }
