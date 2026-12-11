@@ -200,6 +200,14 @@ final class ExtraTools {
         java.util.ArrayList<String> nm = new java.util.ArrayList<>();
         java.util.ArrayList<Integer> ty = new java.util.ArrayList<>();
         java.util.ArrayList<Integer> pc = new java.util.ArrayList<>();
+        String[] om = {"Ombre légère", "Ombre moyenne", "Ombre forte", "Ombre dégradée vers le bas", "Ombre dégradée vers le haut"};
+        int[] ot = {1000, 1000, 1000, 1001, 1002};
+        int[] op = {20, 40, 65, 0, 0};
+        for (int i = 0; i < om.length; i++) {
+            nm.add(om[i]);
+            ty.add(ot[i]);
+            pc.add(op[i]);
+        }
         for (int i = 0; i < TRAMES0.length; i++) {
             nm.add(TRAMES0[i]);
             ty.add(T_TYPE0[i]);
@@ -276,46 +284,108 @@ final class ExtraTools {
         final float d = a.getResources().getDisplayMetrics().density;
         final int[] colors = new int[TRAMES.length];
         java.util.Arrays.fill(colors, dv.getToolColor() | 0xFF000000);
+        final java.util.ArrayList<Integer> vus = new java.util.ArrayList<>();
+        for (int i = 0; i < TRAMES.length; i++) {
+            vus.add(i);
+        }
         final android.widget.ListView list = new android.widget.ListView(a);
         final AlertDialog[] dlg = new AlertDialog[1];
-        list.setAdapter(new android.widget.BaseAdapter() {
-            @Override public int getCount() { return TRAMES.length; }
-            @Override public Object getItem(int i) { return TRAMES[i]; }
-            @Override public long getItemId(int i) { return i; }
+        final android.widget.BaseAdapter ad = new android.widget.BaseAdapter() {
+            @Override public int getCount() { return vus.size(); }
+            @Override public Object getItem(int i) { return TRAMES[vus.get(i)]; }
+            @Override public long getItemId(int i) { return vus.get(i); }
             @Override public android.view.View getView(int i, android.view.View v,
                                                        android.view.ViewGroup p) {
+                final int idx = vus.get(i);
                 android.widget.LinearLayout row = new android.widget.LinearLayout(a);
-                row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
                 row.setGravity(android.view.Gravity.CENTER_VERTICAL);
                 row.setPadding((int) (12 * d), (int) (6 * d), (int) (12 * d), (int) (6 * d));
                 android.widget.ImageView iv = new android.widget.ImageView(a);
-                iv.setImageBitmap(tramePreview(i, colors[i]));
+                iv.setImageBitmap(tramePreview(idx, colors[idx]));
                 iv.setFocusable(false);
-                final int idx = i;
                 iv.setOnClickListener(x -> ColorPickerDialog.show(a, colors[idx], c -> {
                     colors[idx] = c | 0xFF000000;
-                    ((android.widget.BaseAdapter) list.getAdapter()).notifyDataSetChanged();
+                    notifyDataSetChanged();
                 }));
                 row.addView(iv, new android.widget.LinearLayout.LayoutParams(
                         (int) (72 * d), (int) (72 * d)));
                 android.widget.TextView tv = new android.widget.TextView(a);
-                tv.setText(TRAMES[i]);
+                tv.setText(TRAMES[idx]);
                 tv.setTextSize(16f);
                 tv.setPadding((int) (16 * d), 0, 0, 0);
                 row.addView(tv);
                 return row;
             }
+        };
+        list.setAdapter(ad);
+        final android.widget.EditText cherche = new android.widget.EditText(a);
+        cherche.setSingleLine(true);
+        cherche.setHint("Chercher : ombre, pois 30, lignes…");
+        cherche.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int f) { }
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable s) {
+                String[] mots = s.toString().toLowerCase(java.util.Locale.FRENCH).trim().split("\\s+");
+                vus.clear();
+                for (int i = 0; i < TRAMES.length; i++) {
+                    String nom = TRAMES[i].toLowerCase(java.util.Locale.FRENCH);
+                    boolean ok = true;
+                    for (String m : mots) {
+                        ok &= nom.contains(m);
+                    }
+                    if (ok) {
+                        vus.add(i);
+                    }
+                }
+                ad.notifyDataSetChanged();
+            }
         });
+        android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.addView(cherche);
+        box.addView(list);
         list.setOnItemClickListener((p, v, pos, id) -> {
             if (dlg[0] != null) {
                 dlg[0].dismiss();
             }
-            armTrame(a, dv, pos, colors[pos]);
+            armTrame(a, dv, (int) id, colors[(int) id]);
         });
         dlg[0] = new AlertDialog.Builder(a)
                 .setTitle("Remplissage de trame")
-                .setView(list)
+                .setView(box)
+                .setNeutralButton("Recolorer les trames posées", (x, w) ->
+                        ColorPickerDialog.show(a, dv.getToolColor() | 0xFF000000,
+                                c -> recolorer(a, dv, c | 0xFF000000)))
                 .show();
+    }
+
+    private static void recolorer(Activity a, DrawingView dv, int color) {
+        DrawingLayer l = dv.calqueTrame();
+        if (l == null) {
+            toast(a, "Aucune trame à recolorer.");
+            return;
+        }
+        Bitmap b = l.bitmap.copy(Bitmap.Config.ARGB_8888, true);
+        new android.graphics.Canvas(b).drawColor(color, android.graphics.PorterDuff.Mode.SRC_IN);
+        if (!dv.replaceLayerContent(l, b)) {
+            toast(a, "Recoloriage impossible.");
+        }
+        b.recycle();
+    }
+
+    private static int tramePixel(int which, int color, int x, int y, int cell, int minY, int maxY) {
+        int t = T_TYPE[which];
+        if (t == 1000) {
+            return (color & 0x00FFFFFF) | (T_PCT[which] * 255 / 100) << 24;
+        }
+        if (t > 1000) {
+            float u = (y - minY) / (float) Math.max(1, maxY - minY);
+            if (t == 1002) {
+                u = 1f - u;
+            }
+            return toneOn(0, 5 + Math.round(65 * u), x, y, cell) ? color : 0;
+        }
+        return toneOn(t, T_PCT[which], x, y, cell) ? color : 0;
     }
 
     private static Bitmap tramePreview(int which, int color) {
@@ -323,12 +393,13 @@ final class ExtraTools {
         int[] out = new int[s * s];
         for (int y = 0; y < s; y++) {
             for (int x = 0; x < s; x++) {
-                out[y * s + x] = toneOn(T_TYPE[which], T_PCT[which], x, y, 8)
-                        ? color : android.graphics.Color.WHITE;
+                out[y * s + x] = tramePixel(which, color, x, y, 8, 0, s);
             }
         }
+        Bitmap motif = Bitmap.createBitmap(out, s, s, Bitmap.Config.ARGB_8888);
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
-        b.setPixels(out, 0, s, 0, 0, s, s);
+        b.eraseColor(android.graphics.Color.WHITE);
+        new android.graphics.Canvas(b).drawBitmap(motif, 0f, 0f, null);
         return b;
     }
 
@@ -540,7 +611,7 @@ final class ExtraTools {
             toast(a, "Remplissage en cours, patiente…");
             return;
         }
-        Bitmap src = dv.snapshot();
+        Bitmap src = dv.snapshotSansTrame();
         if (src == null) {
             toast(a, "Rien à remplir.");
             return;
@@ -571,20 +642,35 @@ final class ExtraTools {
                 final byte[] region = grow(r0, w, h);
                 r0 = null;
                 int cell = Math.max(6, Math.min(w, h) / 120);
-                bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                int[] row = new int[w];
-                for (int y = 0; y < h; y++) {
-                    for (int x = 0; x < w; x++) {
-                        row[x] = (region[y * w + x] != 0
-                                && toneOn(T_TYPE[which], T_PCT[which], x, y, cell)) ? color : 0;
+                int minY = h;
+                int maxY = 0;
+                for (int i = 0; i < region.length; i++) {
+                    if (region[i] != 0) {
+                        minY = Math.min(minY, i / w);
+                        maxY = Math.max(maxY, i / w);
                     }
-                    bmp.setPixels(row, 0, w, 0, y, w, 1);
                 }
+                DrawingLayer ancien = dv.calqueTrame();
+                if (ancien != null) {
+                    ancien.bitmap.getPixels(px, 0, w, 0, 0, w, h);
+                } else {
+                    java.util.Arrays.fill(px, 0);
+                }
+                for (int y = minY; y <= maxY; y++) {
+                    for (int x = 0; x < w; x++) {
+                        if (region[y * w + x] != 0) {
+                            px[y * w + x] = tramePixel(which, color, x, y, cell, minY, maxY);
+                        }
+                    }
+                }
+                bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                bmp.setPixels(px, 0, w, 0, 0, w, h);
                 final Bitmap done = bmp;
                 a.runOnUiThread(() -> {
                     boolean ok = false;
                     try {
-                        ok = dv.addImageLayer("Trame", done);
+                        DrawingLayer cible = dv.calqueTrame();
+                        ok = cible != null ? dv.replaceLayerContent(cible, done) : dv.addImageLayer("Trame", done);
                     } catch (Throwable t) {
                         ok = false;
                     }

@@ -852,6 +852,33 @@ public class DrawingView extends View {
     /**
      * Retourne une image composée de tous les calques visibles.
      */
+    /** Calque de trame le plus haut, réutilisé à chaque remplissage. */
+    DrawingLayer calqueTrame() {
+        for (int i = layers.size() - 1; i >= 0; i--) {
+            DrawingLayer l = layers.get(i);
+            if (l.name.startsWith("Trame") && l.visible && !l.locked) {
+                return l;
+            }
+        }
+        return null;
+    }
+
+    /** Image de la page sans les trames, pour que les points n'arrêtent pas le remplissage. */
+    Bitmap snapshotSansTrame() {
+        ArrayList<DrawingLayer> caches = new ArrayList<>();
+        for (DrawingLayer l : layers) {
+            if (l.visible && l.name.startsWith("Trame")) {
+                l.visible = false;
+                caches.add(l);
+            }
+        }
+        Bitmap b = snapshot();
+        for (DrawingLayer l : caches) {
+            l.visible = true;
+        }
+        return b;
+    }
+
     public Bitmap snapshot() {
         if (pageW <= 0 || pageH <= 0) {
             return null;
