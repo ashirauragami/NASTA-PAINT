@@ -64,6 +64,7 @@
         <activity android:name="com.virtixstudio.nastapaint.VideoImportActivity" android:exported="false" />
         <activity android:name=".NewCanvasActivity" android:exported="false" />
         <activity android:name=".NastaFileActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".HomeActivity" android:exported="false" android:screenOrientation="portrait" />
     </application>
 
 </manifest>

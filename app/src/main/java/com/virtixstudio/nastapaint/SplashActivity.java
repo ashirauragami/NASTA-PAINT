@@ -142,7 +142,7 @@ public class SplashActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.addView(roundButton(HomeViews.Icon.BRUSH, "Galerie", 118, 62, 19f,
-                () -> startActivity(new Intent(this, MainActivity.class))));
+                () -> startActivity(new Intent(this, HomeActivity.class))));
         row.addView(roundButton(HomeViews.Icon.GLOBE, "virtix comics", 118, 62, 19f,
                 () -> Links.open(this, "comics")));
         card.addView(row, new LinearLayout.LayoutParams(-1, -2));
