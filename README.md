@@ -261,7 +261,7 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 ## Reste à faire (ajouts du 04/12)
 - Symétrie miroir : fait (symmetry, mirrorOf, undo groupé via twin, bouton symBtn, axe affiché) ; reste à tester sur appareil
 - Formes (ligne, rectangle, ellipse) : fait (shapePoint dans DrawingView, bouton shapeBtn en cycle, icône ic_shapes) ; reste : aperçu pointillé, formes remplies, règle et guides, export PNG / JPG
-- Barres taille et opacité : fond noir retiré (transparent), ombre sur les valeurs ; icônes à adapter si illisibles sur papier blanc
+- Barres taille et opacité : fond noir retiré (transparent), ombre sur les valeurs ; icônes taille et opacité contourées en sombre
 - Migrer vers Ui.java écran par écran : dessin, galerie, création, animation. Icônes : plus de rouge ni de jaune vifs.
 - Travail à deux avec Ashira : toujours git pull --rebase avant de pousser, et se mettre d'accord sur le style noir, blanc, transparent.
 
