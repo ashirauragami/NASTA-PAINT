@@ -89,7 +89,7 @@ public class CreateTypeActivity extends Activity {
                 .setView(box)
                 .setPositiveButton("Créer", (dlg, w) ->
                         createAnimation(name.getText().toString().trim()))
-                .setNeutralButton("Exemple", (dlg, w) -> createExample())
+                .setNeutralButton("Exemple", (dlg, w) -> new AlertDialog.Builder(this).setItems(ExampleAnimation.NOMS, (dd, kind) -> createExample(kind)).show())
                 .setNegativeButton("Annuler", null)
                 .show();
     }
@@ -129,16 +129,16 @@ public class CreateTypeActivity extends Activity {
         finish();
     }
 
-    private void createExample() {
+    private void createExample(int kind) {
         ProjectStore store = new ProjectStore(this);
-        String title = "Exemple balle";
+        String title = "Exemple " + ExampleAnimation.NOMS[kind];
         int k = 2;
         while (store.nameExists(Project.TYPE_ANIMATION, title)) {
-            title = "Exemple balle " + k++;
+            title = "Exemple " + ExampleAnimation.NOMS[kind] + " " + k++;
         }
         Project p;
         try {
-            p = ExampleAnimation.create(store, title);
+            p = ExampleAnimation.create(store, title, kind);
         } catch (IOException e) {
             Toast.makeText(this, "Création de l'exemple impossible", Toast.LENGTH_LONG).show();
             return;

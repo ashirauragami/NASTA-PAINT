@@ -745,7 +745,7 @@ public class AnimationActivity extends Activity {
                         out.write(buf, 0, n);
                     }
                 }
-                p.audio = name;
+                p.audio = AudioConvert.ensureM4a(dest);
                 store.save(p);
                 msg = "Piste audio ajoutée";
             } catch (Exception e) {

@@ -5,7 +5,7 @@ Application Android de dessin : illustration, manga et animation. Time-lapse, tr
 ## Animation
 - Images, pelure d'oignon, bande de miniatures, lecture (boucle, aller-retour, une fois)
 - Moteur AnimTimeline + CellStore branché ; piste « Calque 1 » = les pages
-- Export GIF et MP4 (avec audio m4a ou aac), import vidéo, piste audio, exemple d'animation
+- Export GIF et MP4 (avec audio m4a ou aac), import vidéo, piste audio, exemples d'animation avec son, audio converti en AAC
 - Paramètres d'animation façon ibis
 - À faire : plusieurs pistes (atelier à brancher sur la piste active), enregistrement de timeline.txt
 
