@@ -1,4 +1,4 @@
-package ton.package.brushes;
+package com.virtixstudio.nastapaint.brushes;
 
 public class BrushItem {
     public enum Kind {

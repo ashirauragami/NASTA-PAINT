@@ -1,4 +1,4 @@
-package ton.package.brushes;
+package com.virtixstudio.nastapaint.brushes;
 
 import java.util.ArrayList;
 import java.util.Collections;
