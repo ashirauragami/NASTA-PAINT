@@ -20,7 +20,7 @@ public class FrameStore {
         c.drawColor(0xFFFFFFFF);
         Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
         for (DrawingLayer l : layers) {
-            if (l == null || !l.visible || !l.isValid()) {
+            if (l == null || !l.visible || l.sketch || !l.isValid()) {
                 continue;
             }
             p.setAlpha(l.opacity);

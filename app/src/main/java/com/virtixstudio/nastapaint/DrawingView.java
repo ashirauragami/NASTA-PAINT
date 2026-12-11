@@ -763,6 +763,8 @@ public class DrawingView extends View {
         applyToolValues();
     }
 
+    public boolean toggleSketch() { DrawingLayer l = getSelectedLayer(); if (l == null) return false; l.sketch = !l.sketch; invalidate(); return l.sketch; }
+
     public void setColor(int color) {
         this.color = color;
     }
@@ -1238,16 +1240,16 @@ public class DrawingView extends View {
         Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
 
         for (DrawingLayer layer : layers) {
-            if (!layer.visible || !layer.isValid()) {
+            if (!layer.visible || layer.sketch || !layer.isValid()) {
                 continue;
             }
 
-            paint.setAlpha(layer.opacity);
+            paint.setAlpha(layer.sketch ? layer.opacity / 2 : layer.opacity); paint.setColorFilter(layer.sketch ? DrawingLayer.SKETCH_FILTER : null);
             paint.setXfermode(layer.xfermode());
             canvas.drawBitmap(layer.bitmap, 0f, 0f, paint);
         }
 
-        paint.setAlpha(255);
+        paint.setAlpha(255); paint.setColorFilter(null);
 
         if (current != null) {
             DrawingLayer active = getSelectedLayer();
@@ -1356,12 +1358,12 @@ public class DrawingView extends View {
                 continue;
             }
 
-            paint.setAlpha(layer.opacity);
+            paint.setAlpha(layer.sketch ? layer.opacity / 2 : layer.opacity); paint.setColorFilter(layer.sketch ? DrawingLayer.SKETCH_FILTER : null);
             paint.setXfermode(layer.xfermode());
             canvas.drawBitmap(layer.bitmap, 0f, 0f, paint);
         }
 
-        paint.setAlpha(255);
+        paint.setAlpha(255); paint.setColorFilter(null);
 
         if (current != null) {
             DrawingLayer active = getSelectedLayer();

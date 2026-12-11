@@ -350,3 +350,9 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Formes : aperçu en pointillés, formes remplies
 - Couleurs automatiques : tester le rendu en aplats (seuil du blanc 235, longueur des tronçons)
 - Confort manga : miroir de la vue, trames (screentones), transformation de la sélection, marges des guides en mm par format
+
+## Confort manga : croquis bleu et noir / blanc (11/12/2026)
+- Calque croquis : bouton en haut (sketchBtn). Le calque sélectionné s'affiche en bleu à moitié transparent, est ignoré à l'export et dans les frames d'animation, et est enregistré dans le projet (champ `sketch`).
+- Bascule noir / blanc : bouton en haut (bwBtn), un tap pour passer du noir au blanc ou l'inverse, la pastille suit.
+- Limite : l'état du bouton croquis ne suit pas encore le changement de calque.
+- À tester sur téléphone.

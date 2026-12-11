@@ -496,7 +496,7 @@ public class ProjectStore {
                     lo.put("id", l.id);
                     lo.put("name", l.name);
                     lo.put("file", fn);
-                    lo.put("visible", l.visible);
+                    lo.put("visible", l.visible); lo.put("sketch", l.sketch);
                     lo.put("locked", l.locked);
                     lo.put("alphaLocked", l.alphaLocked);
                     lo.put("opacity", l.opacity);
@@ -565,7 +565,7 @@ public class ProjectStore {
                         lo.optString("id", "layer_" + (i + 1)),
                         lo.optString("name", "Calque " + (i + 1)),
                         bmp);
-                l.visible = lo.optBoolean("visible", true);
+                l.visible = lo.optBoolean("visible", true); l.sketch = lo.optBoolean("sketch", false);
                 l.locked = lo.optBoolean("locked", false);
                 l.alphaLocked = lo.optBoolean("alphaLocked", false);
                 l.setOpacity(lo.optInt("opacity", 255));

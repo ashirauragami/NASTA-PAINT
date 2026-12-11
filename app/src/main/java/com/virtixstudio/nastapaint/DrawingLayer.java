@@ -25,6 +25,9 @@ public class DrawingLayer {
 
     /** Mode de fusion Android : valeur par défaut = normal. */
     public int blendMode = 0;
+    /** Calque croquis : bleu à l’écran, masqué à l’export. */
+    public boolean sketch = false;
+    public static final android.graphics.ColorFilter SKETCH_FILTER = new android.graphics.PorterDuffColorFilter(0xFF5B8DEF, android.graphics.PorterDuff.Mode.SRC_IN);
 
     public DrawingLayer(String id, String name, int width, int height) {
         this.id = id;
@@ -76,7 +79,7 @@ public class DrawingLayer {
 
         result.visible = visible;
         result.locked = false;
-        result.alphaLocked = alphaLocked;
+        result.alphaLocked = alphaLocked; result.sketch = sketch;
         result.opacity = opacity;
         result.blendMode = blendMode;
 
