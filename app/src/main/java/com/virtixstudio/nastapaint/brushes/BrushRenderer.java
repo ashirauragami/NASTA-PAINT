@@ -1,4 +1,4 @@
-package ton.package.brushes;
+package com.virtixstudio.nastapaint.brushes;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
