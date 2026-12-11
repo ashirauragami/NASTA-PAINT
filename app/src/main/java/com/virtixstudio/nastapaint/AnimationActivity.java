@@ -29,6 +29,8 @@ public class AnimationActivity extends Activity {
     private ProjectStore store;
     private Project project;
     private AnimationView view;
+    private AnimTimeline tlCur;
+    private CellStore csCur;
     private TextView info;
     private android.widget.ImageButton btnPlay;
     private float d = 1f;
@@ -257,13 +259,19 @@ public class AnimationActivity extends Activity {
             project = fresh;
         }
         project.ensureHolds();
-        AnimationClip clip = new AnimationClip();
-        clip.fps = fps();
+        AnimTimeline tl = new AnimTimeline();
+        tl.fps = fps();
+        AnimTimeline.Track trk = tl.addTrack("Calque 1");
+        int tick = 0;
         for (int i = 0; i < project.pageCount; i++) {
-            AnimationClip.Frame frame = clip.add(store.pageFile(project, i).getName());
-            frame.hold = project.holdAt(i);
+            int hd = project.holdAt(i);
+            trk.cells.add(new AnimTimeline.Cell(store.pageFile(project, i).getName(), tick, hd));
+            tick += hd;
         }
-        view.setClip(clip, store.projectDir(project));
+        tl.length = Math.max(1, tick);
+        tlCur = tl;
+        csCur = new CellStore(store.projectDir(project));
+        view.setTimeline(tl, csCur, store.projectDir(project), project.width, project.height);
         view.setCurrent(Math.max(0, Math.min(keep, project.pageCount - 1)));
         updateInfo();
         refreshThumbs();
@@ -473,7 +481,11 @@ public class AnimationActivity extends Activity {
                     Canvas c = new Canvas(frame);
                     int[] px = new int[w * h];
                     for (int i = 0; i < n; i++) {
-                        Bitmap src = FrameStore.load(store.pageFile(p, i));
+                        int tk = 0;
+                        for (int q = 0; q < i; q++) {
+                            tk += p.holdAt(q);
+                        }
+                        Bitmap src = csCur.compose(tlCur, tk, w, h);
                         c.drawColor(Color.WHITE);
                         if (src != null) {
                             try {

@@ -52,7 +52,7 @@ public class CellStore {
             Bitmap b = load(cell.file);
             if (b == null) continue;
             p.setAlpha(Math.round(Math.max(0f, Math.min(1f, track.opacity)) * 255));
-            c.drawBitmap(b, 0f, 0f, p);
+            if (b.getWidth() == w && b.getHeight() == h) { c.drawBitmap(b, 0f, 0f, p); } else { c.drawBitmap(b, null, new android.graphics.Rect(0, 0, w, h), p); }
         }
         return out;
     }

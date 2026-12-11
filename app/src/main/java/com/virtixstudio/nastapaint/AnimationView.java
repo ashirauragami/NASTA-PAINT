@@ -37,6 +37,9 @@ public class AnimationView extends View {
 
     private AnimationClip clip = new AnimationClip();
     private File dir;
+    private AnimTimeline tl;
+    private CellStore cs;
+    private int tlW, tlH;
     private int current = 0;
     private boolean playing = false;
     private boolean scrubbing = false;
@@ -96,6 +99,7 @@ public class AnimationView extends View {
 
     public void setClip(AnimationClip c, File framesDir) {
         clip = c;
+        tl = null;
         dir = framesDir;
         current = 0;
         playing = false;
@@ -189,6 +193,7 @@ public class AnimationView extends View {
     }
 
     private Bitmap bmp(int i) {
+        if (tl != null) { return tlBmp(i); }
         if (dir == null || i < 0 || i >= clip.frames.size()) {
             return null;
         }
@@ -205,6 +210,7 @@ public class AnimationView extends View {
 
     /** Petite vignette décodée à basse résolution pour la timeline. */
     private Bitmap thumb(int i) {
+        if (tl != null) { return tlThumb(i); }
         if (dir == null || i < 0 || i >= clip.frames.size()) {
             return null;
         }
@@ -414,5 +420,63 @@ public class AnimationView extends View {
             scrubbing = false;
         }
         return true;
+    }
+
+    /** Moteur branché : une cellule de la piste 1 = une image, l'affichage passe par compose(). */
+    public void setTimeline(AnimTimeline t, CellStore store, File framesDir, int w, int h) {
+        AnimationClip nc = new AnimationClip();
+        nc.fps = t.fps;
+        if (!t.tracks.isEmpty()) {
+            for (AnimTimeline.Cell k : t.tracks.get(0).cells) {
+                AnimationClip.Frame f = nc.add(k.file);
+                f.hold = Math.max(1, k.length);
+            }
+        }
+        tl = t;
+        cs = store;
+        tlW = w;
+        tlH = h;
+        clip = nc;
+        dir = framesDir;
+        current = 0;
+        playing = false;
+        cache.clear();
+        thumbs.clear();
+        invalidate();
+    }
+
+    private Bitmap tlBmp(int i) {
+        if (i < 0 || i >= clip.frames.size()) {
+            return null;
+        }
+        String key = "t" + i + ":" + clip.frames.get(i).file;
+        Bitmap b = cache.get(key);
+        if (b == null) {
+            b = cs.compose(tl, startTick(i), tlW, tlH);
+            cache.put(key, b);
+        }
+        return b;
+    }
+
+    private Bitmap tlThumb(int i) {
+        if (i < 0 || i >= clip.frames.size()) {
+            return null;
+        }
+        String key = "t" + i + ":" + clip.frames.get(i).file;
+        Bitmap th = thumbs.get(key);
+        if (th == null) {
+            Bitmap full = tlBmp(i);
+            if (full == null) {
+                return null;
+            }
+            float s = Math.min(1f, 96 * dp / Math.max(full.getWidth(), full.getHeight()));
+            th = Bitmap.createScaledBitmap(full, Math.max(1, Math.round(full.getWidth() * s)),
+                    Math.max(1, Math.round(full.getHeight() * s)), true);
+            if (th == full) {
+                th = full.copy(Bitmap.Config.ARGB_8888, false);
+            }
+            thumbs.put(key, th);
+        }
+        return th;
     }
 }

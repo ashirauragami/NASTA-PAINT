@@ -232,6 +232,8 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Scène sur feuille blanche avec ombre ; pelure d'oignon activable.
 - Boutons d'action : Dessiner, + Image, Export GIF.
 
+- Animation : AnimTimeline + CellStore branchés (affichage de la bande et export GIF passent par compose(), la piste « Calque 1 » reprend les pages) ; reste : plusieurs pistes (atelier à brancher sur la piste active), enregistrement de timeline.txt
+
 ## Règles de travail
 1. Économe en quota : jamais de gros `cat`. On lit avec `grep -n`, `sed -n 'A,Bp'`, `wc -l`, toujours suivis de `| cut -c1-120 | head`.
 2. Modifications : `sed -i` ciblé ou petits fichiers créés avec `cat > fichier <<'EOF'`. Jamais de patch. Avant chaque `sed`, vérifier l'ancre avec `grep -c` (doit afficher 1).
