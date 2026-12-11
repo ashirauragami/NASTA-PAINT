@@ -2,28 +2,28 @@ package com.virtixstudio.nastapaint;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Intro animée de 5 s, message de bienvenue (1er lancement), puis 2 options. */
+/** Intro animée (conservée), puis accueil clair : logo, Galerie, virtix comics, réseaux. */
 public class SplashActivity extends Activity {
 
-    private static final int INK = 0xFFFFFFFF;
-    private static final int DIM = 0xFFB00000;
-    private static final int LINE = 0xFFFF0000;
-    private static final int ACCENT = 0xFFFF0000;
+    private static final int INK = HomeViews.INK;
+    private static final int BG = 0xFFE9EDF2;
 
     private FrameLayout root;
     private IntroView intro;
@@ -39,6 +39,7 @@ public class SplashActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         density = getResources().getDisplayMetrics().density;
+        Links.refresh(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
         intro = new IntroView(this);
@@ -69,82 +70,210 @@ public class SplashActivity extends Activity {
         }
         done = true;
         intro.setProgress(1f);
-        boolean first = !getSharedPreferences("nasta", MODE_PRIVATE)
-                .getBoolean("welcomed", false);
-        getSharedPreferences("nasta", MODE_PRIVATE).edit()
-                .putBoolean("welcomed", true).apply();
+        root.setOnClickListener(null);
+        root.setClickable(false);
+        getWindow().setStatusBarColor(BG);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
 
-        int h = getResources().getDisplayMetrics().heightPixels;
-        intro.animate().translationY(-h * 0.18f).setDuration(700L).start();
+        ValueAnimator bg = ValueAnimator.ofObject(new ArgbEvaluator(), 0xFF000000, BG);
+        bg.setDuration(600L);
+        bg.addUpdateListener(a -> root.setBackgroundColor((Integer) a.getAnimatedValue()));
+        bg.start();
+        intro.animate().alpha(0f).setDuration(450L)
+                .withEndAction(() -> intro.setVisibility(View.GONE)).start();
 
-        LinearLayout home = new LinearLayout(this);
-        home.setOrientation(LinearLayout.VERTICAL);
-        home.setGravity(Gravity.CENTER_HORIZONTAL);
+        View home = buildHome();
         home.setAlpha(0f);
-
-        TextView hello = new TextView(this);
-        hello.setText(first ? "Bienvenue dans NASTA PAINT" : "Content de te revoir");
-        hello.setTextColor(INK);
-        hello.setTextSize(22f);
-        hello.setTypeface(Typeface.DEFAULT_BOLD);
-        hello.setGravity(Gravity.CENTER);
-        home.addView(hello);
-
-        TextView sub = new TextView(this);
-        sub.setText(first ? "Ton atelier manga dans ta poche."
-                : "Par où veux-tu commencer ?");
-        sub.setTextColor(DIM);
-        sub.setTextSize(14f);
-        sub.setGravity(Gravity.CENTER);
-        sub.setPadding(0, dp(6), 0, dp(26));
-        home.addView(sub);
-
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER);
-        row.addView(card(R.drawable.ic_home_gallery, "Ma galerie", ACCENT, 300L,
-                v -> startActivity(new Intent(this, MainActivity.class))));
-        row.addView(card(R.drawable.ic_home_tuto, "Tutoriel", LINE, 450L,
-                v -> startActivity(new Intent(this, TutorialActivity.class))));
-        home.addView(row);
-
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP);
-        lp.topMargin = (int) (h * 0.58f);
-        root.addView(home, lp);
+        root.addView(home, new FrameLayout.LayoutParams(-1, -1));
         home.animate().alpha(1f).setStartDelay(350L).setDuration(500L).start();
     }
 
-    private View card(int icon, String label, int stroke, long delay,
-                      View.OnClickListener l) {
-        LinearLayout c = new LinearLayout(this);
-        c.setOrientation(LinearLayout.VERTICAL);
-        c.setGravity(Gravity.CENTER);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFF000000);
-        g.setStroke(dp(2), stroke);
-        g.setCornerRadius(dp(6));
-        c.setBackground(g);
-        ImageView iv = new ImageView(this);
-        iv.setImageResource(icon);
-        c.addView(iv, new LinearLayout.LayoutParams(dp(52), dp(52)));
+    private View buildHome() {
+        FrameLayout wrap = new FrameLayout(this);
+        wrap.setPadding(dp(14), dp(14), dp(14), dp(14));
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(dp(18), dp(10), dp(18), dp(16));
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFFF7F9FB, 0xFFECF0F4});
+        g.setCornerRadius(dp(24));
+        g.setStroke(dp(1), 0xFFC8CFD8);
+        card.setBackground(g);
+        wrap.addView(card, new FrameLayout.LayoutParams(-1, -1));
+
+        // Engrenage (réglages)
+        HomeViews.Icon gear = new HomeViews.Icon(this, HomeViews.Icon.GEAR);
+        gear.setOnClickListener(v -> settings());
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(44), dp(44));
+        glp.gravity = Gravity.END;
+        card.addView(gear, glp);
+
+        // Logo + titre carré
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        HomeViews.PanelLogo logo = new HomeViews.PanelLogo(this);
+        top.addView(logo, new LinearLayout.LayoutParams(0, dp(220), 1f));
+        logo.play(450L);
+
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        titles.setGravity(Gravity.END);
+        titles.setPadding(dp(10), dp(8), 0, 0);
+        TextView nasta = label("NASTA", 48f);
+        nasta.setTypeface(square());
+        nasta.setIncludeFontPadding(false);
+        nasta.setMaxLines(1);
+        nasta.setGravity(Gravity.END);
+        nasta.setAutoSizeTextTypeUniformWithConfiguration(20, 60, 1, TypedValue.COMPLEX_UNIT_SP);
+        titles.addView(nasta, new LinearLayout.LayoutParams(-1, dp(62)));
+        TextView paint = label("Paint " + version(), 19f);
+        paint.setGravity(Gravity.END);
+        titles.addView(paint, new LinearLayout.LayoutParams(-1, -2));
+        top.addView(titles, new LinearLayout.LayoutParams(0, -2, 1.1f));
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
+        tlp.topMargin = dp(18);
+        card.addView(top, tlp);
+
+        card.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+
+        // Galerie + virtix comics
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(roundButton(HomeViews.Icon.BRUSH, "Galerie", 118, 62, 19f,
+                () -> startActivity(new Intent(this, MainActivity.class))));
+        row.addView(roundButton(HomeViews.Icon.GLOBE, "virtix comics", 118, 62, 19f,
+                () -> Links.open(this, "comics")));
+        card.addView(row, new LinearLayout.LayoutParams(-1, -2));
+
+        card.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+
+        // Réseaux
+        LinearLayout social = new LinearLayout(this);
+        social.setOrientation(LinearLayout.HORIZONTAL);
+        social.addView(socialButton(HomeViews.Icon.FB, "facebook"));
+        social.addView(socialButton(HomeViews.Icon.IG, "instagram"));
+        social.addView(socialButton(HomeViews.Icon.X, "x"));
+        social.addView(socialButton(HomeViews.Icon.REDDIT, "reddit"));
+        social.addView(socialButton(HomeViews.Icon.YT, "youtube"));
+        card.addView(social, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView privacy = link("politique de confidentialité");
+        privacy.setOnClickListener(v -> Links.open(this, "privacy"));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-2, -2);
+        plp.topMargin = dp(18);
+        card.addView(privacy, plp);
+        TextView about = link("à propos");
+        about.setOnClickListener(v -> about());
+        card.addView(about);
+        return wrap;
+    }
+
+    private View roundButton(int icon, String text, int size, int iconSize, float textSp,
+                             Runnable action) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+        col.setPadding(0, dp(8), 0, dp(8));
+
+        FrameLayout circle = new FrameLayout(this);
+        GradientDrawable o = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFFFFFFFF, 0xFFE4E9EF});
+        o.setShape(GradientDrawable.OVAL);
+        o.setStroke(dp(2), 0xFF5B6676);
+        circle.setBackground(o);
+        circle.setElevation(dp(6));
+        circle.addView(new HomeViews.Icon(this, icon),
+                new FrameLayout.LayoutParams(dp(iconSize), dp(iconSize), Gravity.CENTER));
+        col.addView(circle, new LinearLayout.LayoutParams(dp(size), dp(size)));
+
+        TextView t = label(text, textSp);
+        t.setPadding(0, dp(12), 0, 0);
+        col.addView(t);
+        col.setOnClickListener(v -> press(circle, action));
+        col.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
+        return col;
+    }
+
+    private View socialButton(int icon, String key) {
+        FrameLayout cell = new FrameLayout(this);
+        FrameLayout circle = new FrameLayout(this);
+        GradientDrawable o = new GradientDrawable();
+        o.setShape(GradientDrawable.OVAL);
+        o.setColor(0xFFF7F9FB);
+        o.setStroke(dp(2), INK);
+        circle.setBackground(o);
+        circle.addView(new HomeViews.Icon(this, icon),
+                new FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER));
+        cell.addView(circle, new FrameLayout.LayoutParams(dp(50), dp(50), Gravity.CENTER));
+        cell.setOnClickListener(v -> press(circle, () -> Links.open(this, key)));
+        cell.setLayoutParams(new LinearLayout.LayoutParams(0, dp(58), 1f));
+        return cell;
+    }
+
+    private void press(View v, Runnable action) {
+        v.animate().scaleX(0.92f).scaleY(0.92f).setDuration(80L).withEndAction(() -> {
+            v.animate().scaleX(1f).scaleY(1f).setDuration(120L).start();
+            action.run();
+        }).start();
+    }
+
+    private TextView label(String s, float sp) {
         TextView t = new TextView(this);
-        t.setText(label);
+        t.setText(s);
         t.setTextColor(INK);
-        t.setTextSize(14f);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setPadding(0, dp(8), 0, 0);
-        c.addView(t);
-        c.setOnClickListener(l);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(128), dp(128));
-        lp.setMargins(dp(10), 0, dp(10), 0);
-        c.setLayoutParams(lp);
-        c.setScaleX(0.5f);
-        c.setScaleY(0.5f);
-        c.animate().scaleX(1f).scaleY(1f).setStartDelay(delay).setDuration(380L)
-                .setInterpolator(new OvershootInterpolator()).start();
-        return c;
+        t.setTextSize(sp);
+        return t;
+    }
+
+    private TextView link(String s) {
+        TextView t = label(s, 15f);
+        t.setTextColor(0xFF4A5566);
+        t.setPaintFlags(t.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        t.setPadding(dp(8), dp(4), dp(8), dp(4));
+        return t;
+    }
+
+    /** Police carrée (assets/fonts/RussoOne-Regular.ttf), sinon police système. */
+    private Typeface square() {
+        try {
+            return Typeface.createFromAsset(getAssets(), "fonts/RussoOne-Regular.ttf");
+        } catch (Exception e) {
+            return Typeface.create("sans-serif-condensed", Typeface.BOLD);
+        }
+    }
+
+    private String version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName + "v";
+        } catch (Exception e) {
+            return "2.0.9v";
+        }
+    }
+
+    private void settings() {
+        new AlertDialog.Builder(this)
+                .setTitle("Réglages")
+                .setItems(new String[]{"Tutoriel", "À propos"}, (d, w) -> {
+                    if (w == 0) {
+                        startActivity(new Intent(this, TutorialActivity.class));
+                    } else {
+                        about();
+                    }
+                }).show();
+    }
+
+    private void about() {
+        if (Links.has(this, "about")) {
+            Links.open(this, "about");
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("NASTA Paint " + version())
+                .setMessage("Atelier manga et animation.\nVirtix Studio")
+                .setPositiveButton("OK", null)
+                .show();
     }
 
     @Override
