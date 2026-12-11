@@ -192,13 +192,13 @@ final class HomeViews {
                 r.set(cx - (cx - l) * s, cy - (cy - tp) * s, cx + (rr - cx) * s, cy + (b - cy) * s);
                 shade.setAlpha((int) (20 * local));
                 r.offset(0f, 3f * dens);
-                c.drawRoundRect(r, rad, rad, shade);
+                c.drawRect(r, shade);
                 r.offset(0f, -3f * dens);
                 int a = (int) (255 * local);
                 fill.setAlpha(a);
                 stroke.setAlpha(a);
-                c.drawRoundRect(r, rad, rad, fill);
-                c.drawRoundRect(r, rad, rad, stroke);
+                c.drawRect(r, fill);
+                c.drawRect(r, stroke);
             }
         }
     }

@@ -98,7 +98,7 @@ public class SplashActivity extends Activity {
         card.setPadding(dp(18), dp(10), dp(18), dp(16));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{0xFFF7F9FB, 0xFFECF0F4});
-        g.setCornerRadius(dp(24));
+        g.setCornerRadius(0);
         g.setStroke(dp(1), 0xFFC8CFD8);
         card.setBackground(g);
         wrap.addView(card, new FrameLayout.LayoutParams(-1, -1));
