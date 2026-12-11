@@ -119,7 +119,7 @@ public class AnimationActivity extends Activity {
 
         LinearLayout strip = new LinearLayout(this);
         strip.setOrientation(LinearLayout.VERTICAL);
-        strip.setBackgroundColor(0xFF595959);
+        strip.setBackgroundColor(0x99000000);
         strip.addView(info);
         LinearLayout line = new LinearLayout(this);
         line.setGravity(android.view.Gravity.CENTER_VERTICAL);

@@ -44,7 +44,7 @@ final class FrameStrip {
         LinearLayout strip = new LinearLayout(act);
         strip.setId(ID);
         strip.setOrientation(LinearLayout.VERTICAL);
-        strip.setBackgroundColor(0xFF595959);
+        strip.setBackgroundColor(0x99000000);
         strip.setClickable(true);
         strip.setTag(h);
 

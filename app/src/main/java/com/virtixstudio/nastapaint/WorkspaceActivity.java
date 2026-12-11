@@ -171,7 +171,7 @@ public class WorkspaceActivity extends Activity {
         View pageBar = findViewById(R.id.pageBar);
 
         textTitle.setText(project.title);
-        pageBar.setVisibility(project.pageCount > 1 ? View.VISIBLE : View.GONE);
+        pageBar.setVisibility(project.pageCount > 1 && !Project.TYPE_ANIMATION.equals(project.type) ? View.VISIBLE : View.GONE);
 
         drawingView.setListener(() -> {
             updateHistoryButtons();
@@ -191,8 +191,8 @@ public class WorkspaceActivity extends Activity {
         if (project.pageCount > 1) {
             btnPrev.setVisibility(View.GONE);
             btnNext.setVisibility(View.GONE);
-            pageStrip = PageStrip.attach(this, findViewById(R.id.pageBar), project, store, pgIdx -> goToPage(pgIdx));
-            pageStrip.setCurrent(currentPage);
+            if (!Project.TYPE_ANIMATION.equals(project.type)) pageStrip = PageStrip.attach(this, findViewById(R.id.pageBar), project, store, pgIdx -> goToPage(pgIdx));
+            if (pageStrip != null) pageStrip.setCurrent(currentPage);
         }
         if (Project.TYPE_ANIMATION.equals(project.type)) {
             FrameStrip.attach(this, (android.view.ViewGroup) drawingView.getParent(), project, store, (fsAct, fsIdx) -> {
