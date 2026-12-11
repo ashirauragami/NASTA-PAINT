@@ -1809,19 +1809,62 @@ storePair(event, skipIndex);
             drawPlainStroke(canvas, stroke);
             return;
         }
-        float left = stroke.pts[0], top = stroke.pts[1], right = left, bottom = top;
-        for (int i = 2; i + 1 < stroke.n; i += 2) {
-            left = Math.min(left, stroke.pts[i]);
-            right = Math.max(right, stroke.pts[i]);
-            top = Math.min(top, stroke.pts[i + 1]);
-            bottom = Math.max(bottom, stroke.pts[i + 1]);
+        drawAutoColorStroke(canvas, stroke);
+    }
+
+    // Couleurs auto : le trait prend la couleur MOYENNE de l'image sous le pinceau (aplats), sans copier l'image ; le blanc est ignore
+    private void drawAutoColorStroke(Canvas canvas, Stroke s) {
+        int np = s.n / 2;
+        float step = Math.max(s.width * 0.8f, 6f);
+        int start = 0;
+        float acc = 0f;
+        for (int p = 0; p < np; p++) {
+            if (p > 0) {
+                acc += (float) Math.hypot(s.pts[2 * p] - s.pts[2 * p - 2], s.pts[2 * p + 1] - s.pts[2 * p - 1]);
+            }
+            if (p == np - 1 || acc >= step) {
+                autoChunk(canvas, s, start, p);
+                start = p;
+                acc = 0f;
+            }
         }
-        float m = stroke.width * 3f + 4f;
-        int save = canvas.saveLayer(new android.graphics.RectF(left - m, top - m, right + m, bottom + m), null);
-        drawPlainStroke(canvas, stroke);
-        sourcePaint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN));
-        canvas.drawBitmap(stroke.source, 0, 0, sourcePaint);
-        canvas.restoreToCount(save);
+    }
+
+    private void autoChunk(Canvas canvas, Stroke s, int a, int b) {
+        float mx = 0f, my = 0f;
+        for (int i = a; i <= b; i++) { mx += s.pts[2 * i]; my += s.pts[2 * i + 1]; }
+        int cnt = b - a + 1;
+        int col = averageColor(s.source, mx / cnt, my / cnt, Math.max(s.width / 2f, 3f));
+        if (col == 0) {
+            return;
+        }
+        Stroke c = new Stroke();
+        c.layerId = s.layerId; c.width = s.width; c.opacity = s.opacity; c.brush = s.brush;
+        c.kind = s.kind; c.seed = s.seed; c.twin = s.twin; c.color = col;
+        c.pts = new float[Math.max(2, cnt * 2)];
+        System.arraycopy(s.pts, a * 2, c.pts, 0, cnt * 2);
+        c.n = cnt * 2;
+        drawPlainStroke(canvas, c);
+    }
+
+    /** Moyenne des pixels non blancs autour de (cx, cy) ; 0 si presque rien de colore. */
+    private static int averageColor(Bitmap bmp, float cx, float cy, float r) {
+        long sr = 0, sg = 0, sb = 0;
+        int n = 0;
+        for (int gy = -2; gy <= 2; gy++) {
+            for (int gx = -2; gx <= 2; gx++) {
+                int x = Math.round(cx + gx * r / 2f), y = Math.round(cy + gy * r / 2f);
+                if (x < 0 || y < 0 || x >= bmp.getWidth() || y >= bmp.getHeight()) { continue; }
+                int px = bmp.getPixel(x, y);
+                int pr = Color.red(px), pg = Color.green(px), pb = Color.blue(px);
+                if (Color.alpha(px) < 128 || (pr > 235 && pg > 235 && pb > 235)) { continue; }
+                sr += pr; sg += pg; sb += pb; n++;
+            }
+        }
+        if (n < 4) {
+            return 0;
+        }
+        return Color.rgb((int) (sr / n), (int) (sg / n), (int) (sb / n));
     }
 
     private void drawPlainStroke(Canvas canvas, Stroke stroke) {

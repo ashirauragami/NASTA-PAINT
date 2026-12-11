@@ -164,7 +164,7 @@ Le tracé automatique (`AutoTracer`) ne fait que des contours. Prévu : une inte
 - Mannequin style manga : torse et bassin en volumes, membres qui s'affinent, mains détaillées
 - Couleurs : traits encore tracés à 800 px, à affiner ; tester les aplats à 24 couleurs
 - Constellation (fait) : reste à tester ; recherche de formes ou de lettres
-- Couleurs automatiques (fait) : reste à tester la vitesse et le timelapse
+- Couleurs automatiques : le trait prend la couleur moyenne de l'image sous le pinceau (aplats par tronçons, blanc ignoré), plus de copier-coller de la photo ; reste à tester la vitesse, le rendu et le timelapse
 - Crayon physique (fait) : reste à tester les réglages
 - Interface : galerie à aérer, icônes du haut à harmoniser
 - Dessin auto (fait) : écran de choix Manga / Croquis / Dessin fini avec aperçus vectoriels, force 1 à 10, passes sur calques séparés. Reste : aperçu réel sur le dessin du projet, tester les 3 profils sur de vraies illustrations, régler la force par défaut
