@@ -195,7 +195,13 @@ public class WorkspaceActivity extends Activity {
             pageStrip.setCurrent(currentPage);
         }
         if (Project.TYPE_ANIMATION.equals(project.type)) {
-            setupAnimationButtons();
+            FrameStrip.attach(this, (android.view.ViewGroup) drawingView.getParent(), project, store, (fsAct, fsIdx) -> {
+                if (fsAct == 0) {
+                    goToPage(fsIdx);
+                } else {
+                    onAnimationAction(fsAct - 1);
+                }
+            });
         }
         if (!loadPage(currentPage)) {
             finish();
@@ -482,6 +488,7 @@ public class WorkspaceActivity extends Activity {
         }
         currentPage = index;
         updatePageUi();
+        FrameStrip.refresh(this, project, store, index);
         updateHistoryButtons();
         return true;
     }
