@@ -203,11 +203,41 @@ public class WorkspaceActivity extends Activity {
                 }
             });
         }
+        if (Project.TYPE_ANIMATION.equals(project.type)) animBottomBar();
         if (!loadPage(currentPage)) {
             finish();
             return;
         }
         selectTool(T_PEN);
+    }
+
+    /** Animation : barre du bas façon ibis. */
+    private void animBottomBar() {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout bar = findViewById(R.id.bottomBar);
+        bar.setVisibility(View.VISIBLE);
+        ((View) colorRow.getParent()).setVisibility(View.GONE);
+        TextView down = barArrow("↓");
+        down.setOnClickListener(v -> {
+            View strip = findViewById(FrameStrip.ID);
+            boolean show = strip.getVisibility() != View.VISIBLE;
+            strip.setVisibility(show ? View.VISIBLE : View.GONE);
+            down.setText(show ? "↓" : "↑");
+        });
+        bar.addView(down, bar.indexOfChild(findViewById(R.id.btnLayers)),
+                new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
+        TextView back = barArrow("←");
+        back.setOnClickListener(v -> onBackPressed());
+        bar.addView(back, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
+    }
+
+    private TextView barArrow(String s) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(26);
+        t.setTextColor(0xFFFFFFFF);
+        t.setGravity(android.view.Gravity.CENTER);
+        return t;
     }
 
     /** Boutons flottants propres aux animations : nouvelle image, lecture, options. */
