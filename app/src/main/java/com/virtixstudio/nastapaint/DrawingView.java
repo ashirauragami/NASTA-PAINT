@@ -457,6 +457,11 @@ public class DrawingView extends View {
     public boolean pipetteOn = true;
     public boolean symmetry;
     private final Paint axisPaint = new Paint();
+    private final Paint guidePaint = new Paint();
+    public boolean guides;
+
+    public void setGuides(boolean on) { guides = on; invalidate(); }
+
     public void setSymmetry(boolean on) { symmetry = on; invalidate(); }
     private float pdX, pdY;
     private float tipX, tipY;
@@ -1372,6 +1377,19 @@ public class DrawingView extends View {
         }
 
         canvas.restore();
+        if (guides && pageW > 0 && pageH > 0) {
+            guidePaint.setStyle(Paint.Style.STROKE);
+            guidePaint.setStrokeWidth(0f);
+            guidePaint.setColor(0x99808080);
+            canvas.save();
+            canvas.concat(matrix);
+            float safe = pageW * 0.06f, edge = pageW * 0.02f;
+            canvas.drawRect(safe, safe, pageW - safe, pageH - safe, guidePaint);
+            guidePaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{10f, 10f}, 0f));
+            canvas.drawRect(edge, edge, pageW - edge, pageH - edge, guidePaint);
+            guidePaint.setPathEffect(null);
+            canvas.restore();
+        }
         if (symmetry) { axisPaint.setColor(0x99000000); canvas.save(); canvas.concat(matrix); canvas.drawLine(pageW / 2f, 0f, pageW / 2f, pageH, axisPaint); canvas.restore(); }
         drawTip(canvas);
     }

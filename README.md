@@ -339,3 +339,4 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Import d'image : champ xmode (le champ mode existait déjà). Deux doigts hors de l'image = déplacer et zoomer la page (DrawingView.zoomPage) ; en mode Perspective deux doigts agissent toujours sur la page. Bouton ↺ = resetAll.
 - Dessin auto : question Netteté (Désactivée / Normale / Forte) avant Vitesse, règle TracePrep.force.
 - Reste : suppression d'arrière-plan (demain), icône dédiée au mode Illustration, tests sur téléphone.
+- Guides de page manga : fait (bouton guideBtn : cadre de sécurité à 6 % et ligne de coupe en pointillés à 2 %, DrawingView.guides) ; reste à tester, réglages de marges par format, grille de cases
