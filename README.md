@@ -356,3 +356,6 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Bascule noir / blanc : bouton en haut (bwBtn), un tap pour passer du noir au blanc ou l'inverse, la pastille suit.
 - Limite : l'état du bouton croquis ne suit pas encore le changement de calque.
 - À tester sur téléphone.
+
+## Correctif build (11/12/2026)
+- Erreur AAPT `attr/selectableItemBackgroundBorderless not found` : l'app n'utilise pas AppCompat. Toujours écrire `?android:attr/selectableItemBackground...`, jamais `?attr/...`.
