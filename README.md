@@ -359,3 +359,8 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 
 ## Correctif build (11/12/2026)
 - Erreur AAPT `attr/selectableItemBackgroundBorderless not found` : l'app n'utilise pas AppCompat. Toujours écrire `?android:attr/selectableItemBackground...`, jamais `?attr/...`.
+
+## Sélecteur de pinceaux redessiné (11/12/2026)
+- BrushPicker : feuille du bas (70 % de l'écran), fond noir doux, arrondi 4 dp en haut, poignée, en-tête « Pinceaux » + nombre, « Fermer » discret.
+- Une ligne par pinceau : nom à gauche, trait blanc sur fond transparent à droite ; pinceau actif = fond blanc 12 % + coche (ic_check).
+- Reste : catégories (crayon, encrage, aérographe...), recherche, pointes G-pen / Maru-pen à tester.
