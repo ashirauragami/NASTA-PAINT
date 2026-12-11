@@ -2489,7 +2489,11 @@ storePair(event, skipIndex);
                     line.tag = TraceAlgorithm.layered(autoMode) ? "Contours" : null;
                     line.pts = pts;
                     line.n = pts.length;
-                    autoQueue.add(line);
+                    if (TraceStyle.style == 0) {
+                        autoQueue.add(line);
+                    } else {
+                        autoQueue.addAll(TraceStyle.build(pts, traceColor, traceWidth, TraceAlgorithm.layered(autoMode)));
+                    }
                 }
                 if (autoQueue.isEmpty()) {
                     beginAutoAnimation(token, layerId, traceColor, traceWidth, pts);

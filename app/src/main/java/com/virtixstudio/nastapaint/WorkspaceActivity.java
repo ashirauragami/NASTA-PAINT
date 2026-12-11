@@ -896,6 +896,24 @@ public class WorkspaceActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Netteté")
                 .setItems(new String[]{"Désactivée", "Normale (image floue)", "Forte"}, (d, k) -> {
                     TracePrep.force = k;
+                    autoStrokeAsk();
+                })
+                .show();
+    }
+
+    private void autoStrokeAsk() {
+        new AlertDialog.Builder(this).setTitle("Trait")
+                .setItems(new String[]{"Un trait", "Deux passes (esquisse + encrage)", "Double trait (contour doublé)"}, (d, k) -> {
+                    TraceStyle.style = k;
+                    autoDetailAsk();
+                })
+                .show();
+    }
+
+    private void autoDetailAsk() {
+        new AlertDialog.Builder(this).setTitle("Précision")
+                .setItems(new String[]{"Normale", "Fine", "Ultra (très petits traits)"}, (d, k) -> {
+                    AutoTracer.detail = k;
                     autoSpeedAsk();
                 })
                 .show();
