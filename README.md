@@ -342,3 +342,11 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Guides de page manga : fait (bouton guideBtn : cadre de sécurité à 6 % et ligne de coupe en pointillés à 2 %, DrawingView.guides) ; reste à tester, réglages de marges par format, grille de cases
 - Pinceaux manga : fait (G-pen, Maru-pen, pinceau encre, mapping pen, crayon graphite, feutre, aérographe ; pointes fines au début et à la fin du trait via Brush.taperIn / taperOut / tipMin, listés en premier dans BrushPicker) ; reste à tester, aperçu avec pointes dans le sélecteur, pression du stylet
 - Barre du haut : boutons sans pastille (icônes seules à contour sombre, ripple discret), bouton Pinceaux ajouté avec les autres (topBrushBtn), icône stabilisateur vectorielle ; reste : barre du bas sans fond noir, icônes à harmoniser
+
+## Reste à faire (ajouts du 11/12)
+- Panneau d'outils (texte, cadres, remplissage, etc.) : s'ouvre en longue bande au bord de l'écran, style pro, fond blanc ou transparent, plus de noir ; à coder
+- Barre du bas : retirer le fond noir (#E60B0B0C), icônes seules qui flottent sur le canevas ; retirer le doublon du bouton Pinceaux
+- Pinceaux : tester les pointes fines du G-pen et du Maru-pen, aperçu des pointes dans le sélecteur, pression du stylet
+- Formes : aperçu en pointillés, formes remplies
+- Couleurs automatiques : tester le rendu en aplats (seuil du blanc 235, longueur des tronçons)
+- Confort manga : miroir de la vue, trames (screentones), transformation de la sélection, marges des guides en mm par format
