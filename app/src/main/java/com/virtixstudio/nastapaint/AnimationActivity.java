@@ -217,7 +217,8 @@ public class AnimationActivity extends Activity {
                         "Supprimer l'image",
                         "Déplacer à gauche",
                         "Déplacer à droite",
-                        "Exporter en GIF"
+                        "Exporter en GIF",
+                        "Exporter en MP4"
                 }, (dlg, which) -> {
                     switch (which) {
                         case 0:
@@ -241,6 +242,9 @@ public class AnimationActivity extends Activity {
                             break;
                         case 7:
                             exportGif();
+                            break;
+                        case 8:
+                            exportMp4();
                             break;
                         default:
                             break;
@@ -562,5 +566,62 @@ public class AnimationActivity extends Activity {
             r.addView(x);
         }
         return r;
+    }
+
+    private void exportMp4() {
+        if (exporting) {
+            return;
+        }
+        exporting = true;
+        view.stop();
+        updateInfo();
+        final Project p = project;
+        final int fps = fps();
+        final int n = p.pageCount;
+        Toast.makeText(this, "Export MP4 en cours…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String msg;
+            File tmp = new File(getCacheDir(), "anim_export.mp4");
+            Mp4Encoder enc = null;
+            try {
+                int w = p.width;
+                int h = p.height;
+                int[] sz = Mp4Encoder.contentSize(w, h, Math.min(Math.min(w, h), 720));
+                int cw = sz[0];
+                int ch = sz[1];
+                if (!Mp4Encoder.supported(cw, ch)) {
+                    msg = "MP4 non pris en charge sur ce téléphone";
+                } else {
+                    enc = new Mp4Encoder(tmp, cw, ch);
+                    Bitmap frame = Bitmap.createBitmap(enc.vw, enc.vh, Bitmap.Config.ARGB_8888);
+                    Canvas c = new Canvas(frame);
+                    int tk = 0;
+                    for (int i = 0; i < n; i++) {
+                        Bitmap src = csCur.compose(tlCur, tk, w, h);
+                        c.drawColor(Color.WHITE);
+                        c.drawBitmap(src, null, new Rect(0, 0, cw, ch), null);
+                        src.recycle();
+                        enc.addFrame(frame, tk * 1000000L / fps);
+                        tk += p.holdAt(i);
+                    }
+                    enc.finish(tk * 1000000L / fps);
+                    frame.recycle();
+                    msg = SaveHelper.saveVideo(this, tmp, p.folder)
+                            ? "MP4 enregistré dans la galerie" : "Échec de l'enregistrement du MP4";
+                }
+            } catch (Exception | OutOfMemoryError e) {
+                msg = "Échec de l'export MP4";
+            } finally {
+                if (enc != null) {
+                    enc.release();
+                }
+                tmp.delete();
+            }
+            final String m = msg;
+            runOnUiThread(() -> {
+                exporting = false;
+                Toast.makeText(this, m, Toast.LENGTH_LONG).show();
+            });
+        }).start();
     }
 }
