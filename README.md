@@ -345,7 +345,7 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 
 ## Reste à faire (ajouts du 11/12)
 - Panneau d'outils (texte, cadres, remplissage, etc.) : s'ouvre en longue bande au bord de l'écran, style pro, fond blanc ou transparent, plus de noir ; à coder
-- Barre du bas : retirer le fond noir (#E60B0B0C), icônes seules qui flottent sur le canevas ; retirer le doublon du bouton Pinceaux
+- Barre du bas : retirer le fond noir (#E60B0B0C), icônes seules qui flottent sur le canevas ; doublon du bouton Pinceaux retiré (fait 11/12 : seul le bouton du bas reste)
 - Pinceaux : tester les pointes fines du G-pen et du Maru-pen, aperçu des pointes dans le sélecteur, pression du stylet
 - Formes : aperçu en pointillés, formes remplies
 - Couleurs automatiques : tester le rendu en aplats (seuil du blanc 235, longueur des tronçons)
