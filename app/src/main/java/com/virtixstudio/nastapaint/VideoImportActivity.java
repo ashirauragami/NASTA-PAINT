@@ -188,6 +188,13 @@ public class VideoImportActivity extends Activity {
         pick();
     }
 
+    private static void releaseQuiet(MediaMetadataRetriever m) {
+        try {
+            m.release();
+        } catch (Exception ignore) {
+        }
+    }
+
     private void pick() {
         if (busy) {
             return;
@@ -235,7 +242,7 @@ public class VideoImportActivity extends Activity {
             return;
         }
         if (mmr != null) {
-            mmr.release();
+            releaseQuiet(mmr);
         }
         mmr = r;
         durMs = dur;
@@ -435,7 +442,7 @@ public class VideoImportActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         if (mmr != null && !busy) {
-            mmr.release();
+            releaseQuiet(mmr);
         }
     }
 }
