@@ -21,7 +21,7 @@ GitHub Actions publie l'APK : artefact `NASTA-PAINT-APK`.
 
 ## Accueil v2.0.9
 - Nouvel écran d'accueil clair : logo en cases de manga animé, titre NASTA en police carrée (Russo One), boutons Galerie et virtix comics, réseaux sociaux, politique de confidentialité, à propos, réglages (tutoriel).
-- Liens modifiables côté serveur : éditer `links.json` à la racine du dépôt (clés : comics, facebook, instagram, x, reddit, youtube, privacy, about). L'appli le relit au plus toutes les 6 h.
+- Liens modifiables côté serveur : éditer `links.json` à la racine du dépôt (clés : comics, tiktok, facebook, instagram, x, reddit, youtube, privacy, about). L'appli le relit au plus toutes les 6 h.
 - Permission INTERNET ajoutée.
 EOF 
 
@@ -30,5 +30,5 @@ cat >> README.md <<'EOF'
 
 ## Accueil v2.0.9
 - Nouvel écran d'accueil clair : logo en cases de manga animé, titre NASTA en police carrée (Russo One), boutons Galerie et virtix comics, réseaux sociaux, politique de confidentialité, à propos, réglages (tutoriel).
-- Liens modifiables côté serveur : éditer `links.json` à la racine du dépôt (clés : comics, facebook, instagram, x, reddit, youtube, privacy, about). L'appli le relit au plus toutes les 6 h.
+- Liens modifiables côté serveur : éditer `links.json` à la racine du dépôt (clés : comics, tiktok, facebook, instagram, x, reddit, youtube, privacy, about). L'appli le relit au plus toutes les 6 h.
 - Permission INTERNET ajoutée.
