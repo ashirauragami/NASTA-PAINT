@@ -10,6 +10,25 @@ public class BrushLibrary {
     private static final String[] VARIANTS = {"Plein", "Doux", "Espacé", "Dispersé", "Aléatoire",
             "Directionnel", "Transparent", "Fin", "Épais"};
 
+    private static int penStart = 0;
+
+    private static Brush pen(String name, float scale, float spacing, float in, float out, float tip) {
+        Brush b = new Brush(name, Brush.CIRCLE);
+        b.sizeScale = scale; b.spacing = spacing; b.taperIn = in; b.taperOut = out; b.tipMin = tip;
+        return b;
+    }
+
+    /** Ordre d'affichage : les stylos d'abord, puis le reste (les indices enregistres ne changent pas). */
+    public static int[] order() {
+        List<Brush> l = all();
+        int n = l.size();
+        int[] o = new int[n];
+        int k = 0;
+        for (int i = penStart; i < n; i++) { o[k++] = i; }
+        for (int i = 0; i < penStart; i++) { o[k++] = i; }
+        return o;
+    }
+
     public static List<Brush> all() {
         if (cache != null) return cache;
         List<Brush> l = new ArrayList<>();
@@ -41,6 +60,14 @@ public class BrushLibrary {
                 l.add(k);
             }
         }
+        penStart = l.size();
+        l.add(pen("G-pen (manga)", 0.45f, 0.04f, 5f, 9f, 0.1f));
+        l.add(pen("Maru-pen (fin)", 0.28f, 0.04f, 3f, 5f, 0.2f));
+        l.add(pen("Pinceau encre", 0.9f, 0.04f, 3f, 12f, 0.05f));
+        l.add(pen("Mapping pen", 0.18f, 0.04f, 0f, 0f, 1f));
+        b = pen("Crayon graphite", 0.5f, 0.06f, 2f, 4f, 0.4f); b.hardness = 0.8f; b.opacity = 0.55f; b.scatter = 0.05f; l.add(b);
+        b = pen("Feutre", 0.8f, 0.05f, 0f, 0f, 1f); b.opacity = 0.8f; l.add(b);
+        b = pen("Aérographe", 1.6f, 0.05f, 0f, 0f, 1f); b.hardness = 0.1f; b.opacity = 0.25f; l.add(b);
         cache = l;
         return l;
     }

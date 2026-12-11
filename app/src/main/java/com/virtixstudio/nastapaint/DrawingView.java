@@ -1560,7 +1560,13 @@ storePair(event, skipIndex);
         float carry = 0f;
         float lastX = stroke.pts[0];
         float lastY = stroke.pts[1];
+        float total = 0f, traveled = 0f;
+        for (int i = 2; i + 1 < stroke.n; i += 2) {
+            total += (float) Math.hypot(stroke.pts[i] - stroke.pts[i - 2], stroke.pts[i + 1] - stroke.pts[i - 1]);
+        }
+        boolean live = stroke == current;
 
+        stampScale = taperAt(b, size, 0f, total, live);
         brushStamp(canvas, stroke, b, rnd, lastX, lastY, 0f);
 
         for (int i = 2; i + 1 < stroke.n; i += 2) {
@@ -1574,6 +1580,7 @@ storePair(event, skipIndex);
                 float d = step - carry;
                 while (d <= dist) {
                     float t = d / dist;
+                    stampScale = taperAt(b, size, traveled + d, total, live);
                     brushStamp(canvas, stroke, b, rnd,
                             lastX + dx * t, lastY + dy * t, angle);
                     d += step;
@@ -1581,10 +1588,29 @@ storePair(event, skipIndex);
                 carry = dist - (d - step);
                 lastX = x;
                 lastY = y;
+                traveled += dist;
             }
         }
+        stampScale = 1f;
 
         strokePaint.setStyle(oldStyle);
+    }
+
+    private float stampScale = 1f;
+
+    /** Facteur de taille selon la position le long du trait (pointe fine au debut et a la fin). */
+    private static float taperAt(Brush b, float size, float pos, float total, boolean live) {
+        if (total < size) {
+            return 1f;
+        }
+        float f = 1f;
+        if (b.taperIn > 0f) {
+            f = Math.min(f, b.tipMin + (1f - b.tipMin) * Math.min(1f, pos / (b.taperIn * size)));
+        }
+        if (b.taperOut > 0f && !live) {
+            f = Math.min(f, b.tipMin + (1f - b.tipMin) * Math.min(1f, (total - pos) / (b.taperOut * size)));
+        }
+        return Math.max(0.05f, f);
     }
 
     private void brushStamp(Canvas canvas, Stroke stroke, Brush b,
@@ -1594,6 +1620,7 @@ storePair(event, skipIndex);
         if (b.sizeJitter > 0f) {
             s *= 1f - b.sizeJitter * rnd.nextFloat();
         }
+        s *= stampScale;
         s = Math.max(1f, s);
         float ox = 0f;
         float oy = 0f;

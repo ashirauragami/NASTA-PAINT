@@ -33,7 +33,12 @@ final class BrushPicker {
         final int ph = Math.round(100 * d);
         final LruCache<Integer, Bitmap> cache = new LruCache<>(40);
         final AlertDialog[] dlg = new AlertDialog[1];
-        final int sel = view.getBrush() + 1;
+        final int[] ord = BrushLibrary.order();
+        int selTmp = 0;
+        for (int q = 0; q < ord.length; q++) {
+            if (ord[q] == view.getBrush()) { selTmp = q + 1; }
+        }
+        final int sel = selTmp;
 
         GridView grid = new GridView(a);
         grid.setNumColumns(2);
@@ -87,18 +92,18 @@ final class BrushPicker {
 
                 Bitmap bmp = cache.get(i);
                 if (bmp == null) {
-                    bmp = render(i == 0 ? null : all.get(i - 1), pw, ph);
+                    bmp = render(i == 0 ? null : all.get(ord[i - 1]), pw, ph);
                     cache.put(i, bmp);
                 }
                 img.setImageBitmap(bmp);
-                name.setText(i == 0 ? "Stylo lisse (classique)" : all.get(i - 1).name);
+                name.setText(i == 0 ? "Stylo lisse (classique)" : all.get(ord[i - 1]).name);
                 cell.setBackgroundColor(i == sel ? 0x66FFFFFF : 0);
                 return cell;
             }
         });
 
         grid.setOnItemClickListener((p, v, pos, id) -> {
-            view.setBrush(pos - 1);
+            view.setBrush(pos == 0 ? -1 : ord[pos - 1]);
             if (dlg[0] != null) {
                 dlg[0].dismiss();
             }
