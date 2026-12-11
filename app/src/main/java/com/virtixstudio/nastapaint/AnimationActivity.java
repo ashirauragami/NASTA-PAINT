@@ -3,6 +3,7 @@ package com.virtixstudio.nastapaint;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -32,6 +33,9 @@ public class AnimationActivity extends Activity {
     private android.widget.ImageButton btnPlay;
     private float d = 1f;
     private boolean exporting = false;
+
+    private LinearLayout thumbs;
+    private android.widget.HorizontalScrollView thumbScroll;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -71,10 +75,16 @@ public class AnimationActivity extends Activity {
         view.setListener(i -> updateInfo());
 
         info = new TextView(this);
-        info.setTextColor(RED);
-        info.setTextSize(14);
-        info.setPadding((int) (16 * d), (int) (8 * d), (int) (16 * d), (int) (4 * d));
-        root.addView(info);
+        info.setTextColor(0xFFDDDDDD);
+        info.setTextSize(12);
+        info.setPadding((int) (10 * d), (int) (4 * d), (int) (10 * d), 0);
+
+        thumbs = new LinearLayout(this);
+        thumbs.setOrientation(LinearLayout.HORIZONTAL);
+        thumbs.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        thumbScroll = new android.widget.HorizontalScrollView(this);
+        thumbScroll.setHorizontalScrollBarEnabled(false);
+        thumbScroll.addView(thumbs);
 
         btnPlay = ib(R.drawable.ic_art_play, true, v -> {
             if (view.isPlaying()) {
@@ -84,10 +94,29 @@ public class AnimationActivity extends Activity {
             }
             updateInfo();
         });
-        root.addView(row(btnPlay,
-                ib(R.drawable.ic_add, true, v -> addFrame()),
+
+        LinearLayout strip = new LinearLayout(this);
+        strip.setOrientation(LinearLayout.VERTICAL);
+        strip.setBackgroundColor(0xFF595959);
+        strip.addView(info);
+        LinearLayout line = new LinearLayout(this);
+        line.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        line.setPadding((int) (6 * d), (int) (4 * d), (int) (6 * d), (int) (8 * d));
+        line.addView(thumbScroll, new LinearLayout.LayoutParams(0, (int) (76 * d), 1f));
+        View[] bs = {
                 ib(R.drawable.ic_art_edit, false, v -> draw()),
-                ib(R.drawable.ic_art_menu, false, v -> menu())));
+                ib(R.drawable.ic_add, true, v -> addFrame()),
+                btnPlay,
+                ib(R.drawable.ic_art_menu, false, v -> menu())
+        };
+        for (View bv : bs) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (44 * d), (int) (44 * d));
+            lp.leftMargin = (int) (6 * d);
+            line.addView(bv, lp);
+        }
+        strip.addView(line);
+        root.addView(strip, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         setContentView(root);
     }
@@ -108,39 +137,109 @@ public class AnimationActivity extends Activity {
         }
     }
 
+    private void refreshThumbs() {
+        thumbs.removeAllViews();
+        int sz = (int) (64 * d);
+        for (int i = 0; i < project.pageCount; i++) {
+            final int idx = i;
+            android.widget.ImageView iv = new android.widget.ImageView(this);
+            iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            iv.setPadding((int) (2 * d), (int) (2 * d), (int) (2 * d), (int) (2 * d));
+            File f = store.pageFile(project, i);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getPath(), o);
+            o.inSampleSize = Math.max(1, Math.max(o.outWidth, o.outHeight) / (sz * 2));
+            o.inJustDecodeBounds = false;
+            Bitmap bm = BitmapFactory.decodeFile(f.getPath(), o);
+            if (bm != null) {
+                iv.setImageBitmap(bm);
+            }
+            iv.setOnClickListener(v -> {
+                if (view.getCurrent() == idx) {
+                    draw();
+                } else {
+                    view.setCurrent(idx);
+                    updateInfo();
+                }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(sz, sz);
+            lp.rightMargin = (int) (6 * d);
+            thumbs.addView(iv, lp);
+        }
+        highlightThumbs(view.getCurrent());
+    }
+
+    private void highlightThumbs(int cur) {
+        if (thumbs == null) {
+            return;
+        }
+        for (int i = 0; i < thumbs.getChildCount(); i++) {
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(Color.WHITE);
+            g.setCornerRadius(6 * d);
+            g.setStroke((int) (2 * d), i == cur ? 0xFF3D8BFD : 0x00000000);
+            thumbs.getChildAt(i).setBackground(g);
+        }
+        final View c = thumbs.getChildAt(cur);
+        if (c != null) {
+            thumbScroll.post(() -> thumbScroll.smoothScrollTo(Math.max(0, c.getLeft() - (int) (40 * d)), 0));
+        }
+    }
+
+    private void animSettings() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Paramètres d'animation")
+                .setItems(new String[]{
+                        "Vitesse de lecture : " + fps() + " images/s",
+                        "Durée de l'image… (tenue " + project.holdAt(view.getCurrent()) + ")"
+                }, (dlg, which) -> {
+                    if (which == 0) {
+                        nextFps();
+                    } else {
+                        chooseHold();
+                    }
+                })
+                .show();
+    }
+
     private void menu() {
         new android.app.AlertDialog.Builder(this)
                 .setTitle("Animation")
                 .setItems(new String[]{
+                        "Paramètres d'animation",
+                        "Ajouter une piste audio",
+                        "— Manipuler l'image —",
                         "Dupliquer l'image",
                         "Supprimer l'image",
                         "Déplacer à gauche",
                         "Déplacer à droite",
-                        "Durée de l'image…",
-                        "Vitesse de lecture",
                         "Exporter en GIF"
                 }, (dlg, which) -> {
                     switch (which) {
                         case 0:
-                            duplicateFrame();
+                            animSettings();
                             break;
                         case 1:
-                            deleteFrame();
-                            break;
-                        case 2:
-                            moveFrame(-1);
+                            Toast.makeText(this, "Piste audio : pas encore disponible",
+                                    Toast.LENGTH_SHORT).show();
                             break;
                         case 3:
-                            moveFrame(1);
+                            duplicateFrame();
                             break;
                         case 4:
-                            chooseHold();
+                            deleteFrame();
                             break;
                         case 5:
-                            nextFps();
+                            moveFrame(-1);
+                            break;
+                        case 6:
+                            moveFrame(1);
+                            break;
+                        case 7:
+                            exportGif();
                             break;
                         default:
-                            exportGif();
                             break;
                     }
                 })
@@ -166,13 +265,13 @@ public class AnimationActivity extends Activity {
         view.setClip(clip, store.projectDir(project));
         view.setCurrent(Math.max(0, Math.min(keep, project.pageCount - 1)));
         updateInfo();
+        refreshThumbs();
     }
 
     private void updateInfo() {
         int i = view.getCurrent();
-        info.setText("Image " + (i + 1) + " / " + project.pageCount
-                + "   ·   " + fps() + " images/s"
-                + "   ·   tenue " + project.holdAt(i));
+        info.setText((i + 1) + "/" + project.pageCount);
+        highlightThumbs(i);
         btnPlay.setImageResource(view.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_art_play);
     }
 
