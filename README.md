@@ -370,3 +370,9 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Onglets en pilule « Récents » (8 derniers pinceaux, SharedPreferences `nasta_brushes` / `recent`) et « Tous ». Récents s'ouvre par défaut s'il n'est pas vide.
 - Chaque ligne : nom en petit au-dessus, grand trait d'aperçu blanc sur toute la largeur ; pinceau actif = fond blanc 12 % + coche (ic_check).
 - Reste : catégories (crayon, encrage, aérographe), favoris, recherche, aperçu à la taille réelle du pinceau.
+
+## Panneau Pinceau façon ibisPaint (11/12/2026)
+- Panneau flottant au-dessus de la barre du bas : « Pinceau (N) », grand aperçu du pinceau actif sur damier avec son nom, recherche, colonne de catégories à gauche (Récents, Tout, Encre, Croquis, Aérographe, Aquarelle, Formes, déduites du nom), liste à droite (trait au-dessus, nom dessous, actif = blanc 12 % + coche).
+- Toucher un pinceau le choisit sans fermer le panneau ; 8 derniers pinceaux gardés dans Récents (SharedPreferences `nasta_brushes`).
+- Épaisseur (1 à 200 px) et Opacité (%) en bas, curseur + boutons − et +. refreshToolSliders n'est plus private : il est appelé à la fermeture.
+- Reste : icônes vectorielles pour les catégories, favoris, réglages d'un pinceau (bouton >), panneau Couleur façon ibis (roue + carré, RVB / HSB, palette).
