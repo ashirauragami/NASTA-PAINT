@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
         fabAdd.setOnClickListener(openCreate);
         fabAdd.setVisibility(android.view.View.VISIBLE);
         findViewById(R.id.navNew).setOnClickListener(openCreate);
-        findViewById(R.id.scAnim).setOnClickListener(openCreate);
+        findViewById(R.id.scAnim).setOnClickListener(v -> startActivity(new Intent(MainActivity.this, CreateTypeActivity.class).putExtra("anim", true)));
         findViewById(R.id.navTuto).setOnClickListener(v -> startActivity(new Intent(MainActivity.this, TutorialActivity.class)));
         findViewById(R.id.scManga).setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MangaModeActivity.class)));
         findViewById(R.id.scIllu).setOnClickListener(v -> {

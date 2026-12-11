@@ -32,7 +32,8 @@ public class CreateTypeActivity extends Activity {
             startActivity(i);
         });
 
-        findViewById(R.id.cardAnimation).setOnClickListener(v -> showAnimationSetup());
+        findViewById(R.id.cardAnimation).setOnClickListener(v -> AnimationGallery.show(this, this::showAnimationSetup, this::createExample));
+        if (getIntent().getBooleanExtra("anim", false)) findViewById(R.id.cardAnimation).performClick();
     }
 
     private String fmtLabel() {

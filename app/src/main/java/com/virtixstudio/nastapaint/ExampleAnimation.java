@@ -13,7 +13,7 @@ import java.util.Random;
 final class ExampleAnimation {
     static final String[] NOMS = {"ninja qui court", "combat de boxe", "combat ninja",
             "football", "fou rire", "balle", "coeur"};
-    private static final int[] FRAMES = {12, 24, 18, 24, 12, 12, 12};
+    static final int[] FRAMES = {12, 24, 18, 24, 12, 12, 12};
     private static final int RATE = 44100;
     private static final int INK = 0xFF1B1C1F;
     private static final int SKIN = 0xFFF2C29B;
@@ -89,7 +89,7 @@ final class ExampleAnimation {
         return r;
     }
 
-    private static void draw(Canvas c, int kind, int w, int h, int i, int n) {
+    static void draw(Canvas c, int kind, int w, int h, int i, int n) {
         c.drawColor(0xFFFFFFFF);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setStrokeCap(Paint.Cap.ROUND);
