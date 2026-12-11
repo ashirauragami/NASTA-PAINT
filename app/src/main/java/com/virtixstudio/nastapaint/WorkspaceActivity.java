@@ -144,6 +144,7 @@ public class WorkspaceActivity extends Activity {
             v.setAlpha(on ? 1f : 0.6f);
             Toast.makeText(this, on ? "Guides de page activés" : "Guides de page désactivés", Toast.LENGTH_SHORT).show();
         });
+        findViewById(R.id.topBrushBtn).setOnClickListener(v -> WorkspaceDialogs.showBrushes(this, drawingView));
         findViewById(R.id.symBtn).setOnClickListener(v -> { boolean on = !drawingView.symmetry; drawingView.setSymmetry(on); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Symétrie activée" : "Symétrie désactivée", Toast.LENGTH_SHORT).show(); });
         findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); b.setVisibility(b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); });
         findViewById(R.id.barToggle).setOnLongClickListener(v -> { android.widget.Toast.makeText(this, Watermark.toggle(this) ? "Filigrane activé" : "Filigrane désactivé", android.widget.Toast.LENGTH_SHORT).show(); return true; });
