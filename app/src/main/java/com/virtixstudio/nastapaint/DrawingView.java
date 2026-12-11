@@ -1632,6 +1632,11 @@ storePair(event, skipIndex);
         pt[1] = sy;
         inverse.mapPoints(pt);
 
+        if (shapeType != SHAPE_FREE && current.kind == 0) {
+            shapePoint(pt[0], pt[1]);
+            return;
+        }
+
         if (current.n >= 2) {
             float dx = pt[0] - current.pts[current.n - 2];
             float dy = pt[1] - current.pts[current.n - 1];
@@ -1642,6 +1647,42 @@ storePair(event, skipIndex);
         }
 
         current.add(pt[0], pt[1]);
+    }
+
+    // FORMES : ligne, rectangle, ellipse (trait normal : undo, symetrie, pinceaux OK)
+    public static final int SHAPE_FREE = 0, SHAPE_LINE = 1, SHAPE_RECT = 2, SHAPE_ELLIPSE = 3;
+    private int shapeType = SHAPE_FREE;
+    private float shX, shY;
+
+    public void setShape(int type) { shapeType = type; }
+
+    public int getShape() { return shapeType; }
+
+    private void shapePoint(float x, float y) {
+        if (current.n == 0) {
+            shX = x;
+            shY = y;
+            current.add(x, y);
+            return;
+        }
+        current.n = 0;
+        if (shapeType == SHAPE_LINE) {
+            current.add(shX, shY);
+            current.add(x, y);
+        } else if (shapeType == SHAPE_RECT) {
+            float[] c = {shX, shY, x, shY, x, y, shX, y, shX, shY};
+            for (int i = 0; i < c.length; i += 2) {
+                current.add(c[i], c[i + 1]);
+                current.add(c[i], c[i + 1]);
+            }
+        } else {
+            float cx = (shX + x) / 2f, cy = (shY + y) / 2f;
+            float rx = Math.abs(x - shX) / 2f, ry = Math.abs(y - shY) / 2f;
+            for (int i = 0; i <= 72; i++) {
+                double a = i * Math.PI * 2 / 72;
+                current.add(cx + (float) Math.cos(a) * rx, cy + (float) Math.sin(a) * ry);
+            }
+        }
     }
 
     private Stroke mirrorOf(Stroke s) {

@@ -259,8 +259,8 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - Plus de nom demandé : le projet se crée sous « Sans titre N », renommable depuis la galerie (appui long).
 
 ## Reste à faire (ajouts du 04/12)
-- Symétrie miroir : moteur dans DrawingView (symmetry, mirrorOf, undo groupé) puis bouton dans la barre du haut.
-- Ensuite : formes (ligne, rectangle, ellipse), règle et guides, export PNG / JPG.
+- Symétrie miroir : fait (symmetry, mirrorOf, undo groupé via twin, bouton symBtn, axe affiché) ; reste à tester sur appareil
+- Formes (ligne, rectangle, ellipse) : fait (shapePoint dans DrawingView, bouton shapeBtn en cycle, icône ic_shapes) ; reste : aperçu pointillé, formes remplies, règle et guides, export PNG / JPG
 - Migrer vers Ui.java écran par écran : dessin, galerie, création, animation. Icônes : plus de rouge ni de jaune vifs.
 - Travail à deux avec Ashira : toujours git pull --rebase avant de pousser, et se mettre d'accord sur le style noir, blanc, transparent.
 
