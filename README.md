@@ -364,3 +364,9 @@ gh run download ID -n NASTA-PAINT-APK -D ~/jt/apk, copier l'APK dans ~/storage/d
 - BrushPicker : feuille du bas (70 % de l'écran), fond noir doux, arrondi 4 dp en haut, poignée, en-tête « Pinceaux » + nombre, « Fermer » discret.
 - Une ligne par pinceau : nom à gauche, trait blanc sur fond transparent à droite ; pinceau actif = fond blanc 12 % + coche (ic_check).
 - Reste : catégories (crayon, encrage, aérographe...), recherche, pointes G-pen / Maru-pen à tester.
+
+## Sélecteur de pinceaux façon ibisPaint (11/12/2026)
+- BrushPicker : feuille du bas (70 %), fond noir doux, arrondi 4 dp en haut, poignée, « Fermer » discret.
+- Onglets en pilule « Récents » (8 derniers pinceaux, SharedPreferences `nasta_brushes` / `recent`) et « Tous ». Récents s'ouvre par défaut s'il n'est pas vide.
+- Chaque ligne : nom en petit au-dessus, grand trait d'aperçu blanc sur toute la largeur ; pinceau actif = fond blanc 12 % + coche (ic_check).
+- Reste : catégories (crayon, encrage, aérographe), favoris, recherche, aperçu à la taille réelle du pinceau.
