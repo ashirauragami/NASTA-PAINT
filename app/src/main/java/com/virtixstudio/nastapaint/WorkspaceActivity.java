@@ -254,6 +254,9 @@ public class WorkspaceActivity extends Activity {
             fb.setBackgroundResource(R.drawable.bg_btn_round);
             fb.setContentDescription(labels[i]);
             fb.setOnClickListener(v -> onAnimationAction(action));
+            if (i == 1) {
+                animPlayBtn = fb;
+            }
             android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
                     (int) (48 * fd), (int) (48 * fd));
             lp.setMargins((int) (4 * fd), 0, (int) (4 * fd), 0);
@@ -265,10 +268,85 @@ public class WorkspaceActivity extends Activity {
         ((android.view.ViewGroup) drawingView.getParent()).addView(animFab, fp);
     }
 
+    private ImageButton animPlayBtn;
+    private boolean animPlaying;
+    private int animFrame;
+    private android.media.MediaPlayer animSound;
+    private final Runnable animStep = this::stepAnimPreview;
+
+    private void stepAnimPreview() {
+        if (!animPlaying) {
+            return;
+        }
+        if (animFrame >= project.pageCount) {
+            animFrame = 0;
+        }
+        if (animFrame == 0) {
+            playAnimSound();
+        }
+        String path = store.pageFile(project, animFrame).getPath();
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        android.graphics.BitmapFactory.decodeFile(path, o);
+        o.inSampleSize = 1;
+        while (Math.max(o.outWidth, o.outHeight) / o.inSampleSize > 1600) {
+            o.inSampleSize *= 2;
+        }
+        o.inJustDecodeBounds = false;
+        drawingView.showPreview(android.graphics.BitmapFactory.decodeFile(path, o),
+                this::stopAnimPreview);
+        long delay = 1000L * project.holdAt(animFrame) / Math.max(1, project.fps);
+        animFrame++;
+        handler.postDelayed(animStep, delay);
+    }
+
+    private void playAnimSound() {
+        stopAnimSound();
+        if (project.audio == null || project.audio.isEmpty()) {
+            return;
+        }
+        try {
+            animSound = new android.media.MediaPlayer();
+            animSound.setDataSource(
+                    new java.io.File(store.projectDir(project), project.audio).getPath());
+            animSound.prepare();
+            animSound.start();
+        } catch (Exception e) {
+            stopAnimSound();
+        }
+    }
+
+    private void stopAnimSound() {
+        if (animSound != null) {
+            animSound.release();
+            animSound = null;
+        }
+    }
+
+    private void stopAnimPreview() {
+        if (!animPlaying) {
+            return;
+        }
+        animPlaying = false;
+        handler.removeCallbacks(animStep);
+        stopAnimSound();
+        drawingView.hidePreview();
+        animPlayBtn.setImageResource(R.drawable.ic_art_play);
+    }
+
     private void onAnimationAction(int action) {
+        if (animPlaying) {
+            stopAnimPreview();
+            if (action == 1) {
+                return;
+            }
+        }
         persist(true);
         if (action == 1) {
-            openAnimationScreen();
+            animPlaying = true;
+            animFrame = 0;
+            animPlayBtn.setImageResource(R.drawable.ic_pause);
+            stepAnimPreview();
         } else if (action == 2) {
             showAnimationMenu();
         } else {
@@ -524,6 +602,7 @@ public class WorkspaceActivity extends Activity {
     }
 
     private void goToPage(int index) {
+        stopAnimPreview();
         if (index < 0 || index >= project.pageCount || index == currentPage) {
             return;
         }
@@ -683,6 +762,7 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     protected void onPause() {
+        stopAnimPreview();
         if (drawingView != null) { drawingView.cancelAutoTrace(); }
         if (skipPersistOnce) {
             skipPersistOnce = false;
@@ -712,6 +792,10 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (animPlaying) {
+            stopAnimPreview();
+            return;
+        }
         if (sidePanel != null && sidePanel.isOpen()) {
             return;
         }

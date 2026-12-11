@@ -1250,6 +1250,24 @@ public class DrawingView extends View {
     // COMPOSITION ET RENDU
     // =========================================================
 
+    private boolean previewing;
+    private Bitmap previewFrame;
+    private Runnable previewStop;
+
+    /** Lecture de l'animation directement sur la toile. */
+    public void showPreview(Bitmap frame, Runnable onTouchStop) {
+        previewing = true;
+        previewFrame = frame;
+        previewStop = onTouchStop;
+        invalidate();
+    }
+
+    public void hidePreview() {
+        previewing = false;
+        previewFrame = null;
+        invalidate();
+    }
+
     public Bitmap exportBitmap() {
         return renderComposite();
     }
@@ -1377,6 +1395,15 @@ public class DrawingView extends View {
 
         canvas.drawRect(0f, 0f, pageW, pageH, paperPaint);
 
+        if (previewing) {
+            if (previewFrame != null) {
+                canvas.drawBitmap(previewFrame, null,
+                        new android.graphics.RectF(0f, 0f, pageW, pageH), null);
+            }
+            canvas.restore();
+            return;
+        }
+
         Paint paint = drawPaint;
         paint.setFilterBitmap(mode != MODE_TRANSFORM);
 
@@ -1429,6 +1456,12 @@ public class DrawingView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        if (previewing) {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && previewStop != null) {
+                previewStop.run();
+            }
+            return true;
+        }
         if (autoBusy) { return true; }
         if (layers.isEmpty()) {
             return false;
