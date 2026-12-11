@@ -418,13 +418,13 @@ public class WorkspaceActivity extends Activity {
         btnPen.setOnClickListener(v -> {
             selectTool(T_PEN);
             boolean open = toolMenu.getVisibility() == View.VISIBLE;
-            toolMenu.setVisibility(open ? View.GONE : View.VISIBLE);
+//            toolMenu.setVisibility(open ? View.GONE : View.VISIBLE);
         });
         for (int i = 0; i < menuButtons.length; i++) {
             final int tool = MENU_TOOLS[i];
             menuButtons[i].setOnClickListener(v -> {
                 if (selectTool(tool)) {
-                    toolMenu.setVisibility(View.GONE);
+//                    toolMenu.setVisibility(View.GONE);
                 }
             });
         }
@@ -463,7 +463,7 @@ public class WorkspaceActivity extends Activity {
         textTool = new TextTool(this, drawingView, importer);
         textEditor = new TextEditor(this, drawingView, textTool);
         findViewById(R.id.menuText).setOnClickListener(v -> {
-            toolMenu.setVisibility(View.GONE);
+//            toolMenu.setVisibility(View.GONE);
             ExtraTools.disarmTrame(drawingView);
             ExtraTools.setToolLabel(this, drawingView, "Texte");
             textEditor.start();

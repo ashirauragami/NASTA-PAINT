@@ -111,18 +111,17 @@
             android:id="@+id/toolMenu"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end"
-            android:layout_marginEnd="12dp"
-            android:layout_marginBottom="12dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="12dp"
             android:background="@drawable/bg_card"
             android:orientation="vertical"
             android:padding="6dp"
-            android:visibility="gone">
+            android:visibility="visible">
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
                 <ImageButton
                     android:id="@+id/menuFill"
@@ -164,7 +163,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
                 <ImageButton
                     android:id="@+id/menuAuto"
