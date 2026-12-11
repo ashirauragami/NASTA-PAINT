@@ -67,6 +67,7 @@ public class AnimationActivity extends Activity {
         title.setPadding((int) (8 * d), (int) (4 * d), (int) (16 * d), (int) (4 * d));
         header.addView(title, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        header.addView(btn("Vidéo", false, v -> startActivity(new Intent(this, VideoImportActivity.class).putExtra(EXTRA_KEY, project.key()))));
         root.addView(header);
 
         view = new AnimationView(this);

@@ -60,6 +60,7 @@
 
         <activity android:name="com.virtixstudio.nastapaint.PreviewActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
         <activity android:name="com.virtixstudio.nastapaint.AnimationActivity" android:exported="false" />
+        <activity android:name="com.virtixstudio.nastapaint.VideoImportActivity" android:exported="false" />
         <activity android:name=".NewCanvasActivity" android:exported="false" />
     </application>
 
