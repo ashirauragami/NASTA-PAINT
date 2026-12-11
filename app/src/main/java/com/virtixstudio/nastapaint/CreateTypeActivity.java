@@ -89,6 +89,7 @@ public class CreateTypeActivity extends Activity {
                 .setView(box)
                 .setPositiveButton("Créer", (dlg, w) ->
                         createAnimation(name.getText().toString().trim()))
+                .setNeutralButton("Exemple", (dlg, w) -> createExample())
                 .setNegativeButton("Annuler", null)
                 .show();
     }
@@ -119,6 +120,29 @@ public class CreateTypeActivity extends Activity {
             // Vitesse par défaut conservée si l'écriture échoue.
         }
 
+        Intent home = new Intent(this, MainActivity.class);
+        home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent anim = new Intent(this, AnimationActivity.class);
+        anim.putExtra(AnimationActivity.EXTRA_KEY, p.key());
+        startActivity(home);
+        startActivity(anim);
+        finish();
+    }
+
+    private void createExample() {
+        ProjectStore store = new ProjectStore(this);
+        String title = "Exemple balle";
+        int k = 2;
+        while (store.nameExists(Project.TYPE_ANIMATION, title)) {
+            title = "Exemple balle " + k++;
+        }
+        Project p;
+        try {
+            p = ExampleAnimation.create(store, title);
+        } catch (IOException e) {
+            Toast.makeText(this, "Création de l'exemple impossible", Toast.LENGTH_LONG).show();
+            return;
+        }
         Intent home = new Intent(this, MainActivity.class);
         home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         Intent anim = new Intent(this, AnimationActivity.class);

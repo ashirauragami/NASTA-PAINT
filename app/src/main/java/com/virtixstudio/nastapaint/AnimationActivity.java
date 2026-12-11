@@ -75,7 +75,25 @@ public class AnimationActivity extends Activity {
         view = new AnimationView(this);
         root.addView(view, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        view.setListener(i -> updateInfo());
+        view.setListener(i -> {
+            updateInfo();
+            if (!view.isPlaying()) {
+                audioStop();
+            } else if (i == 0) {
+                audioPlay(0);
+            }
+        });
+        view.audioHook = new AnimationView.AudioHook() {
+            @Override
+            public void onPlay(long posMs) {
+                audioPlay(posMs);
+            }
+
+            @Override
+            public void onStop() {
+                audioStop();
+            }
+        };
 
         info = new TextView(this);
         info.setTextColor(0xFFDDDDDD);
@@ -134,6 +152,7 @@ public class AnimationActivity extends Activity {
 
     @Override
     protected void onPause() {
+        audioStop();
         super.onPause();
         if (view != null) {
             view.stop();
@@ -211,7 +230,7 @@ public class AnimationActivity extends Activity {
                 .setTitle("Animation")
                 .setItems(new String[]{
                         "Paramètres d'animation",
-                        "Ajouter une piste audio",
+                        (project.audio == null || project.audio.isEmpty() ? "Ajouter une piste audio" : "Retirer la piste audio"),
                         "— Manipuler l'image —",
                         "Dupliquer l'image",
                         "Supprimer l'image",
@@ -225,8 +244,7 @@ public class AnimationActivity extends Activity {
                             animSettings();
                             break;
                         case 1:
-                            Toast.makeText(this, "Piste audio : pas encore disponible",
-                                    Toast.LENGTH_SHORT).show();
+                            audioMenu();
                             break;
                         case 3:
                             duplicateFrame();
@@ -606,8 +624,21 @@ public class AnimationActivity extends Activity {
                     }
                     enc.finish(tk * 1000000L / fps);
                     frame.recycle();
-                    msg = SaveHelper.saveVideo(this, tmp, p.folder)
-                            ? "MP4 enregistré dans la galerie" : "Échec de l'enregistrement du MP4";
+                    enc.release();
+                    enc = null;
+                    boolean noAudio = false;
+                    File outF = tmp;
+                    File au = audioFile();
+                    if (au != null) {
+                        File mixed = new File(getCacheDir(), "anim_export_audio.mp4");
+                        if (AudioMux.mux(tmp, au, mixed)) {
+                            outF = mixed;
+                        } else {
+                            noAudio = true;
+                        }
+                    }
+                    msg = SaveHelper.saveVideo(this, outF, p.folder)
+                            ? (noAudio ? "MP4 enregistré sans audio (utilise un fichier m4a ou aac)" : "MP4 enregistré dans la galerie") : "Échec de l'enregistrement du MP4";
                 }
             } catch (Exception | OutOfMemoryError e) {
                 msg = "Échec de l'export MP4";
@@ -616,12 +647,123 @@ public class AnimationActivity extends Activity {
                     enc.release();
                 }
                 tmp.delete();
+                new File(getCacheDir(), "anim_export_audio.mp4").delete();
             }
             final String m = msg;
             runOnUiThread(() -> {
                 exporting = false;
                 Toast.makeText(this, m, Toast.LENGTH_LONG).show();
             });
+        }).start();
+    }
+
+    private static final int REQ_AUDIO = 7301;
+    private android.media.MediaPlayer mp;
+
+    private File audioFile() {
+        if (project.audio == null || project.audio.isEmpty()) {
+            return null;
+        }
+        File f = new File(store.projectDir(project), project.audio);
+        return f.exists() ? f : null;
+    }
+
+    private void audioPlay(long posMs) {
+        audioStop();
+        File f = audioFile();
+        if (f == null) {
+            return;
+        }
+        try {
+            mp = new android.media.MediaPlayer();
+            mp.setDataSource(f.getPath());
+            mp.prepare();
+            if (posMs >= mp.getDuration()) {
+                audioStop();
+                return;
+            }
+            mp.seekTo((int) posMs);
+            mp.start();
+        } catch (Exception e) {
+            audioStop();
+        }
+    }
+
+    private void audioStop() {
+        if (mp != null) {
+            try {
+                mp.stop();
+            } catch (Exception ignore) {
+            }
+            mp.release();
+            mp = null;
+        }
+    }
+
+    private void audioMenu() {
+        if (audioFile() != null) {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Piste audio")
+                    .setMessage("Retirer la piste audio de cette animation ?")
+                    .setPositiveButton("Retirer", (dlg, w) -> {
+                        File f = audioFile();
+                        project.audio = "";
+                        if (f != null) {
+                            f.delete();
+                        }
+                        try {
+                            store.save(project);
+                        } catch (IOException e) {
+                            Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        Toast.makeText(this, "Piste audio retirée", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("Annuler", null)
+                    .show();
+            return;
+        }
+        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        pick.addCategory(Intent.CATEGORY_OPENABLE);
+        pick.setType("audio/*");
+        startActivityForResult(pick, REQ_AUDIO);
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_AUDIO || res != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        final android.net.Uri uri = data.getData();
+        final Project p = project;
+        new Thread(() -> {
+            String msg;
+            try {
+                String type = getContentResolver().getType(uri);
+                String ext = type == null ? null
+                        : android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type);
+                String name = "audio." + (ext == null ? "m4a" : ext);
+                File dest = new File(store.projectDir(p), name);
+                try (java.io.InputStream in = getContentResolver().openInputStream(uri);
+                     FileOutputStream out = new FileOutputStream(dest)) {
+                    if (in == null) {
+                        throw new IOException("lecture impossible");
+                    }
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                    }
+                }
+                p.audio = name;
+                store.save(p);
+                msg = "Piste audio ajoutée";
+            } catch (Exception e) {
+                msg = "Impossible d'ajouter l'audio";
+            }
+            final String m = msg;
+            runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_SHORT).show());
         }).start();
     }
 }

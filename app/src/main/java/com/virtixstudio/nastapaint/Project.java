@@ -21,6 +21,7 @@ public class Project {
     public int currentPage = 0;
     /** Images par seconde (animation seulement). */
     public int fps = 12;
+    public String audio = "";
     /** Durée d'affichage de chaque image en tops (animation seulement). */
     public int[] holds = new int[0];
 
@@ -80,6 +81,7 @@ public class Project {
         p.updatedAt = updatedAt;
         p.currentPage = currentPage;
         p.fps = fps;
+        p.audio = audio;
         p.holds = holds == null ? new int[0] : holds.clone();
         return p;
     }

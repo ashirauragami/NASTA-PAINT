@@ -175,11 +175,13 @@ public class AnimationView extends View {
             current = 0;
         }
         playing = true;
+        if (audioHook != null) { audioHook.onPlay(startTick(current) * 1000L / Math.max(1, clip.fps)); }
         startMs = SystemClock.uptimeMillis() - startTick(current) * 1000L / Math.max(1, clip.fps);
         postInvalidateOnAnimation();
     }
 
     public void stop() {
+        if (playing && audioHook != null) { audioHook.onStop(); }
         playing = false;
         invalidate();
     }
@@ -479,4 +481,12 @@ public class AnimationView extends View {
         }
         return th;
     }
+
+    public interface AudioHook {
+        void onPlay(long posMs);
+
+        void onStop();
+    }
+
+    public AudioHook audioHook;
 }

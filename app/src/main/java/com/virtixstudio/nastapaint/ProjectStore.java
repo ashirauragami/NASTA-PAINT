@@ -291,6 +291,7 @@ public class ProjectStore {
             p.updatedAt = o.optLong("updatedAt", 0L);
             p.currentPage = Math.max(0, Math.min(o.optInt("currentPage", 0), p.pageCount - 1));
             p.fps = o.optInt("fps", 12);
+            p.audio = o.optString("audio", "");
             p.holds = new int[p.pageCount];
             JSONArray holds = o.optJSONArray("holds");
             for (int i = 0; i < p.pageCount; i++) {
@@ -325,6 +326,7 @@ public class ProjectStore {
             o.put("updatedAt", p.updatedAt);
             o.put("currentPage", p.currentPage);
             o.put("fps", p.fps);
+            o.put("audio", p.audio == null ? "" : p.audio);
             p.ensureHolds();
             JSONArray holds = new JSONArray();
             for (int i = 0; i < p.pageCount; i++) {
