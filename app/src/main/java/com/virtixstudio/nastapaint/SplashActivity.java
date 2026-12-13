@@ -167,6 +167,11 @@ public class SplashActivity extends Activity {
         TextView about = link("à propos");
         about.setOnClickListener(v -> about());
         card.addView(about);
+        int yr = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+        TextView copy = label("©Virtix studio 2024" + (yr > 2024 ? " - " + yr : ""), 12f);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+        clp.topMargin = dp(14);
+        card.addView(copy, clp);
         return wrap;
     }
 
