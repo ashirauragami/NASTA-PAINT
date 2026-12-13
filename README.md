@@ -40,3 +40,4 @@ cat >> README.md <<'EOF'
 - Réglages : suggestion de fonctionnalité par mail (virtixstudio@gmail.com)
 - Accueil : palette passée en noir et blanc purs, sans gris-bleu
 - Galerie : menu des options, Supprimer en rouge, Renommer, accès Virtix Comics
+- Galerie : nouvelle barre du bas (globe, +, lecture, crayon, trois points), options grisées sans sélection

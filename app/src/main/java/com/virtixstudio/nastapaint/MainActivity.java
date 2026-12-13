@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        setupBar();
 
         store = new ProjectStore(this);
         projectScroll = findViewById(R.id.projectScroll);
@@ -288,7 +289,15 @@ decorateManga(item, thumb, p, d);
             btnEdit.setOnClickListener(v -> openProject(p));
             btnTime.setOnClickListener(v -> startTimelapse(p));
             btnMenu.setOnClickListener(v -> showMenu(btnMenu, p));
-            item.setOnClickListener(v -> openPreview(p));
+            item.setOnClickListener(v -> {
+                if (p.key().equals(selectedKey)) {
+                    openPreview(p);
+                } else {
+                    selectedKey = p.key();
+                    applySelection();
+                    updateBar();
+                }
+            });
             item.setOnLongClickListener(v -> {
                 confirmDelete(p);
                 return true;
@@ -302,6 +311,7 @@ decorateManga(item, thumb, p, d);
             row.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
         }
         applySelection();
+        updateBar();
     }
 
     private void openProject(Project p) {
@@ -391,6 +401,57 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+
+    private HomeViews.Icon barPlay, barEdit, barMore;
+    private View barMoreCell;
+
+    private Project selectedProject() {
+        if (selectedKey == null) { return null; }
+        for (Project q : store.list()) {
+            if (selectedKey.equals(q.key())) { return q; }
+        }
+        return null;
+    }
+
+    private void updateBar() {
+        if (barPlay == null) { return; }
+        float a = selectedKey != null ? 1f : 0.3f;
+        barPlay.setAlpha(a);
+        barEdit.setAlpha(a);
+        barMore.setAlpha(a);
+    }
+
+    private View barCell(HomeViews.Icon ic, View.OnClickListener l) {
+        float d = getResources().getDisplayMetrics().density;
+        android.widget.FrameLayout cell = new android.widget.FrameLayout(this);
+        cell.addView(ic, new android.widget.FrameLayout.LayoutParams((int) (26 * d), (int) (26 * d), android.view.Gravity.CENTER));
+        cell.setOnClickListener(l);
+        return cell;
+    }
+
+    private void setupBar() {
+        float d = getResources().getDisplayMetrics().density;
+        View old = findViewById(R.id.navGallery);
+        if (old != null) { ((View) old.getParent()).setVisibility(View.GONE); }
+        int w = 0xFFFFFFFF;
+        HomeViews.Icon globe = new HomeViews.Icon(this, HomeViews.Icon.GLOBE).tint(w);
+        HomeViews.Icon plus = new HomeViews.Icon(this, HomeViews.Icon.PLUS).tint(w);
+        barPlay = new HomeViews.Icon(this, HomeViews.Icon.PLAY).tint(w);
+        barEdit = new HomeViews.Icon(this, HomeViews.Icon.BRUSH).tint(w);
+        barMore = new HomeViews.Icon(this, HomeViews.Icon.DOTS).tint(w);
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setBackgroundColor(0xFF000000);
+        bar.addView(barCell(globe, v -> Links.open(this, "comics")), new LinearLayout.LayoutParams(0, -1, 1f));
+        bar.addView(barCell(plus, v -> findViewById(R.id.navNew).performClick()), new LinearLayout.LayoutParams(0, -1, 1f));
+        bar.addView(barCell(barPlay, v -> { Project p = selectedProject(); if (p != null) { startTimelapse(p); } }), new LinearLayout.LayoutParams(0, -1, 1f));
+        bar.addView(barCell(barEdit, v -> { Project p = selectedProject(); if (p != null) { openProject(p); } }), new LinearLayout.LayoutParams(0, -1, 1f));
+        barMoreCell = barCell(barMore, v -> { Project p = selectedProject(); if (p != null) { showMenu(barMoreCell, p); } });
+        bar.addView(barMoreCell, new LinearLayout.LayoutParams(0, -1, 1f));
+        android.view.ViewGroup content = (android.view.ViewGroup) findViewById(android.R.id.content);
+        ((android.widget.FrameLayout) content.getChildAt(0)).addView(bar, new android.widget.FrameLayout.LayoutParams(-1, (int) (60 * d), android.view.Gravity.BOTTOM));
+        updateBar();
     }
 
     private Project pendingSave;
@@ -494,7 +555,7 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
                 boolean sel = tag.equals(selectedKey);
                 View edit = it.findViewById(R.id.artEdit);
                 if (edit != null) {
-                    ((View) edit.getParent()).setVisibility(sel ? View.VISIBLE : View.GONE);
+                    ((View) edit.getParent()).setVisibility(View.GONE);
                 }
                 it.setBackgroundColor(sel ? 0xFF400000 : 0xFF000000);
             }
