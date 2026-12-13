@@ -23,7 +23,7 @@ import android.widget.TextView;
 public class SplashActivity extends Activity {
 
     private static final int INK = HomeViews.INK;
-    private static final int BG = 0xFFE9EDF2;
+    private static final int BG = 0xFFFFFFFF;
 
     private FrameLayout root;
     private IntroView intro;
@@ -183,9 +183,9 @@ public class SplashActivity extends Activity {
 
         FrameLayout circle = new FrameLayout(this);
         GradientDrawable o = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFFFFFFFF, 0xFFE4E9EF});
+                new int[]{0xFFFFFFFF, 0xFFFFFFFF});
         o.setShape(GradientDrawable.OVAL);
-        o.setStroke(dp(2), 0xFF5B6676);
+        o.setStroke(dp(2), 0xFF000000);
         circle.setBackground(o);
         circle.setElevation(dp(6));
         circle.addView(new HomeViews.Icon(this, icon),
@@ -205,7 +205,7 @@ public class SplashActivity extends Activity {
         FrameLayout circle = new FrameLayout(this);
         GradientDrawable o = new GradientDrawable();
         o.setShape(GradientDrawable.OVAL);
-        o.setColor(0xFFF7F9FB);
+        o.setColor(0xFFFFFFFF);
         o.setStroke(dp(2), INK);
         circle.setBackground(o);
         circle.addView(new HomeViews.Icon(this, icon),
@@ -233,7 +233,7 @@ public class SplashActivity extends Activity {
 
     private TextView link(String s) {
         TextView t = label(s, 15f);
-        t.setTextColor(0xFF4A5566);
+        t.setTextColor(0xFF000000);
         t.setPaintFlags(t.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
         t.setPadding(dp(8), dp(4), dp(8), dp(4));
         return t;

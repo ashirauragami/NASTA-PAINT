@@ -13,8 +13,8 @@ import android.view.animation.DecelerateInterpolator;
 /** Vues dessinées de l'accueil : icônes vectorielles et logo en cases de manga. */
 final class HomeViews {
 
-    static final int INK = 0xFF2B3545;
-    static final int LINE = 0xFF8A94A3;
+    static final int INK = 0xFF000000;
+    static final int LINE = 0xFF000000;
 
     private HomeViews() {
     }

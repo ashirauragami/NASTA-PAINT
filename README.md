@@ -38,3 +38,4 @@ cat >> README.md <<'EOF'
 - Accueil : copyright dynamique, 2024 - année en cours
 - Accueil : fond blanc et titre Nasta, selon la maquette
 - Réglages : suggestion de fonctionnalité par mail (virtixstudio@gmail.com)
+- Accueil : palette passée en noir et blanc purs, sans gris-bleu
