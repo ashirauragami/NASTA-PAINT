@@ -41,3 +41,16 @@ cat >> README.md <<'EOF'
 - Accueil : palette passée en noir et blanc purs, sans gris-bleu
 - Galerie : menu des options, Supprimer en rouge, Renommer, accès Virtix Comics
 - Galerie : nouvelle barre du bas (globe, +, lecture, crayon, trois points), options grisées sans sélection
+
+## Reste à faire
+
+Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
+
+- Vérifier le build de la barre du bas de la galerie (globe, +, lecture, trois points, crayon)
+- Galerie : affichage en grand, vue détails façon explorateur (lignes triables, panneau d'informations), grille en option, sans les trois barres en haut à droite
+- Galerie : le filtre NF correspond aux Nasta File (fichiers modifiables)
+- Menu des options : ajouter Dupliquer (le stockage des œuvres n'a pas encore de fonction de copie)
+- Thème clair et sombre : alpha sur l'accueil seulement, à étendre aux autres écrans
+- Accueil : coller à 100 % à la maquette (police, « Paint 2.0.9v » collé sous « Nasta »)
+- Liens « confidentialité » et « à propos » vides dans links.json
+- Tester la suggestion de fonctionnalité (mail vers virtixstudio@gmail.com)
