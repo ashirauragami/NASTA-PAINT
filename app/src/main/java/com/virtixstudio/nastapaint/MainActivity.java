@@ -343,15 +343,23 @@ selectedKey = p.key();
 
     private void showMenu(View anchor, final Project p) {
         PopupMenu pm = new PopupMenu(this, anchor);
-        pm.getMenu().add(0, 1, 0, "Supprimer");
+        android.text.SpannableString del = new android.text.SpannableString("Supprimer");
+        del.setSpan(new android.text.style.ForegroundColorSpan(0xFFD00000), 0, del.length(), 0);
+        pm.getMenu().add(0, 1, 0, del);
         pm.getMenu().add(0, 2, 1, "Partager");
         pm.getMenu().add(0, 4, 2, "Enregistrer sur l'appareil");
 pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
         pm.getMenu().add(0, 3, 3, "Informations sur l'œuvre");
+        pm.getMenu().add(0, 6, 4, "Renommer");
+        pm.getMenu().add(0, 8, 5, "Virtix Comics");
         pm.setOnMenuItemClickListener(mi -> {
             int id = mi.getItemId();
             if (id == 1) {
                 confirmDelete(p);
+            } else if (id == 6) {
+                renameProject(p);
+            } else if (id == 8) {
+                Links.open(this, "comics");
             } else if (id == 5) {
                 startTimelapseExport(p);
             } else if (id == 4) {
@@ -364,6 +372,25 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
             return true;
         });
         pm.show();
+    }
+
+    private void renameProject(final Project p) {
+        final android.widget.EditText in = new android.widget.EditText(this);
+        in.setSingleLine(true);
+        in.setText(p.title);
+        new AlertDialog.Builder(this)
+                .setTitle("Renommer")
+                .setView(in)
+                .setPositiveButton("OK", (d, w) -> {
+                    String t = in.getText().toString().trim();
+                    if (t.length() > 0) {
+                        p.title = t;
+                        try { store.save(p); } catch (Exception e) { }
+                        refresh();
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private Project pendingSave;
