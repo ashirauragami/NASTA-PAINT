@@ -259,13 +259,21 @@ public class SplashActivity extends Activity {
     private void settings() {
         new AlertDialog.Builder(this)
                 .setTitle("Réglages")
-                .setItems(new String[]{"Tutoriel", "À propos"}, (d, w) -> {
+                .setItems(new String[]{"Tutoriel", "Suggérer une fonctionnalité", "À propos"}, (d, w) -> {
                     if (w == 0) {
                         startActivity(new Intent(this, TutorialActivity.class));
+                    } else if (w == 1) {
+                        suggest();
                     } else {
                         about();
                     }
                 }).show();
+    }
+
+    private void suggest() {
+        Intent i = new Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:virtixstudio@gmail.com"));
+        i.putExtra(Intent.EXTRA_SUBJECT, "Suggestion NASTA Paint " + version());
+        try { startActivity(i); } catch (Exception e) { android.widget.Toast.makeText(this, "Aucune application mail", android.widget.Toast.LENGTH_SHORT).show(); }
     }
 
     private void about() {
