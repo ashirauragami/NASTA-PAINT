@@ -97,9 +97,8 @@ public class SplashActivity extends Activity {
         card.setGravity(Gravity.CENTER_HORIZONTAL);
         card.setPadding(dp(18), dp(10), dp(18), dp(16));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFFF7F9FB, 0xFFECF0F4});
+                new int[]{0xFFFFFFFF, 0xFFFFFFFF});
         g.setCornerRadius(0);
-        g.setStroke(dp(1), 0xFFC8CFD8);
         card.setBackground(g);
         wrap.addView(card, new FrameLayout.LayoutParams(-1, -1));
 
@@ -121,8 +120,8 @@ public class SplashActivity extends Activity {
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setGravity(Gravity.END);
         titles.setPadding(dp(10), dp(8), 0, 0);
-        TextView nasta = label("NASTA", 48f);
-        nasta.setTypeface(square());
+        TextView nasta = label("Nasta", 48f);
+        nasta.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         nasta.setIncludeFontPadding(false);
         nasta.setMaxLines(1);
         nasta.setGravity(Gravity.END);
