@@ -2381,6 +2381,7 @@ storePair(event, skipIndex);
         fxPaint.setStrokeCap(Paint.Cap.ROUND);
         fxPaint.setStrokeJoin(Paint.Join.ROUND);
         if (s.kind == TOOL_LASSO) {
+            fxPaint.setStyle(Paint.Style.FILL); fxPaint.setColor(0x33FF0000); canvas.drawPath(path, fxPaint); fxPaint.setStyle(Paint.Style.STROKE);
             fxPaint.setStrokeWidth(2f);
             fxPaint.setColor(0xFFFF0000);
             canvas.drawPath(path, fxPaint);
