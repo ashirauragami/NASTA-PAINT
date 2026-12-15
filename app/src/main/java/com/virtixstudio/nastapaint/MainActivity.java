@@ -416,7 +416,7 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
 
     private void updateBar() {
         if (barPlay == null) { return; }
-        float a = selectedKey != null ? 1f : 0.3f;
+        float a = selectedKey != null ? 1f : 0.4f;
         barPlay.setAlpha(a);
         barEdit.setAlpha(a);
         barMore.setAlpha(a);

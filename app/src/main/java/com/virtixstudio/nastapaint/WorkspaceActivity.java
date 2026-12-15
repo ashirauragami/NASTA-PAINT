@@ -1381,7 +1381,7 @@ public class WorkspaceActivity extends Activity {
             res = R.drawable.ic_t_smudge;
             name = "Estompe";
         } else if (tool == T_ERASER) {
-            res = R.drawable.ic_t_eraser;
+            res = R.drawable.ic_t_pen;
             name = "Gomme";
         } else {
             res = R.drawable.ic_t_pen;
@@ -1389,6 +1389,7 @@ public class WorkspaceActivity extends Activity {
         }
         btnPen.setImageResource(res);
         btnPen.setContentDescription(name);
+        btnPen.animate().rotation(tool == T_ERASER ? 180f : 0f).setDuration(180).start();
         btnPen.post(() -> styleToggle(btnPen, true));
     }
 

@@ -65,3 +65,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (13/12/2026) : palette d outils façon ibisPaint (collée à gauche, grise, étiquette sous chaque icône, outil actif en bleu)
 
 - Fait (13/12/2026) : accueil avec fond noir et blanc type BD (papier, trame de points aux coins, cadre de page)
+
+- Fait (15/12/2026) : barre du bas de la galerie en noir pur, opacité grisée 0.4 ; le crayon se retourne de 180° quand la gomme est sélectionnée
