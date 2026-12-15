@@ -196,7 +196,9 @@ public class WorkspaceActivity extends Activity {
         }
         if (Project.TYPE_ANIMATION.equals(project.type)) {
             FrameStrip.attach(this, (android.view.ViewGroup) drawingView.getParent(), project, store, (fsAct, fsIdx) -> {
-                if (fsAct == 0) {
+                if (fsAct >= 10) {
+                    frameTool(fsAct, fsIdx);
+                } else if (fsAct == 0) {
                     goToPage(fsIdx);
                 } else {
                     onAnimationAction(fsAct - 1);
@@ -429,6 +431,102 @@ public class WorkspaceActivity extends Activity {
         recreate();
     }
 
+    private boolean onionOn = true;
+
+    private void frameTool(int action, int idx) {
+        if (action == 10) {
+            goToPage(currentPage - 1);
+        } else if (action == 11) {
+            goToPage(currentPage + 1);
+        } else if (action == 12) {
+            onionOn = !onionOn;
+            updateOnion();
+            Toast.makeText(this, onionOn ? "Pelure d'oignon activée" : "Pelure d'oignon désactivée",
+                    Toast.LENGTH_SHORT).show();
+        } else {
+            new AlertDialog.Builder(this)
+                    .setTitle("Image " + (idx + 1))
+                    .setItems(new String[]{"Dupliquer", "Tenir plus longtemps", "Tenir moins longtemps",
+                            "Supprimer"}, (dlg, which) -> editFrame(which, idx))
+                    .show();
+        }
+    }
+
+    private void editFrame(int which, int idx) {
+        stopAnimPreview();
+        persist(true);
+        project.ensureHolds();
+        java.util.ArrayList<Integer> holds = new java.util.ArrayList<>();
+        for (int h : project.holds) {
+            holds.add(h);
+        }
+        int target = idx;
+        try {
+            if (which == 0) {
+                store.duplicatePage(project, idx);
+                holds.add(idx + 1, holds.get(idx));
+                target = idx + 1;
+            } else if (which == 1 || which == 2) {
+                holds.set(idx, Math.max(1, Math.min(12, holds.get(idx) + (which == 1 ? 1 : -1))));
+            } else {
+                if (holds.size() <= 1) {
+                    return;
+                }
+                store.deletePage(project, idx);
+                holds.remove(idx);
+                target = Math.min(idx, holds.size() - 1);
+            }
+            project.pageCount = holds.size();
+            project.holds = new int[holds.size()];
+            for (int i = 0; i < holds.size(); i++) {
+                project.holds[i] = holds.get(i);
+            }
+            project.currentPage = target;
+            store.save(project);
+        } catch (IOException e) {
+            Toast.makeText(this, "Modification impossible", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        loadPage(target);
+    }
+
+    private void updateOnion() {
+        if (!Project.TYPE_ANIMATION.equals(project.type)) {
+            return;
+        }
+        drawingView.setOnionFrames(
+                onionOn ? onionFrame(currentPage - 1, 0xE05050) : null,
+                onionOn ? onionFrame(currentPage + 1, 0x3A74D6) : null);
+    }
+
+    private android.graphics.Bitmap onionFrame(int index, int rgb) {
+        if (index < 0 || index >= project.pageCount || !store.pageFile(project, index).exists()) {
+            return null;
+        }
+        try {
+            android.graphics.Bitmap src = store.readPage(project, index);
+            int w = Math.max(1, project.width / 2);
+            int h = Math.max(1, project.height / 2);
+            android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(w, h,
+                    android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas c = new android.graphics.Canvas(out);
+            c.drawColor(0xFFFFFFFF);
+            c.drawBitmap(src, null, new android.graphics.Rect(0, 0, w, h),
+                    new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+            int[] px = new int[w * h];
+            out.getPixels(px, 0, w, 0, 0, w, h);
+            for (int i = 0; i < px.length; i++) {
+                int p = px[i];
+                int lum = (((p >> 16) & 255) * 3 + ((p >> 8) & 255) * 6 + (p & 255)) / 10;
+                px[i] = ((255 - lum) * 45 / 100) << 24 | rgb;
+            }
+            out.setPixels(px, 0, w, 0, 0, w, h);
+            return out;
+        } catch (IOException | OutOfMemoryError e) {
+            return null;
+        }
+    }
+
     private void addAnimationFrame() {
         project.pageCount++;
         project.ensureHolds();
@@ -441,7 +539,7 @@ public class WorkspaceActivity extends Activity {
             Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_SHORT).show();
             return;
         }
-        recreate();
+        loadPage(project.currentPage);
     }
 
     // ------------------------------------------------------------------
@@ -690,6 +788,7 @@ public class WorkspaceActivity extends Activity {
         currentPage = index;
         updatePageUi();
         FrameStrip.refresh(this, project, store, index);
+        updateOnion();
         updateHistoryButtons();
         return true;
     }

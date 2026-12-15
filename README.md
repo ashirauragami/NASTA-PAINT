@@ -86,3 +86,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (16/12/2026) : import video plus rapide (extraction en parallele, compression PNG hors verrou) avec barre de progression
 
 - Fait (16/12/2026) : ColorAuto, colorie les zones fermees du trait avec une image de reference (nouveau calque)
+
+- Fait (16/12/2026) : animation plus rapide (pelure d'oignon sur le canevas, images precedente/suivante, appui long sur une miniature, ajout d'image sans rechargement)

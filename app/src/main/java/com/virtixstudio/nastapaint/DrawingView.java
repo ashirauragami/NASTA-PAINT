@@ -1268,6 +1268,15 @@ public class DrawingView extends View {
         invalidate();
     }
 
+    private Bitmap onionPrev;
+    private Bitmap onionNext;
+
+    public void setOnionFrames(Bitmap prev, Bitmap next) {
+        onionPrev = prev;
+        onionNext = next;
+        invalidate();
+    }
+
     public Bitmap exportBitmap() {
         return renderComposite();
     }
@@ -1418,6 +1427,8 @@ public class DrawingView extends View {
         }
 
         paint.setAlpha(255); paint.setColorFilter(null);
+        if (onionPrev != null) canvas.drawBitmap(onionPrev, null, new android.graphics.RectF(0f, 0f, pageW, pageH), null);
+        if (onionNext != null) canvas.drawBitmap(onionNext, null, new android.graphics.RectF(0f, 0f, pageW, pageH), null);
 
         if (current != null) {
             DrawingLayer active = getSelectedLayer();
