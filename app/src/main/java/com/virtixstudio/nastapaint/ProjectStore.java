@@ -409,18 +409,18 @@ public class ProjectStore {
 
     /** Écrit une page de façon sûre : fichier temporaire puis renommage. */
     public void writePage(Project p, int index, Bitmap bmp) throws IOException {
-        synchronized (LOCK) {
-            File dest = pageFile(p, index);
-            File tmp = new File(dest.getParentFile(), dest.getName() + ".tmp");
-            FileOutputStream out = new FileOutputStream(tmp);
-            try {
-                if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) {
-                    throw new IOException("Compression PNG impossible");
-                }
-                out.flush();
-            } finally {
-                out.close();
+        File dest = pageFile(p, index);
+        File tmp = new File(dest.getParentFile(), dest.getName() + ".tmp");
+        FileOutputStream out = new FileOutputStream(tmp);
+        try {
+            if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                throw new IOException("Compression PNG impossible");
             }
+            out.flush();
+        } finally {
+            out.close();
+        }
+        synchronized (LOCK) {
             if (!tmp.renameTo(dest)) {
                 throw new IOException("Écriture de la page impossible");
             }

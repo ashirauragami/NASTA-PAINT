@@ -17,12 +17,14 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.IOException;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Import d'une vidéo (7 min max) : découpe rapide, extraction d'images, dessin auto optionnel. */
 public class VideoImportActivity extends Activity {
@@ -49,6 +51,8 @@ public class VideoImportActivity extends Activity {
     private TextView range;
     private TextView est;
     private TextView status;
+    private ProgressBar bar;
+    private Uri video;
     private ImageView prevStart;
     private ImageView prevEnd;
     private SeekBar seekStart;
@@ -177,6 +181,9 @@ public class VideoImportActivity extends Activity {
         root.addView(autoBtn, top());
         root.addView(goBtn, top());
         root.addView(button("Choisir une autre vidéo", v -> pick()), top());
+        bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setVisibility(View.GONE);
+        root.addView(bar, top());
         status = text("", 13, false);
         root.addView(status);
 
@@ -245,6 +252,7 @@ public class VideoImportActivity extends Activity {
             releaseQuiet(mmr);
         }
         mmr = r;
+        video = uri;
         durMs = dur;
         int steps = (int) (durMs / UNIT);
         seekStart.setMax(steps);
@@ -357,50 +365,85 @@ public class VideoImportActivity extends Activity {
         final long e = (long) eCur * UNIT;
         final int n = framesFor();
         final boolean auto = autoDraw;
-        final MediaMetadataRetriever r = mmr;
+        final Uri uri = video;
+        bar.setMax(n);
+        bar.setProgress(0);
+        bar.setVisibility(View.VISIBLE);
+        status.setText("Préparation…");
         new Thread(() -> {
             String msg;
             int done = 0;
             try {
                 int pw = project.width;
                 int ph = project.height;
-                Bitmap page = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
-                Canvas c = new Canvas(page);
-                Paint fit = new Paint(Paint.FILTER_BITMAP_FLAG);
-                Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
-                pen.setStyle(Paint.Style.STROKE);
-                pen.setStrokeCap(Paint.Cap.ROUND);
-                pen.setStrokeJoin(Paint.Join.ROUND);
-                pen.setColor(Color.BLACK);
-                pen.setStrokeWidth(Math.max(1.5f, Math.min(pw, ph) / 450f));
                 boolean blank = project.pageCount == 1 && !store.pageFile(project, 0).exists();
                 int first = blank ? 0 : project.pageCount;
                 double step = (e - s) / (double) n;
-                for (int i = 0; i < n && !cancel; i++) {
-                    Bitmap fr = r.getScaledFrameAtTime((s + (long) (i * step)) * 1000L,
-                            MediaMetadataRetriever.OPTION_CLOSEST_SYNC, Math.min(pw, 1280), Math.min(ph, 1280));
-                    if (fr == null) {
-                        continue;
-                    }
-                    c.drawColor(Color.WHITE);
-                    float sc = Math.min((float) pw / fr.getWidth(), (float) ph / fr.getHeight());
-                    float w = fr.getWidth() * sc;
-                    float h = fr.getHeight() * sc;
-                    float l = (pw - w) / 2f;
-                    float t = (ph - h) / 2f;
-                    c.drawBitmap(fr, null, new RectF(l, t, l + w, t + h), fit);
-                    fr.recycle();
-                    if (auto) {
-                        float[] pts = AutoTracer.trace(page, pw, ph);
-                        c.drawColor(Color.WHITE);
-                        drawLines(c, pts, pen);
-                    }
-                    store.writePage(project, first + done, page);
-                    done++;
-                    final int dn = done;
-                    runOnUiThread(() -> status.setText(dn + " / " + n));
+                int workers = Math.max(1, Math.min(auto ? 2 : 4, Runtime.getRuntime().availableProcessors()));
+                final AtomicInteger next = new AtomicInteger();
+                final AtomicInteger count = new AtomicInteger();
+                final boolean[] ok = new boolean[n];
+                final Throwable[] error = new Throwable[1];
+                Thread[] pool = new Thread[workers];
+                for (int k = 0; k < workers; k++) {
+                    pool[k] = new Thread(() -> {
+                        MediaMetadataRetriever r = new MediaMetadataRetriever();
+                        try {
+                            r.setDataSource(this, uri);
+                            Bitmap page = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
+                            Canvas c = new Canvas(page);
+                            Paint fit = new Paint(Paint.FILTER_BITMAP_FLAG);
+                            Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
+                            pen.setStyle(Paint.Style.STROKE);
+                            pen.setStrokeCap(Paint.Cap.ROUND);
+                            pen.setStrokeJoin(Paint.Join.ROUND);
+                            pen.setColor(Color.BLACK);
+                            pen.setStrokeWidth(Math.max(1.5f, Math.min(pw, ph) / 450f));
+                            int i;
+                            while (!cancel && error[0] == null && (i = next.getAndIncrement()) < n) {
+                                c.drawColor(Color.WHITE);
+                                Bitmap fr = r.getScaledFrameAtTime((s + (long) (i * step)) * 1000L,
+                                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC, Math.min(pw, 1280), Math.min(ph, 1280));
+                                if (fr != null) {
+                                    float sc = Math.min((float) pw / fr.getWidth(), (float) ph / fr.getHeight());
+                                    float w = fr.getWidth() * sc;
+                                    float h = fr.getHeight() * sc;
+                                    float l = (pw - w) / 2f;
+                                    float t = (ph - h) / 2f;
+                                    c.drawBitmap(fr, null, new RectF(l, t, l + w, t + h), fit);
+                                    fr.recycle();
+                                    if (auto) {
+                                        float[] pts = AutoTracer.trace(page, pw, ph);
+                                        c.drawColor(Color.WHITE);
+                                        drawLines(c, pts, pen);
+                                    }
+                                }
+                                store.writePage(project, first + i, page);
+                                ok[i] = true;
+                                final int dn = count.incrementAndGet();
+                                runOnUiThread(() -> {
+                                    bar.setProgress(Math.max(bar.getProgress(), dn));
+                                    status.setText(bar.getProgress() * 100 / n + " %  (" + bar.getProgress() + " / " + n + ")");
+                                });
+                            }
+                            page.recycle();
+                        } catch (Throwable ex) {
+                            error[0] = ex;
+                        } finally {
+                            releaseQuiet(r);
+                        }
+                    });
+                    pool[k].start();
                 }
-                page.recycle();
+                for (Thread t : pool) {
+                    t.join();
+                }
+                while (done < n && ok[done]) {
+                    done++;
+                }
+                if (done == 0 && error[0] != null) {
+                    throw error[0];
+                }
                 if (done > 0) {
                     project.pageCount = first + done;
                     project.ensureHolds();
