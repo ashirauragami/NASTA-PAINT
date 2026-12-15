@@ -29,8 +29,8 @@ final class BrushPicker {
     static void show(final Activity a, final DrawingView view) {
         final List<Brush> all = BrushLibrary.all();
         final float d = a.getResources().getDisplayMetrics().density;
-        final int pw = Math.round(150 * d);
-        final int ph = Math.round(100 * d);
+        final int pw = Math.round(300 * d);
+        final int ph = Math.round(64 * d);
         final LruCache<Integer, Bitmap> cache = new LruCache<>(40);
         final AlertDialog[] dlg = new AlertDialog[1];
         final int[] ord = BrushLibrary.order();
@@ -41,7 +41,7 @@ final class BrushPicker {
         final int sel = selTmp;
 
         GridView grid = new GridView(a);
-        grid.setNumColumns(2);
+        grid.setNumColumns(1);
         grid.setHorizontalSpacing(Math.round(8 * d));
         grid.setVerticalSpacing(Math.round(10 * d));
         grid.setPadding(Math.round(12 * d), Math.round(8 * d),
@@ -78,6 +78,7 @@ final class BrushPicker {
                             ViewGroup.LayoutParams.MATCH_PARENT, ph));
                     name = new TextView(a);
                     name.setTextSize(11f);
+                    name.setTextColor(0xFFFFFFFF);
                     name.setGravity(Gravity.CENTER);
                     name.setSingleLine(true);
                     name.setPadding(0, Math.round(3 * d), 0, 0);
@@ -97,7 +98,12 @@ final class BrushPicker {
                 }
                 img.setImageBitmap(bmp);
                 name.setText(i == 0 ? "Stylo lisse (classique)" : all.get(ord[i - 1]).name);
-                cell.setBackgroundColor(i == sel ? 0x66FFFFFF : 0);
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setCornerRadius(10 * d);
+                bg.setColor(i == sel ? 0x22FFFFFF : 0);
+                bg.setStroke(i == sel ? Math.round(2 * d) : 0, 0xFF4DA3FF);
+                cell.setBackground(bg);
+                cell.setPadding(Math.round(6 * d), Math.round(4 * d), Math.round(6 * d), Math.round(4 * d));
                 return cell;
             }
         });
@@ -109,13 +115,88 @@ final class BrushPicker {
             }
         });
 
-        dlg[0] = new AlertDialog.Builder(a)
-                .setTitle("Pinceaux (" + all.size() + ")")
-                .setView(grid)
-                .setNegativeButton("Fermer", null)
-                .create();
+        LinearLayout root = new LinearLayout(a);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pd = Math.round(10 * d);
+        root.setPadding(pd, pd, pd, pd);
+        android.graphics.drawable.GradientDrawable rb = new android.graphics.drawable.GradientDrawable();
+        rb.setColor(0xFF55555A);
+        rb.setCornerRadius(16 * d);
+        root.setBackground(rb);
+        TextView head = new TextView(a);
+        head.setText("Pinceaux (" + all.size() + ")");
+        head.setTextColor(0xFFFFFFFF);
+        head.setTextSize(14f);
+        head.setPadding(0, 0, 0, Math.round(6 * d));
+        root.addView(head);
+        ImageView cur = new ImageView(a);
+        cur.setScaleType(ImageView.ScaleType.FIT_XY);
+        cur.setImageBitmap(render(sel == 0 ? null : all.get(ord[sel - 1]), pw, ph));
+        root.addView(cur, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(56 * d)));
+        root.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(sliderRow(a, view, true));
+        root.addView(sliderRow(a, view, false));
+        dlg[0] = new AlertDialog.Builder(a).setView(root).create();
         dlg[0].show();
+        android.view.Window w = dlg[0].getWindow();
+        if (w != null) {
+            w.setGravity(Gravity.BOTTOM);
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            w.setLayout((int) (a.getResources().getDisplayMetrics().widthPixels * 0.94f), (int) (a.getResources().getDisplayMetrics().heightPixels * 0.6f));
+            android.view.WindowManager.LayoutParams lp = w.getAttributes();
+            lp.y = Math.round(56 * a.getResources().getDisplayMetrics().density);
+            w.setAttributes(lp);
+        }
         grid.post(() -> grid.setSelection(sel));
+    }
+
+    private static View sliderRow(final Activity a, final DrawingView view, final boolean size) {
+        final float d = a.getResources().getDisplayMetrics().density;
+        final android.widget.SeekBar main = a.findViewById(size ? R.id.seekSize : R.id.seekOpacity);
+        final TextView mainTxt = a.findViewById(size ? R.id.textSize : R.id.textOpacity);
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = new TextView(a);
+        t.setText(size ? "Épaisseur" : "Opacité");
+        t.setTextColor(0xFFFFFFFF);
+        t.setTextSize(12f);
+        row.addView(t, new LinearLayout.LayoutParams(Math.round(70 * d), ViewGroup.LayoutParams.WRAP_CONTENT));
+        final TextView val = new TextView(a);
+        val.setTextColor(0xFFFFFFFF);
+        val.setTextSize(12f);
+        val.setGravity(Gravity.END);
+        final int p0 = main.getProgress();
+        val.setText(size ? (p0 + 1) + " px" : Math.max(1, p0) + " %");
+        android.widget.SeekBar sb = new android.widget.SeekBar(a);
+        sb.setMax(main.getMax());
+        sb.setProgress(p0);
+        sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar b, int p, boolean u) {
+                if (!u) { return; }
+                if (size) {
+                    int px = p + 1;
+                    view.setSize(px);
+                    mainTxt.setText(a.getString(R.string.size_value, px));
+                    val.setText(px + " px");
+                } else {
+                    int pct = Math.max(1, p);
+                    view.setToolOpacity(Math.round(pct * 255f / 100f));
+                    mainTxt.setText(pct + " %");
+                    val.setText(pct + " %");
+                }
+                main.setProgress(p);
+            }
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar b) { }
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar b) { }
+        });
+        row.addView(sb, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(val, new LinearLayout.LayoutParams(Math.round(56 * d), ViewGroup.LayoutParams.WRAP_CONTENT));
+        return row;
     }
 
     /** Dessine un trait en S avec le pinceau demandé (null = stylo lisse). */

@@ -99,7 +99,7 @@ public class SplashActivity extends Activity {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{0xFFFFFFFF, 0xFFFFFFFF});
         g.setCornerRadius(0);
-        card.setBackground(g);
+        wrap.addView(new BdBackground(this), new FrameLayout.LayoutParams(-1, -1));
         wrap.addView(card, new FrameLayout.LayoutParams(-1, -1));
 
         // Engrenage (réglages)

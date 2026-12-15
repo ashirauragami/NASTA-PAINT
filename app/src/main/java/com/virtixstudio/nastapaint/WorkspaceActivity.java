@@ -146,7 +146,7 @@ public class WorkspaceActivity extends Activity {
         });
         findViewById(R.id.symBtn).setOnClickListener(v -> { boolean on = !drawingView.symmetry; drawingView.setSymmetry(on); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Symétrie activée" : "Symétrie désactivée", Toast.LENGTH_SHORT).show(); });
         findViewById(R.id.sketchBtn).setOnClickListener(v -> { boolean on = drawingView.toggleSketch(); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Calque croquis : bleu, masqué à l’export" : "Calque normal", Toast.LENGTH_SHORT).show(); }); findViewById(R.id.bwBtn).setOnClickListener(v -> { int c = (drawingView.getToolColor() & 0xFFFFFF) == 0xFFFFFF ? Color.BLACK : Color.WHITE; drawingView.setColor(c); selectedColor = c; updateColorBtn(); refreshSwatches(); Toast.makeText(this, c == Color.WHITE ? "Blanc" : "Noir", Toast.LENGTH_SHORT).show(); });
-        findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); b.setVisibility(b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); });
+        findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); int vis = b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE; b.setVisibility(vis); ((View) seekSize.getParent()).setVisibility(vis); ((View) seekOpacity.getParent()).setVisibility(vis); if (vis == View.GONE) toolMenu.setVisibility(View.GONE); });
         findViewById(R.id.barToggle).setOnLongClickListener(v -> { android.widget.Toast.makeText(this, Watermark.toggle(this) ? "Filigrane activé" : "Filigrane désactivé", android.widget.Toast.LENGTH_SHORT).show(); return true; });
         setupPen();
         textTitle = findViewById(R.id.textTitle);
@@ -226,6 +226,12 @@ public class WorkspaceActivity extends Activity {
         });
         bar.addView(down, bar.indexOfChild(findViewById(R.id.btnLayers)),
                 new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
+        TextView note = barArrow("\u266A");
+        note.setOnClickListener(v -> { persist(true); openAnimationScreen(); });
+        bar.addView(note, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
+        TextView gear = barArrow("\u2699");
+        gear.setOnClickListener(v -> onAnimationAction(2));
+        bar.addView(gear, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
         TextView back = barArrow("←");
         back.setOnClickListener(v -> onBackPressed());
         bar.addView(back, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
@@ -418,17 +424,19 @@ public class WorkspaceActivity extends Activity {
         btnPen.setOnClickListener(v -> {
             selectTool(T_PEN);
             boolean open = toolMenu.getVisibility() == View.VISIBLE;
-//            toolMenu.setVisibility(open ? View.GONE : View.VISIBLE);
+            toolMenu.setVisibility(open ? View.GONE : View.VISIBLE);
         });
         for (int i = 0; i < menuButtons.length; i++) {
             final int tool = MENU_TOOLS[i];
             menuButtons[i].setOnClickListener(v -> {
                 if (selectTool(tool)) {
-//                    toolMenu.setVisibility(View.GONE);
+                    toolMenu.setVisibility(View.GONE);
                 }
             });
         }
 
+        addPenToStrip();
+        labelStrip();
         btnUndo.setColorFilter(ICON_LIGHT);
         btnRedo.setColorFilter(ICON_LIGHT);
         btnClear.setColorFilter(ICON_LIGHT);
@@ -463,7 +471,7 @@ public class WorkspaceActivity extends Activity {
         textTool = new TextTool(this, drawingView, importer);
         textEditor = new TextEditor(this, drawingView, textTool);
         findViewById(R.id.menuText).setOnClickListener(v -> {
-//            toolMenu.setVisibility(View.GONE);
+            toolMenu.setVisibility(View.GONE);
             ExtraTools.disarmTrame(drawingView);
             ExtraTools.setToolLabel(this, drawingView, "Texte");
             textEditor.start();
@@ -494,9 +502,63 @@ public class WorkspaceActivity extends Activity {
         updatePenIcon(tool);
         styleToggle(btnPen, tool == T_PEN);
         for (int i = 0; i < menuButtons.length; i++) {
-            styleToggle(menuButtons[i], MENU_TOOLS[i] == tool);
+            styleStrip(menuButtons[i], MENU_TOOLS[i] == tool);
         }
         return true;
+    }
+
+    /** Palette d'outils noir et blanc : fond clair, icônes bleu nuit, outil actif surligné. */
+    private void styleStrip(ImageButton b, boolean on) {
+        b.setBackground(null);
+        int c = on ? 0xFF2D9CFF : 0xFFFFFFFF;
+        b.setColorFilter(c);
+        Object t = b.getTag();
+        if (t instanceof TextView) { ((TextView) t).setTextColor(c); }
+    }
+
+    private void wrapLabel(ImageButton b, String label) {
+        android.view.ViewGroup parent = (android.view.ViewGroup) b.getParent();
+        int idx = parent.indexOfChild(b);
+        android.view.ViewGroup.LayoutParams lp = b.getLayoutParams();
+        parent.removeView(b);
+        LinearLayout w = new LinearLayout(this);
+        w.setOrientation(LinearLayout.VERTICAL);
+        w.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        b.setLayoutParams(new LinearLayout.LayoutParams(lp.width, lp.height));
+        w.addView(b);
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextSize(8f);
+        t.setTextColor(0xFFFFFFFF);
+        t.setGravity(android.view.Gravity.CENTER);
+        w.addView(t, new LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        b.setTag(t);
+        parent.addView(w, idx, lp);
+    }
+
+    private void labelStrip() {
+        for (ImageButton b : menuButtons) {
+            int id = b.getId();
+            String t = id == R.id.menuFill ? "Remplir" : id == R.id.menuBlur ? "Flou" : id == R.id.menuSmudge ? "Doigt" : id == R.id.menuAuto ? "Auto" : id == R.id.menuLasso ? "Lasso" : id == R.id.menuEraser ? "Gomme" : id == R.id.menuText ? "Texte" : "";
+            wrapLabel(b, t);
+        }
+    }
+
+    /** Ajoute le crayon en fin de palette ; il referme la palette comme les autres outils. */
+    private void addPenToStrip() {
+        ImageButton ref = menuButtons[menuButtons.length - 1];
+        ImageButton pen = new ImageButton(this);
+        pen.setImageResource(R.drawable.ic_t_pen);
+        pen.setContentDescription("Crayon");
+        pen.setLayoutParams(ref.getLayoutParams());
+        pen.setScaleType(ref.getScaleType());
+        pen.setPadding(ref.getPaddingLeft(), ref.getPaddingTop(), ref.getPaddingRight(), ref.getPaddingBottom());
+        styleStrip(pen, false);
+        pen.setOnClickListener(v -> {
+            if (selectTool(T_PEN)) toolMenu.setVisibility(View.GONE);
+        });
+        ((android.view.ViewGroup) ref.getParent()).addView(pen);
+        wrapLabel(pen, "Crayon");
     }
 
     private void styleToggle(ImageButton b, boolean on) {
@@ -1010,7 +1072,7 @@ public class WorkspaceActivity extends Activity {
         updatePenIcon(tool);
         styleToggle(btnPen, false);
         for (int i = 0; i < menuButtons.length; i++) {
-            styleToggle(menuButtons[i], MENU_TOOLS[i] == tool);
+            styleStrip(menuButtons[i], MENU_TOOLS[i] == tool);
         }
         return true;
     }

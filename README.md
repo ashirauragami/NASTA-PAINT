@@ -54,3 +54,14 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Accueil : coller à 100 % à la maquette (police, « Paint 2.0.9v » collé sous « Nasta »)
 - Liens « confidentialité » et « à propos » vides dans links.json
 - Tester la suggestion de fonctionnalité (mail vers virtixstudio@gmail.com)
+
+- Fait (13/12/2026) : palette d outils noir et blanc repliable (ouverture par le bouton crayon, fermeture au choix d un outil) ; note et engrenage uniquement dans la barre du bas de l animation
+- Import vidéo : extraction de frames accélérée (getScaledFrameAtTime + OPTION_CLOSEST_SYNC)
+
+- Fait (13/12/2026) : sélecteur de pinceaux en panneau du bas (liste, aperçu du trait, pinceau actif entouré en bleu) ; plein écran via le bouton de masquage : cache barre du bas, curseurs et palette d outils
+
+- Fait (13/12/2026) : panneau de pinceaux flottant façon ibisPaint (aperçu du pinceau actif, liste, curseurs épaisseur et opacité intégrés, synchronisés avec ceux de l ecran)
+
+- Fait (13/12/2026) : palette d outils façon ibisPaint (collée à gauche, grise, étiquette sous chaque icône, outil actif en bleu)
+
+- Fait (13/12/2026) : accueil avec fond noir et blanc type BD (papier, trame de points aux coins, cadre de page)

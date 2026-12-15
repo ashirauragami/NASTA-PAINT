@@ -377,8 +377,8 @@ public class VideoImportActivity extends Activity {
                 int first = blank ? 0 : project.pageCount;
                 double step = (e - s) / (double) n;
                 for (int i = 0; i < n && !cancel; i++) {
-                    Bitmap fr = r.getFrameAtTime((s + (long) (i * step)) * 1000L,
-                            MediaMetadataRetriever.OPTION_CLOSEST);
+                    Bitmap fr = r.getScaledFrameAtTime((s + (long) (i * step)) * 1000L,
+                            MediaMetadataRetriever.OPTION_CLOSEST_SYNC, Math.min(pw, 1280), Math.min(ph, 1280));
                     if (fr == null) {
                         continue;
                     }
