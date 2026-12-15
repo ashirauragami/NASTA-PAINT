@@ -84,3 +84,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (16/12/2026) : mannequin, bouton Suite dimages (projets animation seulement) : 6/12/24 poses consecutives ajoutees en fin de projet, une pose par image
 
 - Fait (16/12/2026) : import video plus rapide (extraction en parallele, compression PNG hors verrou) avec barre de progression
+
+- Fait (16/12/2026) : ColorAuto, colorie les zones fermees du trait avec une image de reference (nouveau calque)

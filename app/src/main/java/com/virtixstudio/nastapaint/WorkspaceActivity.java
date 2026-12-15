@@ -921,6 +921,12 @@ public class WorkspaceActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 88) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                colorAuto(data.getData());
+            }
+            return;
+        }
         if (importer != null) {
             importer.onActivityResult(requestCode, resultCode, data);
         }
@@ -1268,6 +1274,12 @@ public class WorkspaceActivity extends Activity {
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
         sidePanel.addItem(R.drawable.ic_p_auto, "Dessin automatique", () -> findViewById(R.id.menuAuto).performClick());
+        sidePanel.addItem(R.drawable.ic_p_auto, "ColorAuto", () -> {
+            android.content.Intent pick = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);
+            pick.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+            pick.setType("image/*");
+            startActivityForResult(pick, 88);
+        });
         sidePanel.addItem(R.drawable.ic_p_trame, "Remplissage de trame", () ->
                 ExtraTools.showTrame(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_filter, "Filtres", () ->
@@ -1572,5 +1584,31 @@ public class WorkspaceActivity extends Activity {
         });
         box.addView(t);
         box.addView(bar);
+    }
+
+    private void colorAuto(android.net.Uri uri) {
+        final android.graphics.Bitmap art = drawingView.exportBitmap();
+        android.widget.Toast.makeText(this, "ColorAuto en cours…", android.widget.Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            android.graphics.Bitmap colors = null;
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                android.graphics.Bitmap ref = android.graphics.BitmapFactory.decodeStream(in);
+                if (ref != null) {
+                    colors = ColorAuto.color(art, ref);
+                }
+            } catch (Exception | OutOfMemoryError ignored) {
+                colors = null;
+            }
+            final android.graphics.Bitmap res = colors;
+            runOnUiThread(() -> {
+                boolean ok = res != null && drawingView.addLayer("ColorAuto")
+                        && drawingView.replaceLayerContent(drawingView.getSelectedLayer(), res);
+                if (ok) {
+                    updateLayerCount();
+                }
+                android.widget.Toast.makeText(this, ok ? "Couleurs ajoutées" : "ColorAuto impossible",
+                        android.widget.Toast.LENGTH_SHORT).show();
+            });
+        }).start();
     }
 }
