@@ -325,6 +325,17 @@ selectedKey = p.key();
     // Time-lapse
     // ------------------------------------------------------------------
 
+    private void playOrTimelapse(Project p) {
+        if (Project.TYPE_ANIMATION.equals(p.type)) {
+            Intent i = new Intent(MainActivity.this, WorkspaceActivity.class);
+            i.putExtra(WorkspaceActivity.EXTRA_KEY, p.key());
+            i.putExtra("autoplay", true);
+            startActivity(i);
+        } else {
+            startTimelapse(p);
+        }
+    }
+
     private void startTimelapse(final Project p) {
         if (p.pageCount <= 1) {
             openTimelapse(p, 0);
@@ -458,7 +469,7 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
         bar.setBackgroundColor(0xFF000000);
         bar.addView(barCell(globe, v -> Links.open(this, "comics")), new LinearLayout.LayoutParams(0, -1, 1f));
         bar.addView(barCell(plus, v -> findViewById(R.id.navNew).performClick()), new LinearLayout.LayoutParams(0, -1, 1f));
-        bar.addView(barCell(barPlay, v -> { Project p = selectedProject(); if (p != null) { startTimelapse(p); } }), new LinearLayout.LayoutParams(0, -1, 1f));
+        bar.addView(barCell(barPlay, v -> { Project p = selectedProject(); if (p != null) { playOrTimelapse(p); } }), new LinearLayout.LayoutParams(0, -1, 1f));
         barMoreCell = barCell(barMore, v -> { Project p = selectedProject(); if (p != null) { showMenu(barMoreCell, p); } });
         bar.addView(barMoreCell, new LinearLayout.LayoutParams(0, -1, 1f));
         bar.addView(barCell(barEdit, v -> { Project p = selectedProject(); if (p != null) { openProject(p); } }), new LinearLayout.LayoutParams(0, -1, 1f));

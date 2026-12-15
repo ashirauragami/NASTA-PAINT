@@ -78,3 +78,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (16/12/2026) : barre du bas, fleche retour a droite comme Ibis (appelle onBackPressed)
 
 - Fait (16/12/2026) : menu des options, Dupliquer (copie de lœuvre, titre « … copie »)
+
+- Fait (16/12/2026) : galerie, le bouton lecture lance lanimation sur le canevas pour les oeuvres animees (time-lapse sinon)

@@ -204,6 +204,7 @@ public class WorkspaceActivity extends Activity {
             });
         }
         if (Project.TYPE_ANIMATION.equals(project.type)) animBottomBar();
+        if (getIntent().getBooleanExtra("autoplay", false) && Project.TYPE_ANIMATION.equals(project.type)) { handler.post(() -> onAnimationAction(1)); }
         if (!loadPage(currentPage)) {
             finish();
             return;
