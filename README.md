@@ -73,3 +73,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (16/12/2026) : barre du bas, nombre de calques affiché sur l icone calques
 
 - Fait (16/12/2026) : barre du bas, rond noir avec la taille du pinceau avant la couleur
+
+- Fait (16/12/2026) : barre du bas, couleur en carré arrondi comme Ibis

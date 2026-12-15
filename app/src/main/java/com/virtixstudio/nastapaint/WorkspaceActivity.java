@@ -1205,10 +1205,22 @@ public class WorkspaceActivity extends Activity {
             return;
         }
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
         g.setColor(drawingView.getToolColor() | 0xFF000000);
         g.setStroke(Math.round(2 * getResources().getDisplayMetrics().density), 0xFFF5F5F5);
+        g.setCornerRadius(6f * getResources().getDisplayMetrics().density);
         b.setBackground(g);
+        if (b.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
+            if (lp.weight != 0f) {
+                float d = getResources().getDisplayMetrics().density;
+                lp.weight = 0f;
+                lp.width = (int) (38 * d);
+                lp.leftMargin = (int) (10 * d);
+                lp.rightMargin = (int) (10 * d);
+                b.setLayoutParams(lp);
+            }
+        }
     }
 
     private void setupColorBtn() {
