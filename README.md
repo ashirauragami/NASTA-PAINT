@@ -69,3 +69,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (15/12/2026) : barre du bas de la galerie en noir pur, opacité grisée 0.4 ; le crayon se retourne de 180° quand la gomme est sélectionnée
 
 - Fait (16/12/2026) : lasso avec remplissage translucide en temps réel pendant le tracé
+
+- Fait (16/12/2026) : barre du bas, nombre de calques affiché sur l icone calques

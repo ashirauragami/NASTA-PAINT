@@ -804,6 +804,7 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     protected void onResume() {
+        updateLayerCount();
         super.onResume();
         if (!returningFromAnimation) {
             return;
@@ -1362,6 +1363,27 @@ public class WorkspaceActivity extends Activity {
     // Le bouton du stylo prend l'icône de l'outil actif
     // ------------------------------------------------------------------
 
+    private void updateLayerCount() {
+        if (drawingView == null) { return; }
+        ImageButton b = findViewById(R.id.btnLayers);
+        if (b == null) { return; }
+        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(bm);
+        android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_layers, null);
+        ic.setBounds(0, 0, 96, 96);
+        ic.draw(c);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFFFFFFF);
+        c.drawRoundRect(24f, 14f, 72f, 62f, 6f, 6f, p);
+        p.setColor(0xFF000000);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        p.setFakeBoldText(true);
+        p.setTextSize(32f);
+        c.drawText(String.valueOf(drawingView.getLayers().size()), 48f, 49f, p);
+        b.setImageTintList(null);
+        b.setImageBitmap(bm);
+    }
+
     private void updatePenIcon(int tool) {
         if (btnPen == null) {
             return;
@@ -1395,6 +1417,7 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
+        updateLayerCount();
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             getWindow().getDecorView().setSystemUiVisibility(
