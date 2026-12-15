@@ -1092,6 +1092,7 @@ public class WorkspaceActivity extends Activity {
         int pct = Math.max(1, Math.round(drawingView.getToolOpacity() * 100f / 255f));
         seekSize.setProgress(Math.max(0, px - 1));
         textSize.setText(getString(R.string.size_value, px));
+        updateSizeBtn(px);
         seekOpacity.setProgress(pct);
         textOpacity.setText(pct + " %");
         updateFillBar();
@@ -1128,6 +1129,7 @@ public class WorkspaceActivity extends Activity {
                 int px = progress + 1;
                 drawingView.setSize(px);
                 textSize.setText(getString(R.string.size_value, px));
+        updateSizeBtn(px);
             }
 
             @Override
@@ -1178,6 +1180,7 @@ public class WorkspaceActivity extends Activity {
             seekSize.setProgress(px - 1);
             drawingView.setSize(px);
             textSize.setText(getString(R.string.size_value, px));
+        updateSizeBtn(px);
         } else {
             int pct = Math.max(1, Math.min(100, seekOpacity.getProgress() + d));
             seekOpacity.setProgress(pct);
@@ -1382,6 +1385,28 @@ public class WorkspaceActivity extends Activity {
         c.drawText(String.valueOf(drawingView.getLayers().size()), 48f, 49f, p);
         b.setImageTintList(null);
         b.setImageBitmap(bm);
+    }
+
+    private TextView sizeDot;
+    private void updateSizeBtn(int px) {
+        LinearLayout bar = findViewById(R.id.bottomBar);
+        if (bar == null) { return; }
+        if (sizeDot == null) {
+            sizeDot = new TextView(this);
+            sizeDot.setGravity(android.view.Gravity.CENTER);
+            sizeDot.setTextColor(0xFFFFFFFF);
+            sizeDot.setTextSize(12f);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            g.setColor(0xFF000000);
+            g.setStroke(2, 0xFFFFFFFF);
+            sizeDot.setBackground(g);
+            float d = getResources().getDisplayMetrics().density;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (40 * d), (int) (40 * d));
+            lp.gravity = android.view.Gravity.CENTER_VERTICAL;
+            bar.addView(sizeDot, bar.indexOfChild(findViewById(R.id.btnColor)), lp);
+        }
+        sizeDot.setText(String.valueOf(px));
     }
 
     private void updatePenIcon(int tool) {
