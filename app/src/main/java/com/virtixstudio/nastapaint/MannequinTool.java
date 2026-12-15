@@ -840,7 +840,24 @@ final class MannequinTool {
                 .setView(sv)
                 .setNegativeButton("Fermer", null)
                 .setPositiveButton("Insérer", (dd, i) -> insert(a, dv, pw, ph))
+                .setNeutralButton(isAnim(a) ? "Suite d’images" : null, (dd, i) -> sequence(a))
                 .show();
+    }
+
+    static void drawPoseOn(Bitmap bmp, int k) {
+        draw(new Canvas(bmp), bmp.getWidth(), bmp.getHeight(), POSES.get((sPose + k) % POSES.size()), sYaw, sPitch, sSize, sOx, sOy);
+    }
+
+    private static boolean isAnim(Activity a) {
+        return a instanceof WorkspaceActivity && ((WorkspaceActivity) a).isAnimationProject();
+    }
+
+    private static void sequence(final Activity a) {
+        final String[] c = {"6 images", "12 images", "24 images"};
+        final int[] n = {6, 12, 24};
+        new AlertDialog.Builder(a).setTitle("Suite d’images")
+                .setItems(c, (d, w) -> ((WorkspaceActivity) a).addMannequinSequence(n[w]))
+                .setNegativeButton("Annuler", null).show();
     }
 
     static ImageImporter importer;

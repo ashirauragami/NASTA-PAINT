@@ -399,6 +399,36 @@ public class WorkspaceActivity extends Activity {
     }
 
     /** Ajoute une image vierge et rouvre l'atelier directement dessus. */
+    boolean isAnimationProject() {
+        return project != null && Project.TYPE_ANIMATION.equals(project.type);
+    }
+
+    void addMannequinSequence(int count) {
+        persist(true);
+        int pw = drawingView.importPageW();
+        int ph = drawingView.importPageH();
+        int start = project.pageCount;
+        try {
+            for (int k = 0; k < count; k++) {
+                DrawingLayer m = new DrawingLayer("mq" + k, "Mannequin", pw, ph);
+                MannequinTool.drawPoseOn(m.bitmap, k);
+                DrawingLayer dr = new DrawingLayer("dr" + k, "Calque 1", pw, ph);
+                java.util.List<DrawingLayer> ls = new java.util.ArrayList<>();
+                ls.add(m);
+                ls.add(dr);
+                store.writeLayers(project, start + k, ls, 1);
+            }
+            project.pageCount = start + count;
+            project.ensureHolds();
+            project.currentPage = start;
+            store.save(project);
+        } catch (IOException e) {
+            Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        recreate();
+    }
+
     private void addAnimationFrame() {
         project.pageCount++;
         project.ensureHolds();
