@@ -804,6 +804,7 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     protected void onResume() {
+        addBackArrow();
         updateLayerCount();
         super.onResume();
         if (!returningFromAnimation) {
@@ -1419,6 +1420,15 @@ public class WorkspaceActivity extends Activity {
             bar.addView(sizeDot, bar.indexOfChild(findViewById(R.id.btnColor)), lp);
         }
         sizeDot.setText(String.valueOf(px));
+    }
+
+    private TextView backArrow;
+    private void addBackArrow() {
+        LinearLayout bar = findViewById(R.id.bottomBar);
+        if (bar == null || backArrow != null || findViewById(FrameStrip.ID) != null) { return; }
+        backArrow = barArrow("←");
+        backArrow.setOnClickListener(v -> onBackPressed());
+        bar.addView(backArrow, new LinearLayout.LayoutParams(0, (int) (44 * getResources().getDisplayMetrics().density), 1f));
     }
 
     private void updatePenIcon(int tool) {
