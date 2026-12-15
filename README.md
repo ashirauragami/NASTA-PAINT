@@ -49,7 +49,6 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Vérifier le build de la barre du bas de la galerie (globe, +, lecture, trois points, crayon)
 - Galerie : affichage en grand, vue détails façon explorateur (lignes triables, panneau d'informations), grille en option, sans les trois barres en haut à droite
 - Galerie : le filtre NF correspond aux Nasta File (fichiers modifiables)
-- Menu des options : ajouter Dupliquer (le stockage des œuvres n'a pas encore de fonction de copie)
 - Thème clair et sombre : alpha sur l'accueil seulement, à étendre aux autres écrans
 - Accueil : coller à 100 % à la maquette (police, « Paint 2.0.9v » collé sous « Nasta »)
 - Liens « confidentialité » et « à propos » vides dans links.json
@@ -77,3 +76,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (16/12/2026) : barre du bas, couleur en carré arrondi comme Ibis
 
 - Fait (16/12/2026) : barre du bas, fleche retour a droite comme Ibis (appelle onBackPressed)
+
+- Fait (16/12/2026) : menu des options, Dupliquer (copie de lœuvre, titre « … copie »)

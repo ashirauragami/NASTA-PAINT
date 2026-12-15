@@ -361,11 +361,14 @@ selectedKey = p.key();
 pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
         pm.getMenu().add(0, 3, 3, "Informations sur l'œuvre");
         pm.getMenu().add(0, 6, 4, "Renommer");
+        pm.getMenu().add(0, 9, 4, "Dupliquer");
         pm.getMenu().add(0, 8, 5, "Virtix Comics");
         pm.setOnMenuItemClickListener(mi -> {
             int id = mi.getItemId();
             if (id == 1) {
                 confirmDelete(p);
+            } else if (id == 9) {
+                duplicateProject(p);
             } else if (id == 6) {
                 renameProject(p);
             } else if (id == 8) {
@@ -401,6 +404,16 @@ pm.getMenu().add(0, 5, 3, "Enregistrer le time-lapse (vidéo)");
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+
+    private void duplicateProject(final Project p) {
+        try {
+            store.duplicate(p);
+            Toast.makeText(this, "Œuvre dupliquée", Toast.LENGTH_SHORT).show();
+            refresh();
+        } catch (java.io.IOException e) {
+            Toast.makeText(this, "Duplication impossible", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private HomeViews.Icon barPlay, barEdit, barMore;
