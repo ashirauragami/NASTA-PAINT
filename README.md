@@ -103,3 +103,4 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Trame au pinceau : en glissant le doigt avec une trame active, la trame se peint sur la zone (un simple tap remplit toujours).
 - Gomme : les aperçus de crayons se retournent quand la gomme est active.
 - Bouton gomme déplacé de la barre du bas vers le panneau latéral.
+- Bouton de masquage des outils en haut à droite : plus grand, flèche qui se retourne.
