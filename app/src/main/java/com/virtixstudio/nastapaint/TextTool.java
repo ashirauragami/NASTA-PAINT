@@ -446,7 +446,7 @@ public class TextTool {
         new AlertDialog.Builder(activity)
                 .setTitle("Polices")
                 .setView(sv)
-                .setNegativeButton("Fermer", null)
+                .setNegativeButton("Fermer", null).setNeutralButton("Télécharger", (dlgX, wX) -> openFontStore())
                 .show();
     }
 
@@ -466,6 +466,8 @@ public class TextTool {
         }
         return r;
     }
+
+    public void openFontStore() { new FontBrowser(activity, fontDir(), () -> loadFonts(), () -> showGallery()).show(); }
 
     public void openFontImport() {
         pickFont();

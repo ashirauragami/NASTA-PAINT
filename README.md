@@ -92,3 +92,10 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (16/12/2026) : mannequin, animations Marche et Direct de boxe (12 images, poses intermediaires)
 
 - Fait (16/12/2026) : ecran Nouveau avec sections Illustration et Impression, nouveaux formats, import d'une photo
+
+- Import d image : mode Maillage (grille 4x4 de points glissables)
+- Import d image : panneau a curseurs (X, Y, zoom, angle) en mode Vue
+- Import d image : options Repeter, Lisse, Cadre et curseurs resynchronises
+- Import d image : options Repeter, Lisse, Cadre, curseurs resynchronises
+- Polices : telechargement Google Fonts (OFL) depuis la galerie, recherche en direct, stockees dans files/fonts
+- Polices : navigateur integre (recherche Google), telechargements .ttf/.otf/.zip ajoutes directement dans l app
