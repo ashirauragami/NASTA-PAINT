@@ -104,3 +104,4 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Gomme : les aperçus de crayons se retournent quand la gomme est active.
 - Bouton gomme déplacé de la barre du bas vers le panneau latéral.
 - Bouton de masquage des outils en haut à droite : plus grand, flèche qui se retourne.
+- Masquage des outils : annuler/rétablir et bouton crayon deviennent semi-transparents.
