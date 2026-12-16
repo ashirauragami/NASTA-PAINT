@@ -694,6 +694,12 @@ public class DrawingView extends View {
         invalidate();
     }
 
+    /** Fait pivoter la page autour d'un point (import d'image, deux doigts hors de l'image). */
+    public void rotatePage(float deg, float fx, float fy) {
+        matrix.postRotate(deg, fx, fy);
+        invalidate();
+    }
+
     /** Déplace la page (utilisé par l'import d'image : trois doigts). */
     public void panBy(float dx, float dy) {
         matrix.postTranslate(dx, dy);
@@ -1480,7 +1486,6 @@ public class DrawingView extends View {
             }
             return true;
         }
-        if (autoBusy) { return true; }
         if (layers.isEmpty()) {
             return false;
         }
@@ -1495,6 +1500,7 @@ public class DrawingView extends View {
 
             case MotionEvent.ACTION_DOWN:
                 tapT = event.getEventTime(); tapMax = 1; tapMove = 0;
+                if (autoBusy) { mode = MODE_NONE; break; }
                 mode = MODE_DRAW;
                 startStroke(event.getX(), event.getY() - penDy());
                 break;

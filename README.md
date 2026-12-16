@@ -105,3 +105,4 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Bouton gomme déplacé de la barre du bas vers le panneau latéral.
 - Bouton de masquage des outils en haut à droite : plus grand, flèche qui se retourne.
 - Masquage des outils : annuler/rétablir et bouton crayon deviennent semi-transparents.
+- Dessin automatique : zoom/rotation/déplacement de la vue autorisés ; import d'image : rotation de la page à deux doigts hors de l'image.

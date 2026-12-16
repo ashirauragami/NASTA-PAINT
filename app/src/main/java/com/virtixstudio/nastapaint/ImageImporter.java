@@ -428,6 +428,7 @@ public class ImageImporter {
         private float centerX;
         private float centerY;
         private boolean pagePan;
+        private float pgA;
         private float panX;
         private float panY;
 
@@ -907,6 +908,12 @@ public class ImageImporter {
                     updateMatrices();
                     drawing.panBy(fx - pgX, fy - pgY);
                     drawing.zoomPage(d / pgD, fx - (locA[0] - locB[0]), fy - (locA[1] - locB[1]));
+                    float na = (float) Math.toDegrees(Math.atan2(e.getY(1) - e.getY(0), e.getX(1) - e.getX(0)));
+                    float da = na - pgA;
+                    if (da > 180f) { da -= 360f; }
+                    if (da < -180f) { da += 360f; }
+                    drawing.rotatePage(da, fx - (locA[0] - locB[0]), fy - (locA[1] - locB[1]));
+                    pgA = na;
                     pgX = fx;
                     pgY = fy;
                     pgD = d;
@@ -924,6 +931,7 @@ public class ImageImporter {
                     dragE = -1;
                     pgX = (e.getX(0) + e.getX(1)) / 2f;
                     pgY = (e.getY(0) + e.getY(1)) / 2f;
+                    pgA = (float) Math.toDegrees(Math.atan2(e.getY(1) - e.getY(0), e.getX(1) - e.getX(0)));
                     pgD = Math.max(1f, dist(e.getX(0), e.getY(0), e.getX(1), e.getY(1)));
                     return true;
                 }
