@@ -2850,6 +2850,10 @@ storePair(event, skipIndex);
         }
     }
 
+    public boolean isEraser() {
+        return tool == TOOL_ERASER;
+    }
+
     public int getToolOpacity() {
         return toolOpacity;
     }

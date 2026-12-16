@@ -33,6 +33,7 @@ final class BrushPicker {
         final int ph = Math.round(64 * d);
         final LruCache<Integer, Bitmap> cache = new LruCache<>(40);
         final AlertDialog[] dlg = new AlertDialog[1];
+        final boolean gommeOn = view.isEraser();
         final int[] ord = BrushLibrary.order();
         int selTmp = 0;
         for (int q = 0; q < ord.length; q++) {
@@ -97,6 +98,7 @@ final class BrushPicker {
                     cache.put(i, bmp);
                 }
                 img.setImageBitmap(bmp);
+                img.setRotation(gommeOn ? 180f : 0f);
                 name.setText(i == 0 ? "Stylo lisse (classique)" : all.get(ord[i - 1]).name);
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setCornerRadius(10 * d);
@@ -132,6 +134,7 @@ final class BrushPicker {
         ImageView cur = new ImageView(a);
         cur.setScaleType(ImageView.ScaleType.FIT_XY);
         cur.setImageBitmap(render(sel == 0 ? null : all.get(ord[sel - 1]), pw, ph));
+        cur.setRotation(gommeOn ? 180f : 0f);
         root.addView(cur, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(56 * d)));
         root.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(sliderRow(a, view, true));
