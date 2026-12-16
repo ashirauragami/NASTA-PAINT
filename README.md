@@ -107,3 +107,4 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Masquage des outils : annuler/rétablir et bouton crayon deviennent semi-transparents.
 - Dessin automatique : zoom/rotation/déplacement de la vue autorisés ; import d'image : rotation de la page à deux doigts hors de l'image.
 - Import vidéo : extraction des images exactes (OPTION_CLOSEST) au lieu des keyframes, fini l'effet diaporama.
+- Import vidéo : décodage MediaCodec d'une traite (FrameFeed), repli image par image si échec.

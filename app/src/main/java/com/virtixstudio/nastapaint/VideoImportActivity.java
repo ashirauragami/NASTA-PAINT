@@ -384,6 +384,9 @@ public class VideoImportActivity extends Activity {
                 final AtomicInteger count = new AtomicInteger();
                 final boolean[] ok = new boolean[n];
                 final Throwable[] error = new Throwable[1];
+                final FrameFeed feed = new FrameFeed(this, uri, s, step, n,
+                        Math.min(pw, 1280), Math.min(ph, 1280), () -> cancel);
+                feed.start();
                 Thread[] pool = new Thread[workers];
                 for (int k = 0; k < workers; k++) {
                     pool[k] = new Thread(() -> {
@@ -400,10 +403,11 @@ public class VideoImportActivity extends Activity {
                             pen.setColor(Color.BLACK);
                             pen.setStrokeWidth(Math.max(1.5f, Math.min(pw, ph) / 450f));
                             int i;
-                            while (!cancel && error[0] == null && (i = next.getAndIncrement()) < n) {
+                            FrameFeed.Item it;
+                            while (!cancel && error[0] == null && (it = feed.next()) != null) {
+                                i = it.index;
                                 c.drawColor(Color.WHITE);
-                                Bitmap fr = r.getScaledFrameAtTime((s + (long) (i * step)) * 1000L,
-                                        MediaMetadataRetriever.OPTION_CLOSEST, Math.min(pw, 1280), Math.min(ph, 1280));
+                                Bitmap fr = it.bitmap;
                                 if (fr != null) {
                                     float sc = Math.min((float) pw / fr.getWidth(), (float) ph / fr.getHeight());
                                     float w = fr.getWidth() * sc;
@@ -438,6 +442,7 @@ public class VideoImportActivity extends Activity {
                 for (Thread t : pool) {
                     t.join();
                 }
+                feed.close();
                 while (done < n && ok[done]) {
                     done++;
                 }
