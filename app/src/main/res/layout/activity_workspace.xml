@@ -455,6 +455,7 @@
 
         <ImageButton
             android:id="@+id/btnSwap"
+            android:visibility="gone"
             android:alpha="0.65"
             style="@style/BtnTool"
             android:layout_width="0dp"

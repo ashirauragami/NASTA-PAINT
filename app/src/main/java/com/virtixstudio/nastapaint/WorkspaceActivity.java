@@ -1372,6 +1372,7 @@ public class WorkspaceActivity extends Activity {
 
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
+        sidePanel.addItem(R.drawable.ic_eraser, "Gomme", () -> selectTool(currentTool == T_ERASER ? T_PEN : T_ERASER));
         sidePanel.addItem(R.drawable.ic_p_auto, "Dessin automatique", () -> findViewById(R.id.menuAuto).performClick());
         sidePanel.addItem(R.drawable.ic_p_auto, "ColorAuto", () -> {
             android.content.Intent pick = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);

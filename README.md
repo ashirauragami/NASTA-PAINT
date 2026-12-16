@@ -102,3 +102,4 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fix fuite mémoire : bitmap source du remplissage de trame libéré, file de snapshots timelapse limitée à 4.
 - Trame au pinceau : en glissant le doigt avec une trame active, la trame se peint sur la zone (un simple tap remplit toujours).
 - Gomme : les aperçus de crayons se retournent quand la gomme est active.
+- Bouton gomme déplacé de la barre du bas vers le panneau latéral.
