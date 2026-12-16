@@ -408,10 +408,15 @@ final class ExtraTools {
         trameArmed = true;
         setToolLabel(a, dv, "Trame");
         final boolean[] multi = {false};
+        final java.util.ArrayList<float[]> pts = new java.util.ArrayList<>();
+        final boolean[] drag = {false};
         dv.setOnTouchListener((v, e) -> {
             int act = e.getActionMasked();
             if (act == MotionEvent.ACTION_DOWN) {
                 multi[0] = false;
+                drag[0] = false;
+                pts.clear();
+                pts.add(new float[]{e.getX(), e.getY()});
                 return true;
             }
             if (act == MotionEvent.ACTION_POINTER_DOWN || e.getPointerCount() >= 2) {
@@ -423,11 +428,145 @@ final class ExtraTools {
                 }
                 return false;
             }
+            if (act == MotionEvent.ACTION_MOVE) {
+                if (pts.isEmpty()) {
+                    return true;
+                }
+                float[] f = pts.get(0);
+                float dx = e.getX() - f[0];
+                float dy = e.getY() - f[1];
+                if (!drag[0] && dx * dx + dy * dy > 400f) {
+                    drag[0] = true;
+                }
+                if (drag[0]) {
+                    pts.add(new float[]{e.getX(), e.getY()});
+                }
+                return true;
+            }
             if (act == MotionEvent.ACTION_UP) {
-                fillTrame(a, dv, which, color, e.getX(), e.getY());
+                if (drag[0]) {
+                    pts.add(new float[]{e.getX(), e.getY()});
+                    paintTrame(a, dv, which, color, new java.util.ArrayList<>(pts));
+                } else {
+                    fillTrame(a, dv, which, color, e.getX(), e.getY());
+                }
             }
             return true;
         });
+    }
+
+    /** Trame au pinceau : le glissé peint un masque, la trame n'est posée que dessus. */
+    private static void paintTrame(final Activity a, final DrawingView dv, final int which,
+                                   final int color, final java.util.ArrayList<float[]> pts) {
+        if (trameBusy) {
+            toast(a, "Remplissage en cours, patiente…");
+            return;
+        }
+        final int w = dv.getPageWidth();
+        final int h = dv.getPageHeight();
+        if (w <= 0 || h <= 0 || pts.size() < 2) {
+            return;
+        }
+        final Path path = new Path();
+        boolean first = true;
+        for (float[] p : pts) {
+            float[] q = toPage(dv, p[0], p[1], w, h);
+            if (q == null) {
+                first = true;
+                continue;
+            }
+            if (first) {
+                path.moveTo(q[0], q[1]);
+                path.lineTo(q[0] + 0.1f, q[1]);
+                first = false;
+            } else {
+                path.lineTo(q[0], q[1]);
+            }
+        }
+        final float bw = Math.max(2f, dv.getPenSize());
+        trameBusy = true;
+        toast(a, "Traitement…");
+        new Thread(() -> {
+            Bitmap mask = null;
+            Bitmap bmp = null;
+            try {
+                mask = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8);
+                Paint pp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                pp.setStyle(Paint.Style.STROKE);
+                pp.setStrokeCap(Paint.Cap.ROUND);
+                pp.setStrokeJoin(Paint.Join.ROUND);
+                pp.setStrokeWidth(bw);
+                pp.setColor(Color.BLACK);
+                new Canvas(mask).drawPath(path, pp);
+                final int stride = mask.getRowBytes();
+                java.nio.ByteBuffer bb = java.nio.ByteBuffer.allocate(mask.getByteCount());
+                mask.copyPixelsToBuffer(bb);
+                mask.recycle();
+                mask = null;
+                final byte[] m = bb.array();
+                bb = null;
+                int minY = h;
+                int maxY = 0;
+                for (int y = 0; y < h; y++) {
+                    for (int x = 0; x < w; x++) {
+                        if ((m[y * stride + x] & 0xFF) > 100) {
+                            minY = Math.min(minY, y);
+                            maxY = Math.max(maxY, y);
+                            break;
+                        }
+                    }
+                }
+                if (maxY < minY) {
+                    a.runOnUiThread(() -> {
+                        trameBusy = false;
+                    });
+                    return;
+                }
+                int[] px = new int[w * h];
+                DrawingLayer ancien = dv.calqueTrame();
+                if (ancien != null) {
+                    ancien.bitmap.getPixels(px, 0, w, 0, 0, w, h);
+                }
+                int cell = Math.max(6, Math.min(w, h) / 120);
+                for (int y = minY; y <= maxY; y++) {
+                    for (int x = 0; x < w; x++) {
+                        if ((m[y * stride + x] & 0xFF) > 100) {
+                            px[y * w + x] = tramePixel(which, color, x, y, cell, minY, maxY);
+                        }
+                    }
+                }
+                bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                bmp.setPixels(px, 0, w, 0, 0, w, h);
+                final Bitmap done = bmp;
+                a.runOnUiThread(() -> {
+                    boolean ok = false;
+                    try {
+                        DrawingLayer cible = dv.calqueTrame();
+                        ok = cible != null ? dv.replaceLayerContent(cible, done) : dv.addImageLayer("Trame", done);
+                    } catch (Throwable t) {
+                        ok = false;
+                    }
+                    if (!ok) {
+                        if (!done.isRecycled()) {
+                            done.recycle();
+                        }
+                        toast(a, "Impossible d'ajouter le calque (mémoire ?).");
+                    }
+                    trameBusy = false;
+                });
+            } catch (Throwable t) {
+                if (mask != null && !mask.isRecycled()) {
+                    mask.recycle();
+                }
+                if (bmp != null && !bmp.isRecycled()) {
+                    bmp.recycle();
+                }
+                a.runOnUiThread(() -> {
+                    trameBusy = false;
+                    toast(a, "Échec du traitement (mémoire ?).");
+                });
+            }
+        }).start();
     }
 
     private static float[] toPage(DrawingView dv, float vx, float vy, int w, int h) {

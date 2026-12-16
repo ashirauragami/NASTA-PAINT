@@ -100,3 +100,4 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Polices : telechargement Google Fonts (OFL) depuis la galerie, recherche en direct, stockees dans files/fonts
 - Polices : navigateur integre (recherche Google), telechargements .ttf/.otf/.zip ajoutes directement dans l app
 - Fix fuite mémoire : bitmap source du remplissage de trame libéré, file de snapshots timelapse limitée à 4.
+- Trame au pinceau : en glissant le doigt avec une trame active, la trame se peint sur la zone (un simple tap remplit toujours).

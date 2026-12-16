@@ -2858,6 +2858,14 @@ storePair(event, skipIndex);
         return size;
     }
 
+    public int getPageWidth() {
+        return pageW;
+    }
+
+    public int getPageHeight() {
+        return pageH;
+    }
+
     public float getPenSize() {
         return penSz;
     }
