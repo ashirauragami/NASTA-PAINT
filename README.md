@@ -90,3 +90,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (16/12/2026) : animation plus rapide (pelure d'oignon sur le canevas, images precedente/suivante, appui long sur une miniature, ajout d'image sans rechargement)
 
 - Fait (16/12/2026) : mannequin, animations Marche et Direct de boxe (12 images, poses intermediaires)
+
+- Fait (16/12/2026) : ecran Nouveau avec sections Illustration et Impression, nouveaux formats, import d'une photo
