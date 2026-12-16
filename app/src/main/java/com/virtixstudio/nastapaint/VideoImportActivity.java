@@ -403,7 +403,7 @@ public class VideoImportActivity extends Activity {
                             while (!cancel && error[0] == null && (i = next.getAndIncrement()) < n) {
                                 c.drawColor(Color.WHITE);
                                 Bitmap fr = r.getScaledFrameAtTime((s + (long) (i * step)) * 1000L,
-                                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC, Math.min(pw, 1280), Math.min(ph, 1280));
+                                        MediaMetadataRetriever.OPTION_CLOSEST, Math.min(pw, 1280), Math.min(ph, 1280));
                                 if (fr != null) {
                                     float sc = Math.min((float) pw / fr.getWidth(), (float) ph / fr.getHeight());
                                     float w = fr.getWidth() * sc;
