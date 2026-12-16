@@ -576,6 +576,7 @@ public class DrawingView extends View {
     }
 
     private long snapSeq = 0;
+    private final java.util.concurrent.atomic.AtomicInteger snapPending = new java.util.concurrent.atomic.AtomicInteger();
     private final java.util.concurrent.ExecutorService snapIo =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 
@@ -602,6 +603,11 @@ public class DrawingView extends View {
             if (sm == null) {
                 return;
             }
+            if (snapPending.incrementAndGet() > 4) {
+                snapPending.decrementAndGet();
+                sm.recycle();
+                return;
+            }
             final Bitmap small = sm;
             java.io.File dir = new java.io.File(getContext().getFilesDir(), "tl_snaps");
             dir.mkdirs();
@@ -616,6 +622,7 @@ public class DrawingView extends View {
                     // image non enregistrée : le rejeu l'ignorera
                 }
                 small.recycle();
+                snapPending.decrementAndGet();
             });
             pendingLog.add("{\"t\":" + System.currentTimeMillis() + ",\"p\":" + logPage
                     + ",\"a\":\"snap\",\"layer\":\"" + layerId + "\",\"f\":\""

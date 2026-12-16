@@ -620,6 +620,7 @@ final class ExtraTools {
         final int h = src.getHeight();
         float[] pt = toPage(dv, vx, vy, w, h);
         if (pt == null) {
+            src.recycle();
             toast(a, "Touche à l'intérieur de la page.");
             return;
         }
@@ -629,10 +630,12 @@ final class ExtraTools {
         try {
             px = new int[w * h];
         } catch (OutOfMemoryError e) {
+            src.recycle();
             toast(a, "Mémoire insuffisante : supprime ou fusionne des calques.");
             return;
         }
         src.getPixels(px, 0, w, 0, 0, w, h);
+        src.recycle();
         trameBusy = true;
         toast(a, "Traitement…");
         new Thread(() -> {
