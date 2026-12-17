@@ -65,6 +65,11 @@ public class BrushLibrary {
         l.add(pen("Maru-pen (fin)", 0.28f, 0.04f, 3f, 5f, 0.2f));
         l.add(pen("Pinceau encre", 0.9f, 0.04f, 3f, 12f, 0.05f));
         l.add(pen("Mapping pen", 0.18f, 0.04f, 0f, 0f, 1f));
+        l.add(pen("Plume calligraphie", 1.1f, 0.03f, 8f, 14f, 0.05f));
+        l.add(pen("Cheveux (très fin)", 0.14f, 0.03f, 6f, 16f, 0.02f));
+        l.add(pen("Contour épais", 1.8f, 0.04f, 2f, 3f, 0.5f));
+        b = pen("Fusain", 1.4f, 0.08f, 0f, 2f, 0.6f); b.hardness = 0.5f; b.opacity = 0.45f; b.scatter = 0.2f; l.add(b);
+        b = pen("Spray trame", 2.2f, 0.25f, 0f, 0f, 1f); b.opacity = 0.7f; b.scatter = 1f; l.add(b);
         b = pen("Crayon graphite", 0.5f, 0.06f, 2f, 4f, 0.4f); b.hardness = 0.8f; b.opacity = 0.55f; b.scatter = 0.05f; l.add(b);
         b = pen("Feutre", 0.8f, 0.05f, 0f, 0f, 1f); b.opacity = 0.8f; l.add(b);
         b = pen("Aérographe", 1.6f, 0.05f, 0f, 0f, 1f); b.hardness = 0.1f; b.opacity = 0.25f; l.add(b);
