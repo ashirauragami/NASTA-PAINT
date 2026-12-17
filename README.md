@@ -117,3 +117,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 
 
 - Fait (18/12/2026) : formats fermés Virtix Studio, NPF (précis : tout le projet, calques, audio) et NVP (léger : pages WebP, sans calques) ; contenu chiffré, en-tête maison ; Importer / Exporter dans l'écran du + ; écran Nasta File supprimé
+
+- Fait (18/12/2026) : import ibisPaint via PSD (8 bits RGB, calques bruts ou RLE) dans l'écran du + : nom, visibilité, opacité, modes Multiplier/Écran/Superposition/Obscurcir/Éclaircir/Addition ; groupes aplatis, calques texte non gérés ; le .ipv reste illisible
