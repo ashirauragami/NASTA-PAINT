@@ -1372,9 +1372,9 @@ public class WorkspaceActivity extends Activity {
 
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
-        sidePanel.addItem(R.drawable.ic_eraser, "Gomme", () -> selectTool(currentTool == T_ERASER ? T_PEN : T_ERASER));
+        sidePanel.addItem(R.drawable.ic_t_pen, "Crayon / Gomme", () -> selectTool(currentTool == T_ERASER ? T_PEN : T_ERASER));
         sidePanel.addItem(R.drawable.ic_p_auto, "Dessin automatique", () -> findViewById(R.id.menuAuto).performClick());
-        sidePanel.addItem(R.drawable.ic_p_auto, "ColorAuto", () -> {
+        sidePanel.addItem(R.drawable.ic_p_color, "ColorAuto", () -> {
             android.content.Intent pick = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);
             pick.addCategory(android.content.Intent.CATEGORY_OPENABLE);
             pick.setType("image/*");
@@ -1392,7 +1392,6 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
         sidePanel.addItem(R.drawable.ic_p_save, "Enregistrer sur le téléphone", () -> ExportDialog.show(this, drawingView.exportBitmap()));
-        sidePanel.addItem(R.drawable.ic_p_retour, "Retour", () -> quitWorkspace());
 
         final View edge = findViewById(R.id.edgeSwipe);
         final float threshold = dp(48);

@@ -281,15 +281,7 @@ decorateManga(item, thumb, p, d);
             btnEdit.setOnClickListener(v -> openProject(p));
             btnTime.setOnClickListener(v -> startTimelapse(p));
             btnMenu.setOnClickListener(v -> showMenu(btnMenu, p));
-            item.setOnClickListener(v -> {
-                if (p.key().equals(selectedKey)) {
-                    openPreview(p);
-                } else {
-                    selectedKey = p.key();
-                    applySelection();
-                    updateBar();
-                }
-            });
+            item.setOnClickListener(v -> openProject(p));
             item.setOnLongClickListener(v -> {
                 confirmDelete(p);
                 return true;
