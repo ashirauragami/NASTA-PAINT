@@ -39,7 +39,8 @@ cat >> README.md <<'EOF'
 - Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
 - Visionneuse : rotation à deux doigts façon ibis, double tap remet à plat
 - Filigrane : plus de capsule ni de trame diagonale, logo et nom plus petits avec ombre légère
-- Accueil : copyright dynamique, 2024 - année en cours
+- Import ibisPaint : le .ipv n'est pas lisible (ni zip ni zlib), on passe par le PSD ; formats maison prévus : NPF (précis) et NVP (léger)
+&
 - Accueil : fond blanc et titre Nasta, selon la maquette
 - Réglages : suggestion de fonctionnalité par mail (virtixstudio@gmail.com)
 - Accueil : palette passée en noir et blanc purs, sans gris-bleu
