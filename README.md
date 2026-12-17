@@ -35,6 +35,7 @@ cat >> README.md <<'EOF'
 
 ## Journal des changements
 
+- Visionneuse : rotation à deux doigts façon ibis, double tap remet à plat
 - Accueil : copyright dynamique, 2024 - année en cours
 - Accueil : fond blanc et titre Nasta, selon la maquette
 - Réglages : suggestion de fonctionnalité par mail (virtixstudio@gmail.com)
