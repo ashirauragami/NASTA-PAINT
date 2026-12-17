@@ -567,6 +567,10 @@ public class WorkspaceActivity extends Activity {
         addPenToStrip();
         labelStrip();
         btnUndo.setColorFilter(ICON_LIGHT);
+        ImageButton swapBtn = findViewById(R.id.btnSwap);
+        swapBtn.setAlpha(1f);
+        swapBtn.setColorFilter(ICON_LIGHT);
+        styleToggle(swapBtn, false);
         btnRedo.setColorFilter(ICON_LIGHT);
         btnClear.setColorFilter(ICON_LIGHT);
 
@@ -630,6 +634,7 @@ public class WorkspaceActivity extends Activity {
         currentTool = tool;
         updatePenIcon(tool);
         styleToggle(btnPen, tool == T_PEN);
+        styleToggle((ImageButton) findViewById(R.id.btnSwap), tool == T_ERASER);
         for (int i = 0; i < menuButtons.length; i++) {
             styleStrip(menuButtons[i], MENU_TOOLS[i] == tool);
         }
@@ -1372,7 +1377,7 @@ public class WorkspaceActivity extends Activity {
 
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
-        sidePanel.addItem(R.drawable.ic_t_pen, "Crayon / Gomme", () -> selectTool(currentTool == T_ERASER ? T_PEN : T_ERASER));
+        sidePanel.addItem(R.drawable.ic_t_swap_pe, "Crayon / Gomme", () -> selectTool(currentTool == T_ERASER ? T_PEN : T_ERASER));
         sidePanel.addItem(R.drawable.ic_pencil_nasta, "Crayon physique", () -> showPenDialog());
         sidePanel.addItem(R.drawable.ic_p_auto, "Dessin automatique", () -> findViewById(R.id.menuAuto).performClick());
         sidePanel.addItem(R.drawable.ic_p_color, "ColorAuto", () -> {

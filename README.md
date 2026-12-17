@@ -125,3 +125,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (18/12/2026) : le crayon flottant à gauche (réglage Crayon physique : distance, angle, taille) est caché de l'écran de dessin et d'animation ; il est dans le panneau latéral (›), sous « Crayon / Gomme »
 
 - Fait (18/12/2026) : ouverture plus rapide, la page n'est plus décodée deux fois quand il y a des calques ; miniatures et pelure d'oignon chargées juste après l'affichage de la page
+
+- Fait (18/12/2026) : barre du bas façon ibisPaint (sans la flèche du milieu) : swap Stylo / Gomme avec une nouvelle icône maison (crayon, gomme et flèches d'échange), pinceau, taille, couleur, calques, retour ; le bouton crayon seul est retiré de la barre ; même icône dans le panneau latéral

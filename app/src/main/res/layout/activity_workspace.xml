@@ -456,8 +456,7 @@
 
         <ImageButton
             android:id="@+id/btnSwap"
-            android:visibility="gone"
-            android:alpha="0.65"
+            android:alpha="1"
             style="@style/BtnTool"
             android:layout_width="0dp"
             android:layout_height="32dp"
@@ -467,7 +466,7 @@
             android:contentDescription="Stylo / Gomme"
             android:padding="8dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_t_swap" />
+            android:src="@drawable/ic_t_swap_pe" />
 
         <ImageButton
             android:id="@+id/btnBrush"
@@ -483,6 +482,7 @@
 
         <ImageButton
             android:id="@+id/btnPen"
+            android:visibility="gone"
             android:alpha="0.65"
             style="@style/BtnTool"
             android:layout_width="0dp"
