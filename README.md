@@ -121,3 +121,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (18/12/2026) : import ibisPaint via PSD (8 bits RGB, calques bruts ou RLE) dans l'écran du + : nom, visibilité, opacité, modes Multiplier/Écran/Superposition/Obscurcir/Éclaircir/Addition ; groupes aplatis, calques texte non gérés ; le .ipv reste illisible
 
 - Fait (18/12/2026) : panneau latéral, le crayon remplace la gomme (même bouton crayon / gomme), ColorAuto avec sa propre icône, bouton Retour du panneau supprimé (doublon de la flèche du bas) ; galerie, un seul appui ouvre directement le projet (dessin ou animation)
+
+- Fait (18/12/2026) : le crayon flottant à gauche (réglage Crayon physique : distance, angle, taille) est caché de l'écran de dessin et d'animation ; il est dans le panneau latéral (›), sous « Crayon / Gomme »
