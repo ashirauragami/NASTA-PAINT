@@ -3,57 +3,71 @@ package com.virtixstudio.nastapaint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
-import android.widget.Button;
+import android.os.Build;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-/** Import / export des projets modifiables : fichier .nasta = zip du dossier projet. */
-public class NastaArchive {
-    static final int REQ_EXP = 73, REQ_IMP = 74;
-    static final String MARK = "nasta.json";
-    static Project pending;
+import javax.crypto.Cipher;
+import javax.crypto.CipherInputStream;
+import javax.crypto.CipherOutputStream;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 
-    static void addButtons(Activity a, LinearLayout root, float d) {
-        root.addView(btn(a, "Exporter un projet (.nasta)", d, () -> chooseProject(a)));
-        root.addView(btn(a, "Importer un projet (.nasta)", d, () -> {
+/** Formats fermés Virtix Studio : NPF (précis, tout le projet) et NVP (léger, pages WebP). */
+public class NastaArchive {
+    static final int REQ_EXP = 7301, REQ_IMP = 7302;
+    private static final byte[] MAGIC_NPF = {'N', 'P', 'F', 1};
+    private static final byte[] MAGIC_NVP = {'N', 'V', 'P', 1};
+    private static Project pending;
+    private static boolean pendingLight;
+
+    static void addRows(Activity a, LinearLayout list, int color) {
+        row(a, list, color, "Importer un projet (.npf / .nvp)  ›", () -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("*/*");
             a.startActivityForResult(i, REQ_IMP);
-        }));
+        });
+        row(a, list, color, "Exporter en NPF (précis)  ›", () -> chooseProject(a, false));
+        row(a, list, color, "Exporter en NVP (léger)  ›", () -> chooseProject(a, true));
     }
 
-    private static Button btn(Activity a, String s, float d, Runnable r) {
-        Button bt = new Button(a);
-        bt.setText(s);
-        bt.setTextColor(Color.WHITE);
-        bt.setBackgroundColor(0xFF1C1C1C);
-        bt.setOnClickListener(v -> r.run());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, (int) (56 * d));
-        lp.topMargin = (int) (16 * d);
-        bt.setLayoutParams(lp);
-        return bt;
+    private static void row(Activity a, LinearLayout list, int color, String s, Runnable r) {
+        TextView t = new TextView(a);
+        t.setText(s);
+        t.setTextSize(16);
+        t.setTextColor(color);
+        int p = (int) (14 * a.getResources().getDisplayMetrics().density);
+        t.setPadding(0, p, 0, p);
+        t.setOnClickListener(v -> r.run());
+        list.addView(t);
     }
 
-    private static void chooseProject(Activity a) {
+    private static void chooseProject(Activity a, boolean light) {
         List<Project> list = new ProjectStore(a).list();
         if (list.isEmpty()) {
             Toast.makeText(a, "Aucun projet", Toast.LENGTH_SHORT).show();
@@ -66,10 +80,12 @@ public class NastaArchive {
         new AlertDialog.Builder(a).setTitle("Exporter quel projet ?")
                 .setItems(names, (dlg, w) -> {
                     pending = list.get(w);
+                    pendingLight = light;
                     Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                     i.addCategory(Intent.CATEGORY_OPENABLE);
                     i.setType("application/octet-stream");
-                    i.putExtra(Intent.EXTRA_TITLE, ProjectStore.sanitize(pending.title) + ".nasta");
+                    i.putExtra(Intent.EXTRA_TITLE,
+                            ProjectStore.sanitize(pending.title) + (light ? ".nvp" : ".npf"));
                     a.startActivityForResult(i, REQ_EXP);
                 }).show();
     }
@@ -84,11 +100,14 @@ public class NastaArchive {
         }
         Uri u = data.getData();
         Project p = pending;
+        boolean light = pendingLight;
+        Toast.makeText(a, req == REQ_EXP ? "Export en cours…" : "Import en cours…",
+                Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             String msg;
             try {
                 if (req == REQ_EXP) {
-                    exportTo(a, p, a.getContentResolver().openOutputStream(u));
+                    exportTo(a, p, light, a.getContentResolver().openOutputStream(u));
                     msg = "Export terminé";
                 } else {
                     Project q = importFrom(a, a.getContentResolver().openInputStream(u));
@@ -103,56 +122,102 @@ public class NastaArchive {
         return true;
     }
 
-    static void exportTo(Activity a, Project p, OutputStream out) throws IOException {
+    private static SecretKeySpec key() throws Exception {
+        byte[] k = MessageDigest.getInstance("SHA-256")
+                .digest("VirtixStudio|NASTA|npf-nvp-v1".getBytes("UTF-8"));
+        return new SecretKeySpec(k, 0, 16, "AES");
+    }
+
+    static void exportTo(Activity a, Project p, boolean light, OutputStream out) throws Exception {
         if (p == null || out == null) {
             throw new IOException("projet introuvable");
         }
         File dir = new ProjectStore(a).projectDir(p);
-        try (ZipOutputStream z = new ZipOutputStream(new BufferedOutputStream(out))) {
-            z.putNextEntry(new ZipEntry(MARK));
-            z.write("{\"format\":\"NF\",\"version\":1}".getBytes("UTF-8"));
-            z.closeEntry();
-            addDir(z, dir, "");
+        byte[] iv = new byte[16];
+        new SecureRandom().nextBytes(iv);
+        Cipher c = Cipher.getInstance("AES/CTR/NoPadding");
+        c.init(Cipher.ENCRYPT_MODE, key(), new IvParameterSpec(iv));
+        BufferedOutputStream bo = new BufferedOutputStream(out);
+        bo.write(light ? MAGIC_NVP : MAGIC_NPF);
+        bo.write(iv);
+        try (ZipOutputStream z = new ZipOutputStream(new CipherOutputStream(bo, c))) {
+            addDir(z, dir, "", light);
         }
     }
 
-    private static void addDir(ZipOutputStream z, File dir, String prefix) throws IOException {
+    private static void addDir(ZipOutputStream z, File dir, String prefix, boolean light)
+            throws IOException {
         File[] fs = dir.listFiles();
         if (fs == null) {
             return;
         }
         byte[] buf = new byte[65536];
         for (File f : fs) {
+            String n = f.getName();
             if (f.isDirectory()) {
-                addDir(z, f, prefix + f.getName() + "/");
+                if (!light) {
+                    addDir(z, f, prefix + n + "/", false);
+                }
                 continue;
             }
-            z.putNextEntry(new ZipEntry(prefix + f.getName()));
+            if (light) {
+                boolean page = n.matches("page_\\d{4}\\.png");
+                if (!page && !n.equals("project.json")) {
+                    continue;
+                }
+                if (page) {
+                    Bitmap b = BitmapFactory.decodeFile(f.getPath());
+                    if (b == null) {
+                        continue;
+                    }
+                    ByteArrayOutputStream bs = new ByteArrayOutputStream();
+                    b.compress(Build.VERSION.SDK_INT >= 30
+                            ? Bitmap.CompressFormat.WEBP_LOSSY
+                            : Bitmap.CompressFormat.WEBP, 80, bs);
+                    b.recycle();
+                    z.putNextEntry(new ZipEntry(prefix + n + ".w"));
+                    z.write(bs.toByteArray());
+                    z.closeEntry();
+                    continue;
+                }
+            }
+            z.putNextEntry(new ZipEntry(prefix + n));
             try (FileInputStream in = new FileInputStream(f)) {
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    z.write(buf, 0, n);
+                int k;
+                while ((k = in.read(buf)) > 0) {
+                    z.write(buf, 0, k);
                 }
             }
             z.closeEntry();
         }
     }
 
-    static Project importFrom(Activity a, InputStream in) throws Exception {
-        if (in == null) {
+    static Project importFrom(Activity a, InputStream raw) throws Exception {
+        if (raw == null) {
             throw new IOException("fichier illisible");
         }
+        DataInputStream din = new DataInputStream(new BufferedInputStream(raw));
+        byte[] head = new byte[4];
+        din.readFully(head);
+        if (!Arrays.equals(head, MAGIC_NPF) && !Arrays.equals(head, MAGIC_NVP)) {
+            throw new IOException("fichier non reconnu");
+        }
+        byte[] iv = new byte[16];
+        din.readFully(iv);
+        Cipher c = Cipher.getInstance("AES/CTR/NoPadding");
+        c.init(Cipher.DECRYPT_MODE, key(), new IvParameterSpec(iv));
         File tmp = new File(a.getFilesDir(), "import_tmp");
         deleteRec(tmp);
         tmp.mkdirs();
         String base = tmp.getCanonicalPath() + File.separator;
         byte[] buf = new byte[65536];
-        try (ZipInputStream z = new ZipInputStream(in)) {
+        try (ZipInputStream z = new ZipInputStream(new CipherInputStream(din, c))) {
             ZipEntry e;
             while ((e = z.getNextEntry()) != null) {
                 String name = e.getName().replace('\\', '/');
-                if (MARK.equals(name)) {
-                    continue;
+                boolean webp = name.endsWith(".w");
+                if (webp) {
+                    name = name.substring(0, name.length() - 2);
                 }
                 File f = new File(tmp, name);
                 if (!f.getCanonicalPath().startsWith(base)) {
@@ -164,13 +229,33 @@ public class NastaArchive {
                     continue;
                 }
                 f.getParentFile().mkdirs();
-                try (FileOutputStream o = new FileOutputStream(f)) {
-                    int n;
-                    while ((n = z.read(buf)) > 0) {
-                        o.write(buf, 0, n);
+                if (webp) {
+                    ByteArrayOutputStream bs = new ByteArrayOutputStream();
+                    int k;
+                    while ((k = z.read(buf)) > 0) {
+                        bs.write(buf, 0, k);
+                    }
+                    byte[] w = bs.toByteArray();
+                    Bitmap bm = BitmapFactory.decodeByteArray(w, 0, w.length);
+                    if (bm == null) {
+                        continue;
+                    }
+                    try (FileOutputStream fo = new FileOutputStream(f)) {
+                        bm.compress(Bitmap.CompressFormat.PNG, 100, fo);
+                    }
+                    bm.recycle();
+                } else {
+                    try (FileOutputStream fo = new FileOutputStream(f)) {
+                        int k;
+                        while ((k = z.read(buf)) > 0) {
+                            fo.write(buf, 0, k);
+                        }
                     }
                 }
             }
+        } catch (Exception ex) {
+            deleteRec(tmp);
+            throw ex;
         }
         File pj = new File(tmp, "project.json");
         if (!pj.exists()) {
@@ -179,9 +264,9 @@ public class NastaArchive {
         }
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
         try (FileInputStream fi = new FileInputStream(pj)) {
-            int n;
-            while ((n = fi.read(buf)) > 0) {
-                bo.write(buf, 0, n);
+            int k;
+            while ((k = fi.read(buf)) > 0) {
+                bo.write(buf, 0, k);
             }
         }
         JSONObject o = new JSONObject(bo.toString("UTF-8"));
@@ -191,9 +276,9 @@ public class NastaArchive {
         typeRoot.mkdirs();
         String b = ProjectStore.sanitize(title);
         String folder = b;
-        int k = 2;
+        int n = 2;
         while (new File(typeRoot, folder).exists()) {
-            folder = b + " " + k++;
+            folder = b + " " + n++;
         }
         if (!tmp.renameTo(new File(typeRoot, folder))) {
             deleteRec(tmp);

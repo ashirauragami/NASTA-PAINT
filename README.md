@@ -55,7 +55,6 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Écran de création unique : ajouter Série et Dossier à la liste de NewCanvasActivity, brancher Animation en direct, supprimer CreateTypeActivity
 - Vérifier le build de la barre du bas de la galerie (globe, +, lecture, trois points, crayon)
 - Galerie : affichage en grand, vue détails façon explorateur (lignes triables, panneau d'informations), grille en option, sans les trois barres en haut à droite
-- Galerie : le filtre NF correspond aux Nasta File (fichiers modifiables)
 - Thème clair et sombre : alpha sur l'accueil seulement, à étendre aux autres écrans
 - Accueil : coller à 100 % à la maquette (police, « Paint 2.0.9v » collé sous « Nasta »)
 - Liens « confidentialité » et « à propos » vides dans links.json
@@ -116,4 +115,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Import vidéo : extraction des images exactes (OPTION_CLOSEST) au lieu des keyframes, fini l'effet diaporama.
 - Import vidéo : décodage MediaCodec d'une traite (FrameFeed), repli image par image si échec.
 
-- Fait (18/12/2026) : import / export des projets modifiables, format .nasta (zip du dossier projet : calques, pages, durées, fps, audio) ; boutons dans l'écran NF ; import protégé contre les chemins piégés, doublon renommé « (import) »
+
+- Fait (18/12/2026) : formats fermés Virtix Studio, NPF (précis : tout le projet, calques, audio) et NVP (léger : pages WebP, sans calques) ; contenu chiffré, en-tête maison ; Importer / Exporter dans l'écran du + ; écran Nasta File supprimé

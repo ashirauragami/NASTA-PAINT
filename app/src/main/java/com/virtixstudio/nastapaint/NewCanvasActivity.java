@@ -50,6 +50,7 @@ public class NewCanvasActivity extends Activity {
             startActivityForResult(pick, 91);
         });
         list.addView(photo);
+        NastaArchive.addRows(this, list, Ui.TEXT);
         link("Manga", MangaModeActivity.class);
         link("Animation", CreateTypeActivity.class);
         head("Illustration");
@@ -75,6 +76,9 @@ public class NewCanvasActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (NastaArchive.onResult(this, request, result, data)) {
+            return;
+        }
         if (request != 91 || result != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
