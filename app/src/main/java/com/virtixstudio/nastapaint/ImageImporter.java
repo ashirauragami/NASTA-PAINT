@@ -36,6 +36,101 @@ public class ImageImporter {
     private FrameLayout overlay;
     private TransformView transformView;
     private String pendingName;
+    private final java.util.List<View> hiddenChrome = new java.util.ArrayList<>();
+
+    private void hideChrome() {
+        restoreChrome();
+        ViewGroup content = (ViewGroup) activity.findViewById(android.R.id.content);
+        View[] keep = {activity.findViewById(R.id.drawingView),
+                activity.findViewById(R.id.btnUndo), activity.findViewById(R.id.btnRedo)};
+        for (int i = 0; i < content.getChildCount(); i++) {
+            View c = content.getChildAt(i);
+            if (c == overlay) {
+                continue;
+            }
+            if (i == 0 && c instanceof ViewGroup) {
+                hideIn((ViewGroup) c, keep);
+            } else {
+                hideOne(c);
+            }
+        }
+    }
+
+    private void hideIn(ViewGroup g, View[] keep) {
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            boolean isKeep = false;
+            for (View k : keep) {
+                if (k == c) {
+                    isKeep = true;
+                }
+            }
+            if (isKeep) {
+                continue;
+            }
+            if (c instanceof ViewGroup && hasKeep(c, keep)) {
+                hideIn((ViewGroup) c, keep);
+            } else {
+                hideOne(c);
+            }
+        }
+    }
+
+    private boolean hasKeep(View c, View[] keep) {
+        for (View k : keep) {
+            View v = k;
+            while (v != null) {
+                if (v == c) {
+                    return true;
+                }
+                android.view.ViewParent vp = v.getParent();
+                v = vp instanceof View ? (View) vp : null;
+            }
+        }
+        return false;
+    }
+
+    private void hideOne(View c) {
+        if (c.getVisibility() == View.VISIBLE) {
+            hiddenChrome.add(c);
+            c.setVisibility(View.INVISIBLE);
+        }
+    }
+
+    private void restoreChrome() {
+        for (View v : hiddenChrome) {
+            v.setVisibility(View.VISIBLE);
+        }
+        hiddenChrome.clear();
+    }
+
+    private FrameLayout makeGrip(FrameLayout root, final View panel, final boolean[] collapsed) {
+        final FrameLayout gh = new FrameLayout(activity);
+        View grip = new View(activity);
+        GradientDrawable gg = new GradientDrawable();
+        gg.setCornerRadius(dp(3));
+        gg.setColor(0xFFBBBBBB);
+        grip.setBackground(gg);
+        gh.addView(grip, new FrameLayout.LayoutParams(dp(56), dp(5), Gravity.CENTER));
+        gh.setBackgroundColor(0xE6000000);
+        final float[] y0 = new float[1];
+        gh.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                y0[0] = e.getRawY();
+            } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                float dy = e.getRawY() - y0[0];
+                collapsed[0] = Math.abs(dy) < dp(14) ? !collapsed[0] : dy > 0;
+                panel.setVisibility(collapsed[0] ? View.GONE : View.VISIBLE);
+            }
+            return true;
+        });
+        FrameLayout.LayoutParams glp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(16), Gravity.BOTTOM);
+        glp.bottomMargin = dp(112);
+        root.addView(gh, glp);
+        return gh;
+    }
+
 
     public ImageImporter(Activity activity, DrawingView drawing) {
         this.activity = activity;
@@ -281,8 +376,9 @@ public class ImageImporter {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         overlay = root;
+        hideChrome();
 
-        final LinearLayout panel = new LinearLayout(activity); panel.setOrientation(LinearLayout.VERTICAL); panel.setBackgroundColor(0xE6000000); panel.setPadding(dp(10), dp(4), dp(10), dp(4)); sbs.clear(); int spw = drawing.importPageW(); int sph = drawing.importPageH(); sliderRow(panel, 0, "Mouvement X", -spw, spw, 0, "px"); sliderRow(panel, 1, "Mouvement Y", -sph, sph, 0, "px"); sliderRow(panel, 2, "Zoom", 10, 500, 100, "%"); sliderRow(panel, 3, "Angle", -180, 180, 0, "°"); LinearLayout orow = new LinearLayout(activity); optRow(orow, 0, "Répéter", false); optRow(orow, 1, "Lissé", true); optRow(orow, 2, "Cadre", true); panel.addView(orow); FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM); plp.bottomMargin = dp(112); root.addView(panel, plp); transformView.onUp = () -> syncSliders();
+        final LinearLayout panel = new LinearLayout(activity); panel.setOrientation(LinearLayout.VERTICAL); panel.setBackgroundColor(0xE6000000); panel.setPadding(dp(10), dp(4), dp(10), dp(4)); sbs.clear(); int spw = drawing.importPageW(); int sph = drawing.importPageH(); sliderRow(panel, 0, "Mouvement X", -spw, spw, 0, "px"); sliderRow(panel, 1, "Mouvement Y", -sph, sph, 0, "px"); sliderRow(panel, 2, "Zoom", 10, 500, 100, "%"); sliderRow(panel, 3, "Angle", -180, 180, 0, "°"); LinearLayout orow = new LinearLayout(activity); optRow(orow, 0, "Répéter", false); optRow(orow, 1, "Lissé", true); optRow(orow, 2, "Cadre", true); panel.addView(orow); FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM); plp.bottomMargin = dp(128); root.addView(panel, plp); final boolean[] collapsed = {false}; final FrameLayout gh = makeGrip(root, panel, collapsed); transformView.onUp = () -> syncSliders();
 
         final Button[] mb = new Button[4];
         final String[] mn = {"Vue", "Perspective", "Étirer", "Maillage"};
@@ -298,7 +394,7 @@ public class ImageImporter {
             mb[i].setTextSize(13f);
             mb[i].setAlpha(i == 0 ? 1f : 0.5f);
             mb[i].setOnClickListener(v -> {
-                transformView.setMode(mi); panel.setVisibility(mi == 0 ? View.VISIBLE : View.GONE);
+                transformView.setMode(mi); panel.setVisibility(mi == 0 && !collapsed[0] ? View.VISIBLE : View.GONE); gh.setVisibility(mi == 0 ? View.VISIBLE : View.GONE);
                 for (int k = 0; k < 4; k++) {
                     mb[k].setAlpha(k == mi ? 1f : 0.5f);
                 }
@@ -313,7 +409,7 @@ public class ImageImporter {
         Button rs = barButton("↺", true);
         rs.setTextSize(13f);
         rs.setOnClickListener(v -> {
-            transformView.resetAll(); panel.setVisibility(View.VISIBLE); syncSliders();
+            transformView.resetAll(); collapsed[0] = false; panel.setVisibility(View.VISIBLE); gh.setVisibility(View.VISIBLE); syncSliders();
             for (int k = 0; k < 4; k++) {
                 mb[k].setAlpha(k == 0 ? 1f : 0.5f);
             }
@@ -358,6 +454,7 @@ public class ImageImporter {
     }
 
     private void close() {
+        restoreChrome();
         if (overlay != null) {
             ViewGroup parent = (ViewGroup) overlay.getParent();
             if (parent != null) {
@@ -759,7 +856,62 @@ public class ImageImporter {
         }
 
         private float[] initMesh() { imageToPage(tmp); float[] v = new float[32]; int k = 0; for (int iy = 0; iy < 4; iy++) { for (int ix = 0; ix < 4; ix++) { v[k++] = bw * ix / 3f; v[k++] = bh * iy / 3f; } } tmp.mapPoints(v); return v; }
-        private void drawMeshMode(Canvas c) { c.save(); c.concat(pageToScreen); c.clipRect(0f, 0f, drawing.importPageW(), drawing.importPageH()); bmpPaint.setAlpha(255); c.drawBitmapMesh(bmp, 3, 3, mp, 0, null, 0, bmpPaint); c.restore(); float[] s = mp.clone(); pageToScreen.mapPoints(s); for (int iy = 0; iy < 4; iy++) { for (int ix = 0; ix < 3; ix++) { int a = iy * 4 + ix; c.drawLine(s[2*a], s[2*a+1], s[2*a+2], s[2*a+3], linePaint); } } for (int ix = 0; ix < 4; ix++) { for (int iy = 0; iy < 3; iy++) { int a = iy * 4 + ix; c.drawLine(s[2*a], s[2*a+1], s[2*a+8], s[2*a+9], linePaint); } } float hr = 9f * density; for (int i = 0; i < 16; i++) { drawHandle(c, s[2*i], s[2*i+1], hr); } }
+        private float[] fineMesh(float[] cp, int n) {
+            float[] v = new float[(n + 1) * (n + 1) * 2];
+            float[] wu = new float[4];
+            float[] wv = new float[4];
+            int k = 0;
+            for (int iy = 0; iy <= n; iy++) {
+                lagr(iy / (float) n, wv);
+                for (int ix = 0; ix <= n; ix++) {
+                    lagr(ix / (float) n, wu);
+                    float x = 0f, y = 0f;
+                    for (int j = 0; j < 4; j++) {
+                        for (int i = 0; i < 4; i++) {
+                            float w = wu[i] * wv[j];
+                            x += w * cp[2 * (j * 4 + i)];
+                            y += w * cp[2 * (j * 4 + i) + 1];
+                        }
+                    }
+                    v[k++] = x;
+                    v[k++] = y;
+                }
+            }
+            return v;
+        }
+
+        private static void lagr(float t, float[] w) {
+            float[] nd = {0f, 1f / 3f, 2f / 3f, 1f};
+            for (int i = 0; i < 4; i++) {
+                float r = 1f;
+                for (int j = 0; j < 4; j++) {
+                    if (j != i) {
+                        r *= (t - nd[j]) / (nd[i] - nd[j]);
+                    }
+                }
+                w[i] = r;
+            }
+        }
+
+        private void drawCurves(Canvas c) {
+            int n = 24;
+            float[] fm = fineMesh(mp, n);
+            pageToScreen.mapPoints(fm);
+            for (int r = 0; r <= 3; r++) {
+                for (int i = 0; i < n; i++) {
+                    int a = (r * 8 * (n + 1) + i) * 2;
+                    c.drawLine(fm[a], fm[a + 1], fm[a + 2], fm[a + 3], linePaint);
+                }
+            }
+            for (int q = 0; q <= 3; q++) {
+                for (int i = 0; i < n; i++) {
+                    int a = (i * (n + 1) + q * 8) * 2;
+                    int b = ((i + 1) * (n + 1) + q * 8) * 2;
+                    c.drawLine(fm[a], fm[a + 1], fm[b], fm[b + 1], linePaint);
+                }
+            }
+        }
+        private void drawMeshMode(Canvas c) { c.save(); c.concat(pageToScreen); c.clipRect(0f, 0f, drawing.importPageW(), drawing.importPageH()); bmpPaint.setAlpha(255); c.drawBitmapMesh(bmp, 24, 24, fineMesh(mp, 24), 0, null, 0, bmpPaint); c.restore(); float[] s = mp.clone(); pageToScreen.mapPoints(s); for (int iy = 0; iy < 4; iy++) { for (int ix = 0; ix < 3; ix++) { int a = iy * 4 + ix;  } } for (int ix = 0; ix < 4; ix++) { for (int iy = 0; iy < 3; iy++) { int a = iy * 4 + ix;  } } drawCurves(c); float hr = 9f * density; for (int i = 0; i < 16; i++) { drawHandle(c, s[2*i], s[2*i+1], hr); } }
         private boolean touchMesh(MotionEvent e) { float x = e.getX(); float y = e.getY(); int a = e.getActionMasked(); if (a == MotionEvent.ACTION_DOWN) { updateMatrices(); float[] s = mp.clone(); pageToScreen.mapPoints(s); float best = 28f * density; dragM = -1; for (int i = 0; i < 16; i++) { float d = dist(x, y, s[2*i], s[2*i+1]); if (d <= best) { best = d; dragM = i; } } return true; } if (a == MotionEvent.ACTION_MOVE && dragM >= 0) { one[0] = x; one[1] = y; screenToPage.mapPoints(one); mp[2*dragM] = one[0]; mp[2*dragM+1] = one[1]; invalidate(); return true; } if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) { dragM = -1; } return true; }
 
         private Matrix quadMatrix() {
@@ -963,7 +1115,7 @@ public class ImageImporter {
             int pw = drawing.importPageW();
             int ph = drawing.importPageH();
             Bitmap out = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
-            if (mp != null) { bmpPaint.setAlpha(255); new Canvas(out).drawBitmapMesh(bmp, 3, 3, mp, 0, null, 0, bmpPaint); return out; }
+            if (mp != null) { bmpPaint.setAlpha(255); new Canvas(out).drawBitmapMesh(bmp, 24, 24, fineMesh(mp, 24), 0, null, 0, bmpPaint); return out; }
             if (pq != null) { new Canvas(out).drawBitmap(bmp, quadMatrix(), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG)); return out; }
 
             // Réduction par paliers pour garder une image nette quand on la rétrécit
