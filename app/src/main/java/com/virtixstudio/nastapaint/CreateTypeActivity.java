@@ -139,7 +139,7 @@ public class CreateTypeActivity extends Activity {
         }
         Project p;
         try {
-            p = ExampleAnimation.create(store, title, kind);
+            p = ExampleAnimation.create(store, title, kind, getAssets());
         } catch (IOException e) {
             Toast.makeText(this, "Création de l'exemple impossible", Toast.LENGTH_LONG).show();
             return;

@@ -21,14 +21,24 @@ final class ExampleAnimation {
     private ExampleAnimation() {
     }
 
-    static Project create(ProjectStore store, String title, int kind) throws IOException {
+    static Project create(ProjectStore store, String title, int kind, android.content.res.AssetManager am) throws IOException {
         AnimationFormat f = AnimationFormat.defaultFormat();
         int n = FRAMES[kind];
         Project p = store.create(Project.TYPE_ANIMATION, title, n, f.width, f.height, f.label);
         for (int i = 0; i < n; i++) {
             Bitmap b = Bitmap.createBitmap(f.width, f.height, Bitmap.Config.ARGB_8888);
             try {
-                draw(new Canvas(b), kind, f.width, f.height, i, n);
+                Canvas c = new Canvas(b);
+                try (java.io.InputStream in = am.open("anim/" + kind + "/" + (i < 10 ? "0" : "") + i + ".png")) {
+                    Bitmap img = android.graphics.BitmapFactory.decodeStream(in);
+                    float z = Math.min(f.width / (float) img.getWidth(), f.height / (float) img.getHeight());
+                    float x = (f.width - img.getWidth() * z) / 2f, y = (f.height - img.getHeight() * z) / 2f;
+                    c.drawColor(0xFF000000);
+                    c.drawBitmap(img, null, new android.graphics.RectF(x, y, f.width - x, f.height - y), new Paint(Paint.FILTER_BITMAP_FLAG));
+                    img.recycle();
+                } catch (IOException e) {
+                    draw(c, kind, f.width, f.height, i, n);
+                }
                 store.writePage(p, i, b);
             } finally {
                 b.recycle();
