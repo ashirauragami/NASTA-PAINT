@@ -38,6 +38,7 @@ cat >> README.md <<'EOF'
 - Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
 - Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
 - Visionneuse : rotation à deux doigts façon ibis, double tap remet à plat
+- Filigrane : plus de capsule ni de trame diagonale, logo et nom plus petits avec ombre légère
 - Accueil : copyright dynamique, 2024 - année en cours
 - Accueil : fond blanc et titre Nasta, selon la maquette
 - Réglages : suggestion de fonctionnalité par mail (virtixstudio@gmail.com)
