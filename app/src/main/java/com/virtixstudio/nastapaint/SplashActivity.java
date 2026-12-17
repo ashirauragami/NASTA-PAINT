@@ -38,6 +38,17 @@ public class SplashActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        final android.content.Context app = getApplicationContext();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try {
+                String s = android.util.Log.getStackTraceString(e);
+                ((android.content.ClipboardManager) app.getSystemService(android.content.Context.CLIPBOARD_SERVICE))
+                        .setPrimaryClip(android.content.ClipData.newPlainText("crash", s.substring(0, Math.min(3000, s.length()))));
+            } catch (Throwable x) {
+            }
+            if (prev != null) prev.uncaughtException(t, e);
+        });
         density = getResources().getDisplayMetrics().density;
         Links.refresh(this);
         root = new FrameLayout(this);
