@@ -768,6 +768,23 @@ public class WorkspaceActivity extends Activity {
     // ------------------------------------------------------------------
 
     private boolean loadPage(int index) {
+        ProjectStore.LayerSet set = null;
+        try {
+            set = store.readLayers(project, index, project.width, project.height);
+        } catch (IOException ignored) {
+        }
+        if (set != null) {
+            drawingView.setPageLayers(set.layers, set.selected, project.width, project.height, index);
+        } else {
+            Bitmap bmp;
+            try {
+                bmp = store.readPage(project, index);
+            } catch (IOException e) {
+                Toast.makeText(this, R.string.err_load, Toast.LENGTH_LONG).show();
+                return false;
+            }
+            drawingView.setPage(bmp, project.width, project.height, index);
+        }
         currentPage = index;
         updatePageUi();
         handler.post(() -> FrameStrip.refresh(this, project, store, index));
