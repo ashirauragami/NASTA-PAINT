@@ -115,3 +115,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Dessin automatique : zoom/rotation/déplacement de la vue autorisés ; import d'image : rotation de la page à deux doigts hors de l'image.
 - Import vidéo : extraction des images exactes (OPTION_CLOSEST) au lieu des keyframes, fini l'effet diaporama.
 - Import vidéo : décodage MediaCodec d'une traite (FrameFeed), repli image par image si échec.
+
+- Fait (18/12/2026) : import / export des projets modifiables, format .nasta (zip du dossier projet : calques, pages, durées, fps, audio) ; boutons dans l'écran NF ; import protégé contre les chemins piégés, doublon renommé « (import) »

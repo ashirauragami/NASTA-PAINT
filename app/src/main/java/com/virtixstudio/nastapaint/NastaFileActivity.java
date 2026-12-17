@@ -41,6 +41,7 @@ public class NastaFileActivity extends Activity {
         }, d));
         root.addView(btn("Capture caméra", v ->
                 startActivityForResult(new Intent(MediaStore.ACTION_VIDEO_CAPTURE), REQ_CAM), d));
+        NastaArchive.addButtons(this, root, d);
         setContentView(root);
     }
 
@@ -60,6 +61,9 @@ public class NastaFileActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (NastaArchive.onResult(this, req, res, data)) {
+            return;
+        }
         if ((req != REQ_PICK && req != REQ_CAM) || res != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
