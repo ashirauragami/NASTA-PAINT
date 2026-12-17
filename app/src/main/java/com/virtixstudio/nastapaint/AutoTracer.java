@@ -33,7 +33,7 @@ final class AutoTracer {
     static float[] trace(Bitmap src, int pageW, int pageH) {
         int sw = src.getWidth();
         int sh = src.getHeight();
-        float s = Math.min(1f, (detail == 2 ? 1400 : detail == 1 ? 1100 : MAX_SIDE) / (float) Math.max(sw, sh));
+        float s = Math.min(1f, (detail == 2 ? 2000 : detail == 1 ? 1100 : MAX_SIDE) / (float) Math.max(sw, sh));
         int w = Math.max(8, Math.round(sw * s));
         int h = Math.max(8, Math.round(sh * s));
         Bitmap small = (w == sw && h == sh) ? src : Bitmap.createScaledBitmap(src, w, h, true);
@@ -48,7 +48,7 @@ final class AutoTracer {
     static java.util.ArrayList<ColorPass.Part> fills(Bitmap src, int pageW, int pageH, int k) {
         int sw = src.getWidth();
         int sh = src.getHeight();
-        float s = Math.min(1f, FILL_SIDE / (float) Math.max(sw, sh));
+        float s = Math.min(1f, (detail == 2 ? 2400 : FILL_SIDE) / (float) Math.max(sw, sh));
         int w = Math.max(8, Math.round(sw * s));
         int h = Math.max(8, Math.round(sh * s));
         Bitmap small = (w == sw && h == sh) ? src : Bitmap.createScaledBitmap(src, w, h, true);
@@ -142,8 +142,8 @@ final class AutoTracer {
         Arrays.sort(vals);
         float p90 = vals[Math.min(vals.length - 1, (int) (vals.length * 0.90f))];
         float maxMag = vals[vals.length - 1];
-        float hi = Math.max(detail == 2 ? 40f : detail == 1 ? 60f : 90f, Math.min(p90, 0.5f * maxMag));
-        float lo = Math.max(detail == 2 ? 14f : detail == 1 ? 22f : 35f, hi * 0.4f);
+        float hi = Math.max(detail == 2 ? 32f : detail == 1 ? 60f : 90f, Math.min(p90, 0.5f * maxMag));
+        float lo = Math.max(detail == 2 ? 11f : detail == 1 ? 22f : 35f, hi * 0.4f);
 
         // 6. Hystérésis
         boolean[] edge = new boolean[total];
@@ -199,7 +199,7 @@ final class AutoTracer {
             walk(i, edge, used, w, h, fwd);
             walk(i, edge, used, w, h, back);
             int len = fwd.size + back.size;
-            if (len < (detail == 2 ? 3 : detail == 1 ? 6 : MIN_LEN)) {
+            if (len < (detail == 2 ? 2 : detail == 1 ? 6 : MIN_LEN)) {
                 continue;
             }
 
@@ -230,7 +230,7 @@ final class AutoTracer {
                 pts[2 * j + 1] = idx / w + 0.5f + oy;
             }
             float strength = cnt > 0 ? sum / cnt : 0f;
-            if (strength < hi && len < (detail == 2 ? 6 : detail == 1 ? 12 : 20)) {
+            if (strength < hi && len < (detail == 2 ? 3 : detail == 1 ? 12 : 20)) {
                 continue;
             }
 

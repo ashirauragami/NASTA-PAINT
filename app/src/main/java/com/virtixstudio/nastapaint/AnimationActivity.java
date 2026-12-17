@@ -73,8 +73,9 @@ public class AnimationActivity extends Activity {
         root.addView(header);
 
         view = new AnimationView(this);
-        root.addView(view, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        android.widget.FrameLayout scene = new android.widget.FrameLayout(this);
+        scene.addView(view, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        root.addView(scene, new LinearLayout.LayoutParams(-1, 0, 1f));
         view.setListener(i -> {
             updateInfo();
             if (!view.isPlaying()) {
@@ -119,12 +120,13 @@ public class AnimationActivity extends Activity {
 
         LinearLayout strip = new LinearLayout(this);
         strip.setOrientation(LinearLayout.VERTICAL);
-        strip.setBackgroundColor(0x99000000);
+        strip.setBackgroundColor(0x55000000);
         strip.addView(info);
+        strip.addView(thumbScroll, new LinearLayout.LayoutParams(-1, (int) (76 * d)));
+        scene.addView(strip, new android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM));
         LinearLayout line = new LinearLayout(this);
-        line.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        line.setPadding((int) (6 * d), (int) (4 * d), (int) (6 * d), (int) (8 * d));
-        line.addView(thumbScroll, new LinearLayout.LayoutParams(0, (int) (76 * d), 1f));
+        line.setGravity(android.view.Gravity.CENTER);
+        line.setPadding(0, (int) (6 * d), 0, (int) (6 * d));
         View[] bs = {
                 ib(R.drawable.ic_art_edit, false, v -> draw()),
                 ib(R.drawable.ic_add, true, v -> addFrame()),
@@ -133,12 +135,11 @@ public class AnimationActivity extends Activity {
         };
         for (View bv : bs) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (44 * d), (int) (44 * d));
-            lp.leftMargin = (int) (6 * d);
+            lp.leftMargin = (int) (14 * d);
+            lp.rightMargin = (int) (14 * d);
             line.addView(bv, lp);
         }
-        strip.addView(line);
-        root.addView(strip, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(line, new LinearLayout.LayoutParams(-1, -2));
 
         setContentView(root);
     }

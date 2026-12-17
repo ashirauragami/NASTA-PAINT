@@ -693,6 +693,20 @@ public class WorkspaceActivity extends Activity {
         });
         ((android.view.ViewGroup) ref.getParent()).addView(pen);
         wrapLabel(pen, "Crayon");
+        ImageButton trame = new ImageButton(this);
+        trame.setImageResource(R.drawable.ic_p_trame);
+        trame.setContentDescription("Trame");
+        trame.setLayoutParams(ref.getLayoutParams());
+        trame.setScaleType(ref.getScaleType());
+        trame.setPadding(ref.getPaddingLeft(), ref.getPaddingTop(), ref.getPaddingRight(), ref.getPaddingBottom());
+        styleStrip(trame, false);
+        trame.setOnClickListener(v -> {
+            toolMenu.setVisibility(View.GONE);
+            ExtraTools.disarmTrame(drawingView);
+            ExtraTools.showTrame(this, drawingView);
+        });
+        ((android.view.ViewGroup) ref.getParent()).addView(trame);
+        wrapLabel(trame, "Trame");
     }
 
     private void styleToggle(ImageButton b, boolean on) {

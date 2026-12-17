@@ -126,7 +126,7 @@ final class ColorPass {
                 exact[bin] = p;
             }
         }
-        int minCount = Math.max(1, ns / 5000);
+        int minCount = Math.max(1, ns / (AutoTracer.detail == 2 ? 20000 : 5000));
         float[] d = new float[32768];
         Arrays.fill(d, Float.MAX_VALUE);
         int[] pal = new int[k];
