@@ -35,6 +35,7 @@ cat >> README.md <<'EOF'
 
 ## Journal des changements
 
+- Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
 - Visionneuse : rotation à deux doigts façon ibis, double tap remet à plat
 - Accueil : copyright dynamique, 2024 - année en cours
 - Accueil : fond blanc et titre Nasta, selon la maquette
@@ -47,6 +48,7 @@ cat >> README.md <<'EOF'
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
 
+- Écran de création unique : animation, illustration, manga, série, dossier (fusion de NewCanvasActivity et CreateTypeActivity)
 - Vérifier le build de la barre du bas de la galerie (globe, +, lecture, trois points, crayon)
 - Galerie : affichage en grand, vue détails façon explorateur (lignes triables, panneau d'informations), grille en option, sans les trois barres en haut à droite
 - Galerie : le filtre NF correspond aux Nasta File (fichiers modifiables)
