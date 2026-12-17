@@ -129,3 +129,13 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (18/12/2026) : barre du bas façon ibisPaint (sans la flèche du milieu) : swap Stylo / Gomme avec une nouvelle icône maison (crayon, gomme et flèches d'échange), pinceau, taille, couleur, calques, retour ; le bouton crayon seul est retiré de la barre ; même icône dans le panneau latéral
 
 - Fait (18/12/2026) : import d'image façon ibisPaint : maillage lissé (courbe cubique par les 16 points, grille 24x24, aperçu et rendu identiques), le reste de l'interface est masqué pendant l'import (seuls la page, annuler/rétablir et le panneau restent), poignée pour replier les curseurs
+
+## Télécharger l'APK (Termux)
+
+```bash
+cd ~/nasta-paint
+ID=$(gh run list --status success -L 1 --json databaseId -q '.[0].databaseId')
+rm -f /sdcard/Download/NASTA-PAINT/app-debug.apk
+gh run download "$ID" -n NASTA-PAINT-APK -D /sdcard/Download/NASTA-PAINT
+ls -l /sdcard/Download/NASTA-PAINT
+```
