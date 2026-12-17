@@ -123,3 +123,5 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 - Fait (18/12/2026) : panneau latéral, le crayon remplace la gomme (même bouton crayon / gomme), ColorAuto avec sa propre icône, bouton Retour du panneau supprimé (doublon de la flèche du bas) ; galerie, un seul appui ouvre directement le projet (dessin ou animation)
 
 - Fait (18/12/2026) : le crayon flottant à gauche (réglage Crayon physique : distance, angle, taille) est caché de l'écran de dessin et d'animation ; il est dans le panneau latéral (›), sous « Crayon / Gomme »
+
+- Fait (18/12/2026) : ouverture plus rapide, la page n'est plus décodée deux fois quand il y a des calques ; miniatures et pelure d'oignon chargées juste après l'affichage de la page
