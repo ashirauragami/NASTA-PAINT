@@ -29,6 +29,64 @@ public class BrushLibrary {
         return o;
     }
 
+    private static final String[] XSHAPES = {"Tourbillon", "Poisson", "Pluie", "Hachure", "Hachure croisée",
+            "Feuille pointue", "Goutte", "Flocon", "Vague", "Étincelle", "Bulle", "Herbe", "Nuage", "Lune",
+            "Oiseau", "Plume", "Écaille", "Points", "Zigzag", "Fourrure", "Érable", "Pétale"};
+    private static final String[] XVARS = {"Ligne", "Dense", "Éparpillé", "Aléatoire", "Petit", "Grand",
+            "Doux", "Pâle"};
+
+    private static Brush ext(String name, int shape, float scale, float spacing, float scatter,
+                             float jitter, boolean rand, boolean follow, float opacity, float hardness) {
+        Brush b = new Brush(name, shape);
+        b.sizeScale = scale; b.spacing = spacing; b.scatter = scatter; b.sizeJitter = jitter;
+        b.randomAngle = rand; b.followStroke = follow; b.opacity = opacity; b.hardness = hardness;
+        return b;
+    }
+
+    /** 200 pinceaux ajoutés à la fin : 22 formes x 8 variantes + 24 pinceaux spéciaux. */
+    private static void addExtra(List<Brush> l) {
+        for (int s = 0; s < XSHAPES.length; s++) {
+            int sh = 12 + s;
+            for (int v = 0; v < XVARS.length; v++) {
+                String n = XSHAPES[s] + " " + XVARS[v];
+                switch (v) {
+                    case 0: l.add(ext(n, sh, 1f, 0.55f, 0f, 0f, false, true, 1f, 1f)); break;
+                    case 1: l.add(ext(n, sh, 1f, 0.25f, 0f, 0f, false, true, 1f, 1f)); break;
+                    case 2: l.add(ext(n, sh, 1f, 0.5f, 0.9f, 0.5f, true, false, 1f, 1f)); break;
+                    case 3: l.add(ext(n, sh, 1f, 0.6f, 0f, 0.6f, true, false, 1f, 1f)); break;
+                    case 4: l.add(ext(n, sh, 0.5f, 0.4f, 0f, 0f, false, true, 1f, 1f)); break;
+                    case 5: l.add(ext(n, sh, 1.8f, 0.8f, 0f, 0f, true, false, 1f, 1f)); break;
+                    case 6: l.add(ext(n, sh, 1f, 0.4f, 0f, 0f, false, true, 0.6f, 0.3f)); break;
+                    default: l.add(ext(n, sh, 1f, 0.45f, 0f, 0f, true, false, 0.35f, 1f)); break;
+                }
+            }
+        }
+        l.add(ext("Hachures fines", Brush.HATCH, 0.6f, 0.5f, 0f, 0f, false, false, 1f, 1f));
+        l.add(ext("Hachures serrées", Brush.HATCH, 0.8f, 0.22f, 0f, 0f, false, false, 1f, 1f));
+        l.add(ext("Hachures croisées", Brush.CROSSHATCH, 0.9f, 0.35f, 0f, 0f, false, false, 1f, 1f));
+        l.add(ext("Hachures diagonales", Brush.HATCH, 1.4f, 0.9f, 0f, 0f, false, false, 1f, 1f));
+        l.add(ext("Hachures courbes", Brush.WAVE, 1f, 0.6f, 0f, 0f, false, true, 1f, 1f));
+        l.add(ext("Hachures manga", Brush.HATCH, 1.1f, 0.3f, 0.15f, 0f, false, false, 0.85f, 1f));
+        l.add(ext("Hachures aléatoires", Brush.HATCH, 1f, 0.35f, 0f, 0.4f, true, false, 1f, 1f));
+        l.add(ext("Hachures crayon", Brush.HATCH, 0.9f, 0.25f, 0f, 0f, false, false, 0.5f, 0.8f));
+        l.add(ext("Tourbillon vent", Brush.SWIRL, 1.5f, 0.7f, 0f, 0f, false, true, 1f, 1f));
+        l.add(ext("Tourbillon géant", Brush.SWIRL, 3f, 1.1f, 0f, 0f, true, false, 1f, 1f));
+        l.add(ext("Pluie fine", Brush.RAIN, 1.2f, 0.35f, 1f, 0.4f, false, false, 0.7f, 1f));
+        l.add(ext("Pluie forte", Brush.RAIN, 1.8f, 0.18f, 1.1f, 0f, false, false, 0.8f, 1f));
+        l.add(ext("Averse diagonale", Brush.RAIN, 2.2f, 0.25f, 1.2f, 0.3f, false, false, 0.9f, 1f));
+        l.add(ext("Feuilles tombantes", Brush.LEAF2, 1.4f, 0.6f, 0.7f, 0.5f, true, false, 1f, 1f));
+        l.add(ext("Pluie de feuilles", Brush.MAPLE, 1.2f, 0.45f, 1f, 0.5f, true, false, 1f, 1f));
+        l.add(ext("Feuillage dense", Brush.LEAF2, 1f, 0.2f, 0.5f, 0.4f, true, false, 1f, 1f));
+        l.add(ext("Banc de poissons", Brush.FISH, 1f, 0.7f, 0.6f, 0.3f, false, true, 1f, 1f));
+        l.add(ext("Poissons dispersés", Brush.FISH, 1.6f, 1f, 1f, 0.5f, true, false, 1f, 1f));
+        l.add(ext("Neige qui tombe", Brush.SNOW, 0.9f, 0.5f, 1f, 0.6f, true, false, 1f, 1f));
+        l.add(ext("Herbe", Brush.GRASS, 1.4f, 0.3f, 0.4f, 0.4f, false, false, 1f, 1f));
+        l.add(ext("Nuages", Brush.CLOUD, 2.4f, 0.6f, 0f, 0.3f, false, false, 0.8f, 1f));
+        l.add(ext("Bulles", Brush.BUBBLE, 1.2f, 0.55f, 0.8f, 0.6f, false, false, 0.8f, 1f));
+        l.add(ext("Étincelles", Brush.SPARK, 1.1f, 0.35f, 1f, 0.6f, true, false, 1f, 1f));
+        l.add(ext("Fourrure", Brush.FUR, 1.2f, 0.2f, 0.5f, 0.3f, false, true, 1f, 1f));
+    }
+
     public static List<Brush> all() {
         if (cache != null) return cache;
         List<Brush> l = new ArrayList<>();
@@ -79,6 +137,7 @@ public class BrushLibrary {
         b = pen("Lavis", 2.0f, 0.04f, 0f, 0f, 1f); b.hardness = 0.05f; b.opacity = 0.2f; l.add(b);
         b = pen("Stylo gel", 0.35f, 0.03f, 1f, 2f, 0.4f); l.add(b);
         b = pen("Poussière", 2.5f, 0.3f, 0f, 0f, 1f); b.scatter = 1f; b.opacity = 0.5f; l.add(b);
+        addExtra(l);
         cache = l;
         return l;
     }
