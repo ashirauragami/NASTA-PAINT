@@ -1337,6 +1337,38 @@ public class WorkspaceActivity extends Activity {
 
     private SidePanel sidePanel;
 
+    private android.graphics.drawable.Drawable swatchDrawable(final int color) {
+        final float d = getResources().getDisplayMetrics().density;
+        return new android.graphics.drawable.Drawable() {
+            final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override public void draw(android.graphics.Canvas c) {
+                android.graphics.Rect r = getBounds();
+                float s = 6f * d;
+                for (float y = r.top; y < r.bottom; y += s) {
+                    for (float x = r.left; x < r.right; x += s) {
+                        p.setColor((((int) ((x - r.left) / s) + (int) ((y - r.top) / s)) % 2 == 0) ? 0xFFFFFFFF : 0xFFBDBDBD);
+                        c.drawRect(x, y, Math.min(x + s, r.right), Math.min(y + s, r.bottom), p);
+                    }
+                }
+                p.setColor(color);
+                android.graphics.Path t = new android.graphics.Path();
+                t.moveTo(r.right, r.top);
+                t.lineTo(r.right, r.bottom);
+                t.lineTo(r.left, r.bottom);
+                t.close();
+                c.drawPath(t, p);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(2f * d);
+                p.setColor(0xFFF5F5F5);
+                c.drawRect(r.left + d, r.top + d, r.right - d, r.bottom - d, p);
+                p.setStyle(android.graphics.Paint.Style.FILL);
+            }
+            @Override public void setAlpha(int a) { }
+            @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+    }
+
     private void updateColorBtn() {
         View b = findViewById(R.id.btnColor);
         if (b == null || drawingView == null) {
@@ -1347,7 +1379,7 @@ public class WorkspaceActivity extends Activity {
         g.setColor(drawingView.getToolColor() | 0xFF000000);
         g.setStroke(Math.round(2 * getResources().getDisplayMetrics().density), 0xFFF5F5F5);
         g.setCornerRadius(6f * getResources().getDisplayMetrics().density);
-        b.setBackground(g);
+        b.setBackground(swatchDrawable(drawingView.getToolColor() | 0xFF000000));
         if (b.getLayoutParams() instanceof LinearLayout.LayoutParams) {
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
             if (lp.weight != 0f) {
@@ -1568,7 +1600,7 @@ public class WorkspaceActivity extends Activity {
         if (bar == null) { return; }
         if (sizeDot == null) {
             sizeDot = new TextView(this);
-            sizeDot.setGravity(android.view.Gravity.CENTER);
+            sizeDot.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.END); sizeDot.setPadding(0, 0, (int) (6 * getResources().getDisplayMetrics().density), (int) (5 * getResources().getDisplayMetrics().density));
             sizeDot.setTextColor(0xFFFFFFFF);
             sizeDot.setTextSize(12f);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();

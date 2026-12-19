@@ -55,6 +55,8 @@ cat >> README.md <<'EOF'
 
 - Écran de dessin façon Ibis, lot 1 : fond gris neutre autour du canevas, barre du bas gris foncé opaque
 
+- Barre du bas façon Ibis : pastille couleur damier + triangle de couleur, taille collée en bas à droite du rond
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
