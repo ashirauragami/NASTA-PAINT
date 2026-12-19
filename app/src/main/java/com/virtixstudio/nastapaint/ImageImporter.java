@@ -320,8 +320,25 @@ public class ImageImporter {
         return b;
     }
 
+    private Bitmap curBmp;
+    private static Bitmap stripBlack(Bitmap b) {
+        int w = b.getWidth(), h = b.getHeight();
+        int[] p = new int[w * h];
+        b.getPixels(p, 0, w, 0, 0, w, h);
+        for (int i = 0; i < p.length; i++) {
+            int c = p[i], m = Math.max((c >> 16) & 255, Math.max((c >> 8) & 255, c & 255));
+            if (m < 80) {
+                int a = m < 40 ? 0 : (c >>> 24) * (m - 40) / 40;
+                p[i] = (a << 24) | (c & 0xFFFFFF);
+            }
+        }
+        Bitmap o = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        o.setPixels(p, 0, w, 0, 0, w, h);
+        return o;
+    }
+
     private void show(Bitmap bmp) {
-        close();
+        close(); curBmp = bmp;
 
         final FrameLayout root = new FrameLayout(activity);
         transformView = new TransformView(activity, drawing, bmp);
@@ -365,6 +382,11 @@ public class ImageImporter {
         LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(0, dp(46), 1f);
         l2.setMargins(dp(4), 0, dp(4), 0);
         bar.addView(cancel, l1);
+        Button nb = barButton("Sans fond noir", false);
+        nb.setOnClickListener(v -> show(stripBlack(curBmp)));
+        LinearLayout.LayoutParams l3 = new LinearLayout.LayoutParams(0, dp(46), 1f);
+        l3.setMargins(dp(4), 0, dp(4), 0);
+        bar.addView(nb, l3);
         bar.addView(ok, l2);
 
         root.addView(bar, new FrameLayout.LayoutParams(

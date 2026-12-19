@@ -51,6 +51,8 @@ cat >> README.md <<'EOF'
 
 - Barre du bas de l'animation : retrait des flèches ↓ et ← et des icônes ♪ et ⚙ (retour via le geste système)
 
+- Import image : bouton « Sans fond noir » (rend transparents les pixels quasi noirs)
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
