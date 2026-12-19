@@ -351,6 +351,7 @@ public class TextEditor {
     }
 
     private void onTap(float x, float y) {
+        removeBubble();
         if (wrapper != null) {
             return;
         }
@@ -376,7 +377,7 @@ public class TextEditor {
                     drawing.setLayerVisibilitySilent(idx, false);
                     hiddenId = copy.layerId;
                 }
-                beginBox(copy, true);
+                openPanel(copy, true);
                 return;
             }
         }
@@ -396,14 +397,438 @@ public class TextEditor {
         }
         n.x = p[0];
         n.y = p[1];
-        beginBox(n, false);
+        showBubble(n, x, y);
     }
 
     // ------------------------------------------------------------------
     // Petit champ carré redimensionnable
     // ------------------------------------------------------------------
 
+    // ------------------------------------------------------------------
+    // Façon ibis Paint : bulle « Ajouter du texte », aperçu en direct, panneau à onglets
+    // ------------------------------------------------------------------
+
+    private View bubble;
+    private Live live;
+
+    private void removeBubble() {
+        if (bubble != null && bubble.getParent() instanceof ViewGroup) {
+            ((ViewGroup) bubble.getParent()).removeView(bubble);
+        }
+        bubble = null;
+    }
+
+    private void removeLive() {
+        removeBubble();
+        if (live != null) {
+            if (live.getParent() instanceof ViewGroup) {
+                ((ViewGroup) live.getParent()).removeView(live);
+            }
+            live = null;
+        }
+    }
+
+    private void showBubble(final Item n, float x, float y) {
+        if (overlay == null) {
+            return;
+        }
+        removeBubble();
+        LinearLayout b = new LinearLayout(activity);
+        b.setOrientation(LinearLayout.VERTICAL);
+        b.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView t = new TextView(activity);
+        t.setText("Ajouter du texte");
+        t.setTextColor(0xFFFFFFFF);
+        t.setTextSize(15f);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(dp(18), dp(12), dp(18), dp(12));
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xF2000000);
+        g.setStroke(dp(2), 0xFFFF1E1E);
+        g.setCornerRadius(dp(16));
+        t.setBackground(g);
+        TextView tip = new TextView(activity);
+        tip.setText("\u25BC");
+        tip.setTextColor(0xFFFF1E1E);
+        tip.setTextSize(14f);
+        b.addView(t);
+        b.addView(tip);
+        b.measure(0, 0);
+        int bw = b.getMeasuredWidth();
+        int bh = b.getMeasuredHeight();
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.START | Gravity.TOP);
+        lp.leftMargin = Math.max(dp(4), Math.min(Math.round(x) - bw / 2, drawing.getWidth() - bw - dp(4)));
+        lp.topMargin = Math.max(dp(48), Math.round(y) - bh - dp(6));
+        b.setOnClickListener(v -> {
+            removeBubble();
+            openPanel(n, false);
+        });
+        overlay.addView(b, lp);
+        bubble = b;
+    }
+
+    /** Aperçu en direct du texte sur la page, avec cadre pointillé, déplacement et poignée de largeur. */
+    private class Live extends View {
+        private final Item it;
+        private final Paint dash = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path box = new android.graphics.Path();
+        private final android.graphics.RectF bounds = new android.graphics.RectF();
+        private float hx;
+        private float hy;
+        private float lx;
+        private float ly;
+        private int mode;
+
+        Live(Context c, Item item) {
+            super(c);
+            it = item;
+            dash.setStyle(Paint.Style.STROKE);
+            dash.setColor(0xFFFF1E1E);
+            dash.setStrokeWidth(dp(2));
+            dash.setPathEffect(new android.graphics.DashPathEffect(new float[]{dp(6), dp(4)}, 0f));
+            dot.setTextAlign(Paint.Align.CENTER);
+            dot.setTextSize(dp(16));
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            Matrix m = drawing.importViewMatrix();
+            if (m == null) {
+                return;
+            }
+            float px = Math.max(12f, drawing.importPageW() * Math.max(1, it.sizePct) / 100f);
+            c.save();
+            c.concat(m);
+            float[] sz = drawText(c, it, face(it.font), px, it.x, it.y, it.boxW);
+            c.restore();
+            float bh = Math.max(sz[1], px * 1.25f);
+            float[] q = {it.x, it.y, it.x + it.boxW, it.y, it.x + it.boxW, it.y + bh,
+                    it.x, it.y + bh, it.x + it.boxW, it.y + bh / 2f};
+            m.mapPoints(q);
+            box.reset();
+            box.moveTo(q[0], q[1]);
+            box.lineTo(q[2], q[3]);
+            box.lineTo(q[4], q[5]);
+            box.lineTo(q[6], q[7]);
+            box.close();
+            box.computeBounds(bounds, true);
+            c.drawPath(box, dash);
+            hx = q[8];
+            hy = q[9];
+            dot.setStyle(Paint.Style.FILL);
+            dot.setColor(0xFF000000);
+            c.drawCircle(hx, hy, dp(15), dot);
+            dot.setStyle(Paint.Style.STROKE);
+            dot.setStrokeWidth(dp(2));
+            dot.setColor(0xFFFF1E1E);
+            c.drawCircle(hx, hy, dp(15), dot);
+            dot.setStyle(Paint.Style.FILL);
+            dot.setColor(0xFFFFFFFF);
+            c.drawText("\u2194", hx, hy + dp(6), dot);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_DOWN) {
+                if (Math.hypot(e.getX() - hx, e.getY() - hy) < dp(28)) {
+                    mode = 2;
+                } else if (bounds.contains(e.getX(), e.getY())) {
+                    mode = 1;
+                } else {
+                    mode = 0;
+                    return false;
+                }
+                lx = e.getX();
+                ly = e.getY();
+                return true;
+            }
+            if (mode == 0) {
+                return false;
+            }
+            if (a == MotionEvent.ACTION_MOVE) {
+                Matrix inv = toPage();
+                if (inv != null) {
+                    float[] d = {e.getX() - lx, e.getY() - ly};
+                    inv.mapVectors(d);
+                    if (mode == 1) {
+                        it.x += d[0];
+                        it.y += d[1];
+                    } else {
+                        float pw = drawing.importPageW();
+                        it.boxW = Math.max(pw * 0.08f, Math.min(pw * 1.5f, it.boxW + d[0]));
+                    }
+                    lx = e.getX();
+                    ly = e.getY();
+                    invalidate();
+                }
+            } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                mode = 0;
+            }
+            return true;
+        }
+    }
+
+    private void openPanel(final Item it, final boolean editing) {
+        if (overlay == null || drawing.importViewMatrix() == null) {
+            return;
+        }
+        removeBubble();
+        final int pw = drawing.importPageW();
+        final int ph = drawing.importPageH();
+        if (it.boxW <= 0f) {
+            it.boxW = pw * 0.6f;
+        }
+        if (!editing) {
+            it.x = Math.max(0f, Math.min(it.x - it.boxW / 2f, pw - it.boxW));
+            it.y = Math.max(0f, Math.min(it.y, ph - 10f));
+        }
+        reloadFaces();
+        activity.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        live = new Live(activity, it);
+        overlay.addView(live, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        final LinearLayout panel = new LinearLayout(activity);
+        wrapper = panel;
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(12), dp(10), dp(12), dp(6));
+        GradientDrawable pg = new GradientDrawable();
+        pg.setColor(0xF2000000);
+        pg.setStroke(dp(2), 0xFFFF1E1E);
+        float rr = dp(18);
+        pg.setCornerRadii(new float[]{rr, rr, rr, rr, 0, 0, 0, 0});
+        panel.setBackground(pg);
+
+        LinearLayout head = new LinearLayout(activity);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = new TextView(activity);
+        title.setText("Texte");
+        title.setTextColor(0xFFFF1E1E);
+        title.setTextSize(18f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (editing) {
+            TextView del = pill("Supprimer", false);
+            del.setOnClickListener(v -> {
+                closeBox();
+                deleteText(it);
+            });
+            head.addView(del, chipLp());
+        }
+        TextView no = new TextView(activity);
+        no.setText("\u2715");
+        no.setTextColor(0xFFFFFFFF);
+        no.setTextSize(24f);
+        no.setPadding(dp(14), 0, dp(10), 0);
+        no.setOnClickListener(v -> {
+            closeBox();
+            restoreHidden();
+        });
+        final EditText ed = new EditText(activity);
+        TextView ok = new TextView(activity);
+        ok.setText("\u2713");
+        ok.setTextColor(0xFFFF1E1E);
+        ok.setTextSize(26f);
+        ok.setPadding(dp(10), 0, dp(6), 0);
+        ok.setOnClickListener(v -> {
+            String t = ed.getText().toString();
+            if (t.trim().isEmpty()) {
+                toast("Écris du texte d'abord");
+                return;
+            }
+            it.text = t;
+            closeBox();
+            commit(it, editing);
+        });
+        head.addView(no);
+        head.addView(ok);
+        panel.addView(head);
+
+        GradientDrawable eg = new GradientDrawable();
+        eg.setColor(0xFFFFFFFF);
+        eg.setCornerRadius(dp(10));
+        ed.setBackground(eg);
+        ed.setHint("Écris ici");
+        ed.setHintTextColor(0xFF888888);
+        ed.setTextColor(0xFF000000);
+        ed.setTextSize(16f);
+        ed.setGravity(Gravity.TOP | Gravity.START);
+        ed.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        ed.setPadding(dp(10), dp(8), dp(10), dp(8));
+        ed.setText(it.text);
+        ed.setSelection(ed.getText().length());
+        ed.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+                it.text = s.toString();
+                if (live != null) {
+                    live.invalidate();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        });
+
+        final LinearLayout area = new LinearLayout(activity);
+        area.setOrientation(LinearLayout.VERTICAL);
+        panel.addView(area, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final String[][] tabs = {{"A", "Texte"}, {"AA", "Taille"}, {"\u25CF", "Couleur"},
+                {"A", "Contour"}, {"VA", "Espacement"}, {"B", "Style"}};
+        final TextView[] tv = new TextView[tabs.length];
+        final Runnable[] show = new Runnable[1];
+        final int[] cur = {0};
+        LinearLayout bar = new LinearLayout(activity);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        for (int i = 0; i < tabs.length; i++) {
+            final int idx = i;
+            TextView t = new TextView(activity);
+            android.text.SpannableString ss = new android.text.SpannableString(tabs[i][0] + "\n" + tabs[i][1]);
+            ss.setSpan(new android.text.style.RelativeSizeSpan(1.7f), 0, tabs[i][0].length(),
+                    android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            t.setText(ss);
+            t.setTextSize(11f);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(dp(4), dp(8), dp(4), dp(6));
+            t.setOnClickListener(v -> {
+                cur[0] = idx;
+                show[0].run();
+            });
+            tv[i] = t;
+            bar.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        HorizontalScrollView hs = new HorizontalScrollView(activity);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setFillViewport(true);
+        hs.addView(bar);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hl.topMargin = dp(6);
+        panel.addView(hs, hl);
+
+        show[0] = () -> {
+            for (int i = 0; i < tv.length; i++) {
+                tv[i].setTextColor(i == cur[0] ? 0xFFFF1E1E : 0xFFFFFFFF);
+            }
+            if (ed.getParent() instanceof ViewGroup) {
+                ((ViewGroup) ed.getParent()).removeView(ed);
+            }
+            area.removeAllViews();
+            switch (cur[0]) {
+                case 0: {
+                    area.addView(ed, new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, dp(110)));
+                    LinearLayout row = new LinearLayout(activity);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    final TextView pf = pill("Police", false);
+                    final String[] alN = {"Gauche", "Centré", "Droite"};
+                    final TextView pa = pill(alN[Math.max(0, Math.min(2, it.align))], false);
+                    pf.setOnClickListener(v -> {
+                        final List<String> ls = new ArrayList<>(names);
+                        ls.add("+ Importer une police");
+                        new AlertDialog.Builder(activity).setTitle("Police")
+                                .setItems(ls.toArray(new String[0]), (d, k) -> {
+                                    if (k >= names.size()) {
+                                        textTool.openFontImport();
+                                    } else {
+                                        it.font = names.get(k);
+                                        live.invalidate();
+                                    }
+                                }).show();
+                    });
+                    pa.setOnClickListener(v -> {
+                        it.align = (it.align + 1) % 3;
+                        pa.setText(alN[it.align]);
+                        live.invalidate();
+                    });
+                    row.addView(pf, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                    row.addView(pa, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                    LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    rl.topMargin = dp(6);
+                    area.addView(row, rl);
+                    break;
+                }
+                case 1:
+                    addSlider(area, "Taille", 1, 40, it.sizePct, " %", v -> {
+                        it.sizePct = v;
+                        live.invalidate();
+                    });
+                    break;
+                case 2:
+                    addPalette(area, "Couleur du texte", it.color, v -> {
+                        it.color = v;
+                        live.invalidate();
+                    });
+                    break;
+                case 3:
+                    addSlider(area, "Épaisseur du contour", 0, 30, it.border, "", v -> {
+                        it.border = v;
+                        live.invalidate();
+                    });
+                    addPalette(area, "Couleur du contour", it.borderColor, v -> {
+                        it.borderColor = v;
+                        live.invalidate();
+                    });
+                    break;
+                case 4:
+                    addSlider(area, "Espacement des lettres", -10, 50, it.spacing, "", v -> {
+                        it.spacing = v;
+                        live.invalidate();
+                    });
+                    break;
+                default: {
+                    LinearLayout row = new LinearLayout(activity);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    final TextView bb = pill("Gras", it.bold);
+                    final TextView bi = pill("Italique", it.italic);
+                    bb.setOnClickListener(v -> {
+                        it.bold = !it.bold;
+                        chip(bb, it.bold);
+                        live.invalidate();
+                    });
+                    bi.setOnClickListener(v -> {
+                        it.italic = !it.italic;
+                        chip(bi, it.italic);
+                        live.invalidate();
+                    });
+                    row.addView(bb, chipLp());
+                    row.addView(bi, chipLp());
+                    area.addView(row);
+                    break;
+                }
+            }
+        };
+        show[0].run();
+
+        overlay.addView(panel, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM));
+        ed.requestFocus();
+        ed.postDelayed(() -> {
+            InputMethodManager imm =
+                    (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.showSoftInput(ed, InputMethodManager.SHOW_IMPLICIT);
+            }
+        }, 200L);
+    }
+
     private void closeBox() {
+        removeLive();
         if (wrapper != null) {
             InputMethodManager imm =
                     (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
