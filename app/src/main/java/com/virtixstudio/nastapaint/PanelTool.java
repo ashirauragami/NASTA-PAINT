@@ -10,6 +10,7 @@ import android.graphics.Path;
 import android.graphics.PointF;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -161,7 +162,9 @@ final class PanelTool {
     private final Activity a;
     private final DrawingView dv;
     private final float density;
-    private int[] vals = new int[3]; // contour, gouttière, marge
+    private int[] vals = new int[4];
+    private int frameColor = 0xFF000000;
+    private LinearLayout setPanel;
     private ArrayList<ArrayList<PointF>> cases = new ArrayList<>();
     private final ArrayList<ArrayList<ArrayList<PointF>>> history = new ArrayList<>();
     private DrawingLayer layer;
@@ -200,39 +203,141 @@ final class PanelTool {
 
     private void showSettings() {
         int w = dv.importPageW();
+        int h = dv.importPageH();
         vals[0] = Math.max(3, w / 300);
         vals[1] = Math.max(8, w / 60);
         vals[2] = Math.max(10, w / 20);
+        vals[3] = Math.max(10, w / 20);
+        frameColor = 0xFF000000;
 
-        LinearLayout root = new LinearLayout(a);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(12), dp(20), 0);
-        addSeek(root, "Épaisseur du contour", Math.max(10, w / 60), 0);
-        addSeek(root, "Largeur de gouttière", Math.max(20, w / 12), 1);
-        addSeek(root, "Marge de la page", Math.max(40, w / 6), 2);
+        ViewGroup content = (ViewGroup) a.findViewById(android.R.id.content);
+        setPanel = new LinearLayout(a);
+        setPanel.setOrientation(LinearLayout.VERTICAL);
+        setPanel.setPadding(dp(14), dp(10), dp(14), dp(14));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xEE000000);
+        bg.setStroke(dp(2), 0xFFFF1E1E);
+        float r = dp(18);
+        bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        setPanel.setBackground(bg);
 
-        new AlertDialog.Builder(a)
-                .setTitle("Diviseur de cases")
-                .setView(root)
-                .setNegativeButton("Annuler", (d, i) -> current = null)
-                .setPositiveButton("Créer", (d, i) -> begin())
-                .show();
+        LinearLayout head = new LinearLayout(a);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        TextView title = new TextView(a);
+        title.setText("Ajouter un Cadre");
+        title.setTextColor(0xFFFF1E1E);
+        title.setTextSize(18);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView no = new TextView(a);
+        no.setText("✕");
+        no.setTextColor(0xFFFFFFFF);
+        no.setTextSize(24);
+        no.setPadding(dp(14), 0, dp(14), 0);
+        no.setOnClickListener(v -> cancelSettings());
+        TextView ok = new TextView(a);
+        ok.setText("✓");
+        ok.setTextColor(0xFFFF1E1E);
+        ok.setTextSize(24);
+        ok.setPadding(dp(14), 0, dp(6), 0);
+        ok.setOnClickListener(v -> confirmSettings());
+        head.addView(no);
+        head.addView(ok);
+        setPanel.addView(head);
+
+        addSeek(setPanel, "Espace horizontal", Math.max(40, w / 4), 2);
+        addSeek(setPanel, "Espace vertical", Math.max(40, h / 4), 3);
+        addSeek(setPanel, "Épaisseur du Cadre", Math.max(10, w / 60), 0);
+
+        TextView cl = new TextView(a);
+        cl.setText("Couleur de la bordure");
+        cl.setTextColor(0xFFFFFFFF);
+        cl.setPadding(0, dp(10), 0, dp(4));
+        setPanel.addView(cl);
+        LinearLayout sw = new LinearLayout(a);
+        int[] cols = {0xFF000000, 0xFFFF1E1E, 0xFFFFFFFF};
+        for (final int col : cols) {
+            View v = new View(a);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setColor(col);
+            g.setStroke(dp(2), 0xFFFF1E1E);
+            g.setCornerRadius(dp(6));
+            v.setBackground(g);
+            v.setOnClickListener(x -> { frameColor = col; buildFrame(); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(56), dp(32));
+            lp.rightMargin = dp(10);
+            sw.addView(v, lp);
+        }
+        setPanel.addView(sw);
+
+        content.addView(setPanel, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM));
+        buildFrame();
+    }
+
+    private void buildFrame() {
+        int w = dv.importPageW();
+        int h = dv.importPageH();
+        int mh = Math.min(vals[2], w / 3);
+        int mv = Math.min(vals[3], h / 3);
+        ArrayList<PointF> r = new ArrayList<>();
+        r.add(new PointF(mh, mv));
+        r.add(new PointF(w - mh, mv));
+        r.add(new PointF(w - mh, h - mv));
+        r.add(new PointF(mh, h - mv));
+        cases.clear();
+        history.clear();
+        cases.add(r);
+        render();
+    }
+
+    private void removeSetPanel() {
+        if (setPanel != null && setPanel.getParent() instanceof ViewGroup) {
+            ((ViewGroup) setPanel.getParent()).removeView(setPanel);
+        }
+        setPanel = null;
+    }
+
+    private void cancelSettings() {
+        removeSetPanel();
+        if (layer != null) {
+            int idx = dv.getLayers().indexOf(layer);
+            if (idx >= 0) {
+                dv.deleteLayer(idx);
+            }
+            layer = null;
+        }
+        current = null;
+    }
+
+    private void confirmSettings() {
+        removeSetPanel();
+        arm();
+        showBar();
+        Toast.makeText(a, "Trace un trait à travers une case pour la couper.",
+                Toast.LENGTH_LONG).show();
     }
 
     private void addSeek(LinearLayout root, final String label, int max, final int slot) {
         final TextView t = new TextView(a);
         t.setTextColor(0xFFFFFFFF);
         t.setText(label + " : " + vals[slot] + " px");
-        t.setPadding(0, dp(10), 0, 0);
+        t.setPadding(0, dp(8), 0, 0);
         root.addView(t);
         SeekBar s = new SeekBar(a);
         s.setMax(max);
         s.setProgress(Math.min(vals[slot], max));
+        s.getProgressDrawable().setColorFilter(0xFFFF1E1E, android.graphics.PorterDuff.Mode.SRC_IN);
+        s.getThumb().setColorFilter(0xFFFF1E1E, android.graphics.PorterDuff.Mode.SRC_IN);
         s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar sb, int p, boolean user) {
                 vals[slot] = (slot == 0) ? Math.max(1, p) : p;
                 t.setText(label + " : " + vals[slot] + " px");
+                if (user) {
+                    buildFrame();
+                }
             }
 
             @Override
@@ -275,7 +380,7 @@ final class PanelTool {
         Canvas c = new Canvas(bmp);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setStyle(Paint.Style.STROKE);
-        p.setColor(0xFF000000);
+        p.setColor(frameColor);
         p.setStrokeWidth(vals[0]);
         p.setStrokeJoin(Paint.Join.MITER);
         for (ArrayList<PointF> poly : cases) {
