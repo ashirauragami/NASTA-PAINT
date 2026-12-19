@@ -147,6 +147,7 @@ public class WorkspaceActivity extends Activity {
         textPage = findViewById(R.id.textPage);
         textSize = findViewById(R.id.textSize);
         btnPen = findViewById(R.id.btnPen);
+        autoUiLoop();
         btnUndo = findViewById(R.id.btnUndo);
         btnRedo = findViewById(R.id.btnRedo);
         btnClear = findViewById(R.id.btnClear);
@@ -1211,6 +1212,118 @@ public class WorkspaceActivity extends Activity {
                     drawingView.setAutoSpeed(i);
                     autoRun();
                 }).show();
+    }
+
+    private android.widget.LinearLayout autoBox;
+    private android.widget.ProgressBar autoBar;
+    private android.widget.TextView autoTxt, autoCancel;
+    private boolean autoUiOn;
+
+    private int dpx(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private void autoUiLoop() {
+        btnPen.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                boolean busy = drawingView.isAutoTracing();
+                if (busy && !autoUiOn) {
+                    showAutoUi();
+                } else if (!busy && autoUiOn) {
+                    hideAutoUi();
+                }
+                if (busy && autoUiOn) {
+                    int p = drawingView.autoProgress();
+                    autoBar.setProgress(Math.max(p, 0));
+                    autoTxt.setText(p < 0 ? "Analyse de l'image…" : "Tracé automatique  " + p + " %");
+                }
+                btnPen.postDelayed(this, 120);
+            }
+        }, 300);
+    }
+
+    private void showAutoUi() {
+        autoUiOn = true;
+        android.view.ViewGroup content = (android.view.ViewGroup) findViewById(android.R.id.content);
+        autoBox = new android.widget.LinearLayout(this);
+        autoBox.setOrientation(android.widget.LinearLayout.VERTICAL);
+        autoBox.setPadding(dpx(14), dpx(8), dpx(14), dpx(10));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xEE000000);
+        bg.setStroke(dpx(2), 0xFFFF1E1E);
+        bg.setCornerRadius(dpx(14));
+        autoBox.setBackground(bg);
+        autoTxt = new android.widget.TextView(this);
+        autoTxt.setTextColor(0xFFFFFFFF);
+        autoTxt.setTextSize(14);
+        autoTxt.setTypeface(null, android.graphics.Typeface.BOLD);
+        autoBox.addView(autoTxt);
+        autoBar = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        autoBar.setMax(100);
+        android.graphics.drawable.GradientDrawable trk = new android.graphics.drawable.GradientDrawable();
+        trk.setColor(0xFF2A2A2A);
+        trk.setCornerRadius(dpx(4));
+        android.graphics.drawable.GradientDrawable fil = new android.graphics.drawable.GradientDrawable();
+        fil.setColor(0xFFFF1E1E);
+        fil.setCornerRadius(dpx(4));
+        android.graphics.drawable.ClipDrawable clip = new android.graphics.drawable.ClipDrawable(
+                fil, android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL);
+        android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[]{trk, clip});
+        ld.setId(0, android.R.id.background);
+        ld.setId(1, android.R.id.progress);
+        autoBar.setProgressDrawable(ld);
+        autoBox.addView(autoBar, new android.widget.LinearLayout.LayoutParams(-1, dpx(8)));
+        android.widget.FrameLayout.LayoutParams fp = new android.widget.FrameLayout.LayoutParams(
+                dpx(260), android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+        fp.topMargin = dpx(70);
+        content.addView(autoBox, fp);
+
+        // Le bouton Annuler prend la place du pinceau
+        android.view.ViewGroup par = (android.view.ViewGroup) btnPen.getParent();
+        int idx = par.indexOfChild(btnPen);
+        autoCancel = new android.widget.TextView(this);
+        autoCancel.setText("✕  Annuler");
+        autoCancel.setTextColor(0xFFFF1E1E);
+        autoCancel.setTextSize(14);
+        autoCancel.setTypeface(null, android.graphics.Typeface.BOLD);
+        autoCancel.setGravity(android.view.Gravity.CENTER);
+        autoCancel.setPadding(dpx(14), 0, dpx(14), 0);
+        android.graphics.drawable.GradientDrawable cb = new android.graphics.drawable.GradientDrawable();
+        cb.setColor(0xFF000000);
+        cb.setStroke(dpx(2), 0xFFFF1E1E);
+        cb.setCornerRadius(dpx(22));
+        autoCancel.setBackground(cb);
+        android.view.ViewGroup.LayoutParams lp = btnPen.getLayoutParams();
+        if (lp instanceof android.widget.LinearLayout.LayoutParams) {
+            android.widget.LinearLayout.LayoutParams l2 = new android.widget.LinearLayout.LayoutParams(
+                    (android.widget.LinearLayout.LayoutParams) lp);
+            if (l2.width > 0) {
+                l2.width = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+            }
+            lp = l2;
+        }
+        btnPen.setVisibility(View.GONE);
+        par.addView(autoCancel, idx, lp);
+        autoCancel.setOnClickListener(v -> {
+            drawingView.cancelAutoTrace();
+            Toast.makeText(this, "Tracé automatique annulé", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void hideAutoUi() {
+        autoUiOn = false;
+        if (autoBox != null && autoBox.getParent() instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) autoBox.getParent()).removeView(autoBox);
+        }
+        if (autoCancel != null && autoCancel.getParent() instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) autoCancel.getParent()).removeView(autoCancel);
+        }
+        autoBox = null;
+        autoCancel = null;
+        btnPen.setVisibility(View.VISIBLE);
     }
 
     private void autoRun() {

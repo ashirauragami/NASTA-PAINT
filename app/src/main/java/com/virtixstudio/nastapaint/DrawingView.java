@@ -2417,6 +2417,17 @@ storePair(event, skipIndex);
         canvas.drawPath(path, fxPaint);
     }
 
+    private int autoTotal, autoDone;
+
+    /** Progression du tracé auto en % (0-100), ou -1 pendant l'analyse. */
+    public int autoProgress() {
+        if (!autoBusy || autoTotal <= 0) {
+            return -1;
+        }
+        int cur = autoStroke == null ? 0 : autoPos;
+        return Math.min(100, (int) ((autoDone + cur) * 100L / autoTotal));
+    }
+
     public boolean isAutoTracing() {
         return autoBusy;
     }
@@ -2539,7 +2550,7 @@ storePair(event, skipIndex);
         final int pw = pageW;
         final int ph = pageH;
         autoBusy = true;
-        final int token = ++autoToken;
+        final int token = ++autoToken; autoTotal = 0; autoDone = 0;
         autoLastTag = null;
         autoLayerId = null;
         autoQueue.clear();
@@ -2590,6 +2601,7 @@ storePair(event, skipIndex);
                         autoQueue.addAll(TraceStyle.build(pts, traceColor, traceWidth, TraceAlgorithm.layered(autoMode)));
                     }
                 }
+                autoDone = 0; autoTotal = 0; for (ColorPass.Part q : autoQueue) { autoTotal += q.n; } if (autoQueue.isEmpty()) { autoTotal = pts.length; }
                 if (autoQueue.isEmpty()) {
                     beginAutoAnimation(token, layerId, traceColor, traceWidth, pts);
                 } else {
@@ -2710,6 +2722,7 @@ storePair(event, skipIndex);
     };
 
     private void finishAutoTrace() {
+        if (autoStroke != null) { autoDone += autoStroke.n; }
         Stroke s = autoStroke;
         autoStroke = null;
         autoBusy = false;
