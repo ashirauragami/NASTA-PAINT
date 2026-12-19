@@ -220,18 +220,6 @@ public class WorkspaceActivity extends Activity {
         LinearLayout bar = findViewById(R.id.bottomBar);
         bar.setVisibility(View.VISIBLE);
         ((View) colorRow.getParent()).setVisibility(View.GONE);
-        TextView down = barArrow("↓");
-        down.setOnClickListener(v -> {
-            View strip = findViewById(FrameStrip.ID);
-            boolean show = strip.getVisibility() != View.VISIBLE;
-            strip.setVisibility(show ? View.VISIBLE : View.GONE);
-            down.setText(show ? "↓" : "↑");
-        });
-        bar.addView(down, bar.indexOfChild(findViewById(R.id.btnLayers)),
-                new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
-        TextView back = barArrow("←");
-        back.setOnClickListener(v -> onBackPressed());
-        bar.addView(back, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
     }
 
     private TextView barArrow(String s) {

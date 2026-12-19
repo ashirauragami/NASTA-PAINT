@@ -49,6 +49,8 @@ cat >> README.md <<'EOF'
 
 - Barre du bas de l'animation alignée sur Ibis : retrait des icônes ♪ et ⚙ (écran d'animation toujours accessible via le menu ⋮)
 
+- Barre du bas de l'animation : retrait des flèches ↓ et ← et des icônes ♪ et ⚙ (retour via le geste système)
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
