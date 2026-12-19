@@ -70,6 +70,9 @@
             <activity
             android:name=".Model3DActivity"
             android:exported="false" />
+            <activity
+            android:name=".Anim3DActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
