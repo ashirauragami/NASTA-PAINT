@@ -53,6 +53,8 @@ cat >> README.md <<'EOF'
 
 - Import image : bouton « Sans fond noir » (rend transparents les pixels quasi noirs)
 
+- Écran de dessin façon Ibis, lot 1 : fond gris neutre autour du canevas, barre du bas gris foncé opaque
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
