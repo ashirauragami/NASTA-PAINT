@@ -229,12 +229,6 @@ public class WorkspaceActivity extends Activity {
         });
         bar.addView(down, bar.indexOfChild(findViewById(R.id.btnLayers)),
                 new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
-        TextView note = barArrow("\u266A");
-        note.setOnClickListener(v -> { persist(true); openAnimationScreen(); });
-        bar.addView(note, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
-        TextView gear = barArrow("\u2699");
-        gear.setOnClickListener(v -> onAnimationAction(2));
-        bar.addView(gear, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
         TextView back = barArrow("←");
         back.setOnClickListener(v -> onBackPressed());
         bar.addView(back, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));

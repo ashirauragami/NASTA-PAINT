@@ -47,6 +47,8 @@ cat >> README.md <<'EOF'
 - Galerie : menu des options, Supprimer en rouge, Renommer, accès Virtix Comics
 - Galerie : nouvelle barre du bas (globe, +, lecture, crayon, trois points), options grisées sans sélection
 
+- Barre du bas de l'animation alignée sur Ibis : retrait des icônes ♪ et ⚙ (écran d'animation toujours accessible via le menu ⋮)
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
