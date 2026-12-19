@@ -576,6 +576,7 @@ public class DrawingView extends View {
     }
 
     private long snapSeq = 0;
+    private final java.util.concurrent.atomic.AtomicInteger snapPending = new java.util.concurrent.atomic.AtomicInteger();
     private final java.util.concurrent.ExecutorService snapIo =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 
@@ -602,6 +603,11 @@ public class DrawingView extends View {
             if (sm == null) {
                 return;
             }
+            if (snapPending.incrementAndGet() > 4) {
+                snapPending.decrementAndGet();
+                sm.recycle();
+                return;
+            }
             final Bitmap small = sm;
             java.io.File dir = new java.io.File(getContext().getFilesDir(), "tl_snaps");
             dir.mkdirs();
@@ -616,6 +622,7 @@ public class DrawingView extends View {
                     // image non enregistrée : le rejeu l'ignorera
                 }
                 small.recycle();
+                snapPending.decrementAndGet();
             });
             pendingLog.add("{\"t\":" + System.currentTimeMillis() + ",\"p\":" + logPage
                     + ",\"a\":\"snap\",\"layer\":\"" + layerId + "\",\"f\":\""
@@ -684,6 +691,12 @@ public class DrawingView extends View {
         float ns = Math.max(0.05f, Math.min(64f, s * f));
         float k = ns / s;
         matrix.postScale(k, k, fx, fy);
+        invalidate();
+    }
+
+    /** Fait pivoter la page autour d'un point (import d'image, deux doigts hors de l'image). */
+    public void rotatePage(float deg, float fx, float fy) {
+        matrix.postRotate(deg, fx, fy);
         invalidate();
     }
 
@@ -1268,6 +1281,15 @@ public class DrawingView extends View {
         invalidate();
     }
 
+    private Bitmap onionPrev;
+    private Bitmap onionNext;
+
+    public void setOnionFrames(Bitmap prev, Bitmap next) {
+        onionPrev = prev;
+        onionNext = next;
+        invalidate();
+    }
+
     public Bitmap exportBitmap() {
         return renderComposite();
     }
@@ -1384,7 +1406,7 @@ public class DrawingView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        canvas.drawColor(0xFFCDD0D6);
+        canvas.drawColor(0xFFBFBFBF);
 
         if (layers.isEmpty()) {
             return;
@@ -1418,6 +1440,9 @@ public class DrawingView extends View {
         }
 
         paint.setAlpha(255); paint.setColorFilter(null);
+        if (onionPrev != null) canvas.drawBitmap(onionPrev, null, new android.graphics.RectF(0f, 0f, pageW, pageH), null);
+        if (onionNext != null) canvas.drawBitmap(onionNext, null, new android.graphics.RectF(0f, 0f, pageW, pageH), null);
+        if (filterPreview != null) canvas.drawBitmap(filterPreview, null, new android.graphics.RectF(0f, 0f, pageW, pageH), null);
 
         if (current != null) {
             DrawingLayer active = getSelectedLayer();
@@ -1462,7 +1487,6 @@ public class DrawingView extends View {
             }
             return true;
         }
-        if (autoBusy) { return true; }
         if (layers.isEmpty()) {
             return false;
         }
@@ -1477,6 +1501,7 @@ public class DrawingView extends View {
 
             case MotionEvent.ACTION_DOWN:
                 tapT = event.getEventTime(); tapMax = 1; tapMove = 0;
+                if (autoBusy) { mode = MODE_NONE; break; }
                 mode = MODE_DRAW;
                 startStroke(event.getX(), event.getY() - penDy());
                 break;
@@ -2381,6 +2406,7 @@ storePair(event, skipIndex);
         fxPaint.setStrokeCap(Paint.Cap.ROUND);
         fxPaint.setStrokeJoin(Paint.Join.ROUND);
         if (s.kind == TOOL_LASSO) {
+            fxPaint.setStyle(Paint.Style.FILL); fxPaint.setColor(0x33FF0000); canvas.drawPath(path, fxPaint); fxPaint.setStyle(Paint.Style.STROKE);
             fxPaint.setStrokeWidth(2f);
             fxPaint.setColor(0xFFFF0000);
             canvas.drawPath(path, fxPaint);
@@ -2422,6 +2448,75 @@ storePair(event, skipIndex);
         }
         String lid = (p.tag != null && autoLayerId != null) ? autoLayerId : layerId;
         beginAutoAnimation(token, lid, p.color, p.width, java.util.Arrays.copyOf(p.pts, p.n));
+    }
+
+    private Bitmap filterPreview;
+    private float[] filterGray;
+    private int filterW;
+    private int filterH;
+    private int filterToken;
+
+    /** Aperçu en direct du filtre de tracé (mode lu dans TracePrep.mode) ; k < 0 ferme l'aperçu. */
+    public void traceFilterPreview(final int k) {
+        final int token = ++filterToken;
+        if (k < 0) {
+            filterPreview = null;
+            filterGray = null;
+            invalidate();
+            return;
+        }
+        Bitmap c0 = null;
+        if (filterGray == null) {
+            try {
+                c0 = renderComposite();
+            } catch (OutOfMemoryError e) {
+                return;
+            }
+        }
+        final Bitmap comp = c0;
+        new Thread(() -> {
+            try {
+                if (comp != null) {
+                    float sc = Math.min(1f, 800f / Math.max(comp.getWidth(), comp.getHeight()));
+                    int ww = Math.max(1, Math.round(comp.getWidth() * sc));
+                    int hh = Math.max(1, Math.round(comp.getHeight() * sc));
+                    Bitmap s = Bitmap.createScaledBitmap(comp, ww, hh, true);
+                    int[] px = new int[ww * hh];
+                    s.getPixels(px, 0, ww, 0, 0, ww, hh);
+                    float[] gg = new float[ww * hh];
+                    for (int i = 0; i < gg.length; i++) {
+                        int p = px[i];
+                        float a = (p >>> 24) / 255f;
+                        float lum = 0.299f * ((p >> 16) & 255) + 0.587f * ((p >> 8) & 255) + 0.114f * (p & 255);
+                        gg[i] = lum * a + 255f * (1f - a);
+                    }
+                    filterW = ww;
+                    filterH = hh;
+                    filterGray = gg;
+                }
+                float[] g = filterGray;
+                if (g == null) {
+                    return;
+                }
+                int w = filterW;
+                int h = filterH;
+                float[] o = TracePrep.run(g, w, h);
+                int[] out = new int[w * h];
+                for (int i = 0; i < out.length; i++) {
+                    int v = Math.max(0, Math.min(255, (int) o[i]));
+                    out[i] = 0xFF000000 | (v << 16) | (v << 8) | v;
+                }
+                final Bitmap b = Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888);
+                post(() -> {
+                    if (token == filterToken) {
+                        filterPreview = b;
+                        invalidate();
+                    }
+                });
+            } catch (Throwable t) {
+                // Aperçu abandonné : le tracé reste possible.
+            }
+        }).start();
     }
 
     public boolean startAutoTrace() {
@@ -2831,12 +2926,24 @@ storePair(event, skipIndex);
         }
     }
 
+    public boolean isEraser() {
+        return tool == TOOL_ERASER;
+    }
+
     public int getToolOpacity() {
         return toolOpacity;
     }
 
     public float getToolSize() {
         return size;
+    }
+
+    public int getPageWidth() {
+        return pageW;
+    }
+
+    public int getPageHeight() {
+        return pageH;
     }
 
     public float getPenSize() {

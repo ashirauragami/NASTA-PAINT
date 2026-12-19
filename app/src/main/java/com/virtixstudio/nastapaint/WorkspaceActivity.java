@@ -114,7 +114,7 @@ public class WorkspaceActivity extends Activity {
         }
 
         drawingView = findViewById(R.id.drawingView);
-        findViewById(R.id.stabBtn).setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Stabilisateur").setItems(new String[]{"Désactivé", "1 (léger)", "2", "3", "4 (fort)"}, (d, i) -> drawingView.setStabilizer(i)).show());
+        findViewById(R.id.stabBtn).setOnClickListener(v -> showStabPanel(v));
         ConstellationView.attach(this, drawingView);
         {
             android.widget.LinearLayout strip = findViewById(R.id.topStrip);
@@ -131,13 +131,7 @@ public class WorkspaceActivity extends Activity {
             });
             strip.addView(auto, new android.widget.LinearLayout.LayoutParams(side, side));
         }
-        findViewById(R.id.shapeBtn).setOnClickListener(v -> {
-            int next = (drawingView.getShape() + 1) % 4;
-            drawingView.setShape(next);
-            v.setAlpha(next == DrawingView.SHAPE_FREE ? 0.6f : 1f);
-            String[] names = {"Tracé libre", "Ligne", "Rectangle", "Ellipse"};
-            Toast.makeText(this, names[next], Toast.LENGTH_SHORT).show();
-        });
+        findViewById(R.id.shapeBtn).setOnClickListener(v -> showShapePanel(v));
         findViewById(R.id.guideBtn).setOnClickListener(v -> {
             boolean on = !drawingView.guides;
             drawingView.setGuides(on);
@@ -146,7 +140,7 @@ public class WorkspaceActivity extends Activity {
         });
         findViewById(R.id.symBtn).setOnClickListener(v -> { boolean on = !drawingView.symmetry; drawingView.setSymmetry(on); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Symétrie activée" : "Symétrie désactivée", Toast.LENGTH_SHORT).show(); });
         findViewById(R.id.sketchBtn).setOnClickListener(v -> { boolean on = drawingView.toggleSketch(); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Calque croquis : bleu, masqué à l’export" : "Calque normal", Toast.LENGTH_SHORT).show(); }); findViewById(R.id.bwBtn).setOnClickListener(v -> { int c = (drawingView.getToolColor() & 0xFFFFFF) == 0xFFFFFF ? Color.BLACK : Color.WHITE; drawingView.setColor(c); selectedColor = c; updateColorBtn(); refreshSwatches(); Toast.makeText(this, c == Color.WHITE ? "Blanc" : "Noir", Toast.LENGTH_SHORT).show(); });
-        findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); b.setVisibility(b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); });
+        findViewById(R.id.barToggle).setOnClickListener(v -> { android.view.ViewGroup bbar = (android.view.ViewGroup) findViewById(R.id.bottomBar); boolean hid = ((View) seekSize.getParent()).getVisibility() == View.VISIBLE; int vis = hid ? View.GONE : View.VISIBLE; for (int ci = 0; ci < bbar.getChildCount(); ci++) { View ch = bbar.getChildAt(ci); if (ch != v && ch.getId() != R.id.btnPen && ch.getId() != R.id.btnClear) ch.setVisibility(vis); } ((View) seekSize.getParent()).setVisibility(vis); ((View) seekOpacity.getParent()).setVisibility(vis); if (hid) toolMenu.setVisibility(View.GONE); v.animate().rotation(hid ? 180f : 0f).setDuration(180).start(); });
         findViewById(R.id.barToggle).setOnLongClickListener(v -> { android.widget.Toast.makeText(this, Watermark.toggle(this) ? "Filigrane activé" : "Filigrane désactivé", android.widget.Toast.LENGTH_SHORT).show(); return true; });
         setupPen();
         textTitle = findViewById(R.id.textTitle);
@@ -196,7 +190,9 @@ public class WorkspaceActivity extends Activity {
         }
         if (Project.TYPE_ANIMATION.equals(project.type)) {
             FrameStrip.attach(this, (android.view.ViewGroup) drawingView.getParent(), project, store, (fsAct, fsIdx) -> {
-                if (fsAct == 0) {
+                if (fsAct >= 10) {
+                    frameTool(fsAct, fsIdx);
+                } else if (fsAct == 0) {
                     goToPage(fsIdx);
                 } else {
                     onAnimationAction(fsAct - 1);
@@ -204,6 +200,7 @@ public class WorkspaceActivity extends Activity {
             });
         }
         if (Project.TYPE_ANIMATION.equals(project.type)) animBottomBar();
+        if (getIntent().getBooleanExtra("autoplay", false) && Project.TYPE_ANIMATION.equals(project.type)) { handler.post(() -> onAnimationAction(1)); }
         if (!loadPage(currentPage)) {
             finish();
             return;
@@ -217,18 +214,6 @@ public class WorkspaceActivity extends Activity {
         LinearLayout bar = findViewById(R.id.bottomBar);
         bar.setVisibility(View.VISIBLE);
         ((View) colorRow.getParent()).setVisibility(View.GONE);
-        TextView down = barArrow("↓");
-        down.setOnClickListener(v -> {
-            View strip = findViewById(FrameStrip.ID);
-            boolean show = strip.getVisibility() != View.VISIBLE;
-            strip.setVisibility(show ? View.VISIBLE : View.GONE);
-            down.setText(show ? "↓" : "↑");
-        });
-        bar.addView(down, bar.indexOfChild(findViewById(R.id.btnLayers)),
-                new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
-        TextView back = barArrow("←");
-        back.setOnClickListener(v -> onBackPressed());
-        bar.addView(back, new LinearLayout.LayoutParams(0, (int) (44 * d), 1f));
     }
 
     private TextView barArrow(String s) {
@@ -237,6 +222,10 @@ public class WorkspaceActivity extends Activity {
         t.setTextSize(26);
         t.setTextColor(0xFFFFFFFF);
         t.setGravity(android.view.Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xCC333333);
+        bg.setCornerRadius(18f * getResources().getDisplayMetrics().density);
+        t.setBackground(bg);
         return t;
     }
 
@@ -331,7 +320,7 @@ public class WorkspaceActivity extends Activity {
         handler.removeCallbacks(animStep);
         stopAnimSound();
         drawingView.hidePreview();
-        animPlayBtn.setImageResource(R.drawable.ic_art_play);
+        if (animPlayBtn != null) animPlayBtn.setImageResource(R.drawable.ic_art_play);
     }
 
     private void onAnimationAction(int action) {
@@ -345,7 +334,7 @@ public class WorkspaceActivity extends Activity {
         if (action == 1) {
             animPlaying = true;
             animFrame = 0;
-            animPlayBtn.setImageResource(R.drawable.ic_pause);
+            if (animPlayBtn != null) animPlayBtn.setImageResource(R.drawable.ic_pause);
             stepAnimPreview();
         } else if (action == 2) {
             showAnimationMenu();
@@ -366,14 +355,14 @@ public class WorkspaceActivity extends Activity {
                 .setItems(new String[]{
                         "Première image", "Dernière image",
                         "8 images/s", "12 images/s", "24 images/s",
-                        "Exporter (écran animation)"
+                        "Exporter (GIF ou MP4)"
                 }, (dlg, which) -> {
                     if (which == 0) {
                         goToPage(0);
                     } else if (which == 1) {
                         goToPage(project.pageCount - 1);
                     } else if (which == 5) {
-                        openAnimationScreen();
+                        AnimationExporter.choose(this, project, store);
                     } else {
                         setAnimationFps(new int[]{8, 12, 24}[which - 2]);
                     }
@@ -392,6 +381,132 @@ public class WorkspaceActivity extends Activity {
     }
 
     /** Ajoute une image vierge et rouvre l'atelier directement dessus. */
+    boolean isAnimationProject() {
+        return project != null && Project.TYPE_ANIMATION.equals(project.type);
+    }
+
+    void addMannequinSequence(int count) {
+        persist(true);
+        int pw = drawingView.importPageW();
+        int ph = drawingView.importPageH();
+        int start = project.pageCount;
+        try {
+            for (int k = 0; k < count; k++) {
+                DrawingLayer m = new DrawingLayer("mq" + k, "Mannequin", pw, ph);
+                MannequinTool.drawPoseOn(m.bitmap, k);
+                DrawingLayer dr = new DrawingLayer("dr" + k, "Calque 1", pw, ph);
+                java.util.List<DrawingLayer> ls = new java.util.ArrayList<>();
+                ls.add(m);
+                ls.add(dr);
+                store.writeLayers(project, start + k, ls, 1);
+            }
+            project.pageCount = start + count;
+            project.ensureHolds();
+            project.currentPage = start;
+            store.save(project);
+        } catch (IOException e) {
+            Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        recreate();
+    }
+
+    private boolean onionOn = true;
+
+    private void frameTool(int action, int idx) {
+        if (action == 10) {
+            Toast.makeText(this, "page " + currentPage, Toast.LENGTH_SHORT).show(); goToPage(currentPage - 1);
+        } else if (action == 11) {
+            goToPage(currentPage + 1);
+        } else if (action == 12) {
+            onionOn = !onionOn;
+            updateOnion();
+            Toast.makeText(this, onionOn ? "Pelure d'oignon activée" : "Pelure d'oignon désactivée",
+                    Toast.LENGTH_SHORT).show();
+        } else {
+            new AlertDialog.Builder(this)
+                    .setTitle("Image " + (idx + 1))
+                    .setItems(new String[]{"Dupliquer", "Tenir plus longtemps", "Tenir moins longtemps",
+                            "Supprimer"}, (dlg, which) -> editFrame(which, idx))
+                    .show();
+        }
+    }
+
+    private void editFrame(int which, int idx) {
+        stopAnimPreview();
+        persist(true);
+        project.ensureHolds();
+        java.util.ArrayList<Integer> holds = new java.util.ArrayList<>();
+        for (int h : project.holds) {
+            holds.add(h);
+        }
+        int target = idx;
+        try {
+            if (which == 0) {
+                store.duplicatePage(project, idx);
+                holds.add(idx + 1, holds.get(idx));
+                target = idx + 1;
+            } else if (which == 1 || which == 2) {
+                holds.set(idx, Math.max(1, Math.min(12, holds.get(idx) + (which == 1 ? 1 : -1))));
+            } else {
+                if (holds.size() <= 1) {
+                    return;
+                }
+                store.deletePage(project, idx);
+                holds.remove(idx);
+                target = Math.min(idx, holds.size() - 1);
+            }
+            project.pageCount = holds.size();
+            project.holds = new int[holds.size()];
+            for (int i = 0; i < holds.size(); i++) {
+                project.holds[i] = holds.get(i);
+            }
+            project.currentPage = target;
+            store.save(project);
+        } catch (IOException e) {
+            Toast.makeText(this, "Modification impossible", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        loadPage(target);
+    }
+
+    private void updateOnion() {
+        if (!Project.TYPE_ANIMATION.equals(project.type)) {
+            return;
+        }
+        drawingView.setOnionFrames(
+                onionOn ? onionFrame(currentPage - 1, 0xE05050) : null,
+                onionOn ? onionFrame(currentPage + 1, 0x3A74D6) : null);
+    }
+
+    private android.graphics.Bitmap onionFrame(int index, int rgb) {
+        if (index < 0 || index >= project.pageCount || !store.pageFile(project, index).exists()) {
+            return null;
+        }
+        try {
+            android.graphics.Bitmap src = store.readPage(project, index);
+            int w = Math.max(1, project.width / 2);
+            int h = Math.max(1, project.height / 2);
+            android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(w, h,
+                    android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas c = new android.graphics.Canvas(out);
+            c.drawColor(0xFFFFFFFF);
+            c.drawBitmap(src, null, new android.graphics.Rect(0, 0, w, h),
+                    new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+            int[] px = new int[w * h];
+            out.getPixels(px, 0, w, 0, 0, w, h);
+            for (int i = 0; i < px.length; i++) {
+                int p = px[i];
+                int lum = (((p >> 16) & 255) * 3 + ((p >> 8) & 255) * 6 + (p & 255)) / 10;
+                px[i] = ((255 - lum) * 45 / 100) << 24 | rgb;
+            }
+            out.setPixels(px, 0, w, 0, 0, w, h);
+            return out;
+        } catch (IOException | OutOfMemoryError e) {
+            return null;
+        }
+    }
+
     private void addAnimationFrame() {
         project.pageCount++;
         project.ensureHolds();
@@ -404,7 +519,7 @@ public class WorkspaceActivity extends Activity {
             Toast.makeText(this, "Enregistrement impossible", Toast.LENGTH_SHORT).show();
             return;
         }
-        recreate();
+        loadPage(project.currentPage);
     }
 
     // ------------------------------------------------------------------
@@ -418,18 +533,24 @@ public class WorkspaceActivity extends Activity {
         btnPen.setOnClickListener(v -> {
             selectTool(T_PEN);
             boolean open = toolMenu.getVisibility() == View.VISIBLE;
-//            toolMenu.setVisibility(open ? View.GONE : View.VISIBLE);
+            toolMenu.setVisibility(open ? View.GONE : View.VISIBLE);
         });
         for (int i = 0; i < menuButtons.length; i++) {
             final int tool = MENU_TOOLS[i];
             menuButtons[i].setOnClickListener(v -> {
                 if (selectTool(tool)) {
-//                    toolMenu.setVisibility(View.GONE);
+                    toolMenu.setVisibility(View.GONE);
                 }
             });
         }
 
+        addPenToStrip();
+        labelStrip();
         btnUndo.setColorFilter(ICON_LIGHT);
+        ImageButton swapBtn = findViewById(R.id.btnSwap);
+        swapBtn.setAlpha(1f);
+        swapBtn.setColorFilter(ICON_LIGHT);
+        styleToggle(swapBtn, false);
         btnRedo.setColorFilter(ICON_LIGHT);
         btnClear.setColorFilter(ICON_LIGHT);
 
@@ -463,7 +584,7 @@ public class WorkspaceActivity extends Activity {
         textTool = new TextTool(this, drawingView, importer);
         textEditor = new TextEditor(this, drawingView, textTool);
         findViewById(R.id.menuText).setOnClickListener(v -> {
-//            toolMenu.setVisibility(View.GONE);
+            toolMenu.setVisibility(View.GONE);
             ExtraTools.disarmTrame(drawingView);
             ExtraTools.setToolLabel(this, drawingView, "Texte");
             textEditor.start();
@@ -493,10 +614,79 @@ public class WorkspaceActivity extends Activity {
         currentTool = tool;
         updatePenIcon(tool);
         styleToggle(btnPen, tool == T_PEN);
+        styleToggle((ImageButton) findViewById(R.id.btnSwap), tool == T_ERASER);
         for (int i = 0; i < menuButtons.length; i++) {
-            styleToggle(menuButtons[i], MENU_TOOLS[i] == tool);
+            styleStrip(menuButtons[i], MENU_TOOLS[i] == tool);
         }
         return true;
+    }
+
+    /** Palette d'outils noir et blanc : fond clair, icônes bleu nuit, outil actif surligné. */
+    private void styleStrip(ImageButton b, boolean on) {
+        b.setBackground(null);
+        int c = on ? 0xFF2D9CFF : 0xFFFFFFFF;
+        b.setColorFilter(c);
+        Object t = b.getTag();
+        if (t instanceof TextView) { ((TextView) t).setTextColor(c); }
+    }
+
+    private void wrapLabel(ImageButton b, String label) {
+        android.view.ViewGroup parent = (android.view.ViewGroup) b.getParent();
+        int idx = parent.indexOfChild(b);
+        android.view.ViewGroup.LayoutParams lp = b.getLayoutParams();
+        parent.removeView(b);
+        LinearLayout w = new LinearLayout(this);
+        w.setOrientation(LinearLayout.VERTICAL);
+        w.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        b.setLayoutParams(new LinearLayout.LayoutParams(lp.width, lp.height));
+        w.addView(b);
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextSize(8f);
+        t.setTextColor(0xFFFFFFFF);
+        t.setGravity(android.view.Gravity.CENTER);
+        w.addView(t, new LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        b.setTag(t);
+        parent.addView(w, idx, lp);
+    }
+
+    private void labelStrip() {
+        for (ImageButton b : menuButtons) {
+            int id = b.getId();
+            String t = id == R.id.menuFill ? "Remplir" : id == R.id.menuBlur ? "Flou" : id == R.id.menuSmudge ? "Doigt" : id == R.id.menuAuto ? "Auto" : id == R.id.menuLasso ? "Lasso" : id == R.id.menuEraser ? "Gomme" : id == R.id.menuText ? "Texte" : "";
+            wrapLabel(b, t);
+        }
+    }
+
+    /** Ajoute le crayon en fin de palette ; il referme la palette comme les autres outils. */
+    private void addPenToStrip() {
+        ImageButton ref = menuButtons[menuButtons.length - 1];
+        ImageButton pen = new ImageButton(this);
+        pen.setImageResource(R.drawable.ic_t_pen);
+        pen.setContentDescription("Crayon");
+        pen.setLayoutParams(ref.getLayoutParams());
+        pen.setScaleType(ref.getScaleType());
+        pen.setPadding(ref.getPaddingLeft(), ref.getPaddingTop(), ref.getPaddingRight(), ref.getPaddingBottom());
+        styleStrip(pen, false);
+        pen.setOnClickListener(v -> {
+            if (selectTool(T_PEN)) toolMenu.setVisibility(View.GONE);
+        });
+        ((android.view.ViewGroup) ref.getParent()).addView(pen);
+        wrapLabel(pen, "Crayon");
+        ImageButton trame = new ImageButton(this);
+        trame.setImageResource(R.drawable.ic_p_trame);
+        trame.setContentDescription("Trame");
+        trame.setLayoutParams(ref.getLayoutParams());
+        trame.setScaleType(ref.getScaleType());
+        trame.setPadding(ref.getPaddingLeft(), ref.getPaddingTop(), ref.getPaddingRight(), ref.getPaddingBottom());
+        styleStrip(trame, false);
+        trame.setOnClickListener(v -> {
+            toolMenu.setVisibility(View.GONE);
+            ExtraTools.disarmTrame(drawingView);
+            ExtraTools.showTrame(this, drawingView);
+        });
+        ((android.view.ViewGroup) ref.getParent()).addView(trame);
+        wrapLabel(trame, "Trame");
     }
 
     private void styleToggle(ImageButton b, boolean on) {
@@ -577,13 +767,6 @@ public class WorkspaceActivity extends Activity {
     // ------------------------------------------------------------------
 
     private boolean loadPage(int index) {
-        Bitmap bmp;
-        try {
-            bmp = store.readPage(project, index);
-        } catch (IOException e) {
-            Toast.makeText(this, R.string.err_load, Toast.LENGTH_LONG).show();
-            return false;
-        }
         ProjectStore.LayerSet set = null;
         try {
             set = store.readLayers(project, index, project.width, project.height);
@@ -592,11 +775,19 @@ public class WorkspaceActivity extends Activity {
         if (set != null) {
             drawingView.setPageLayers(set.layers, set.selected, project.width, project.height, index);
         } else {
+            Bitmap bmp;
+            try {
+                bmp = store.readPage(project, index);
+            } catch (IOException e) {
+                Toast.makeText(this, R.string.err_load, Toast.LENGTH_LONG).show();
+                return false;
+            }
             drawingView.setPage(bmp, project.width, project.height, index);
         }
         currentPage = index;
         updatePageUi();
-        FrameStrip.refresh(this, project, store, index);
+        handler.post(() -> FrameStrip.refresh(this, project, store, index));
+        handler.post(this::updateOnion);
         updateHistoryButtons();
         return true;
     }
@@ -742,6 +933,8 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     protected void onResume() {
+        addBackArrow();
+        updateLayerCount();
         super.onResume();
         if (!returningFromAnimation) {
             return;
@@ -826,6 +1019,13 @@ public class WorkspaceActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (NastaArchive.onResult(this, requestCode, resultCode, data)) { return; }
+        if (requestCode == 88) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                colorAuto(data.getData());
+            }
+            return;
+        }
         if (importer != null) {
             importer.onActivityResult(requestCode, resultCode, data);
         }
@@ -896,9 +1096,95 @@ public class WorkspaceActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Netteté")
                 .setItems(new String[]{"Désactivée", "Normale (image floue)", "Forte"}, (d, k) -> {
                     TracePrep.force = k;
-                    autoStrokeAsk();
+                    autoFilterAsk();
                 })
                 .show();
+    }
+
+    private void autoFilterAsk() {
+        drawingView.traceFilterPreview(TracePrep.mode);
+        android.app.AlertDialog dlg = new AlertDialog.Builder(this).setTitle("Filtre (aperçu en direct)")
+                .setSingleChoiceItems(new String[]{"Aucun", "Fond uniforme (ombres, papier jauni)", "Traits fins (accentue les fins)", "Noir et blanc net", "Traits pâles (crayon clair)"}, TracePrep.mode, (d, k) -> {
+                    TracePrep.mode = k;
+                    drawingView.traceFilterPreview(k);
+                })
+                .setPositiveButton("Continuer", (d, w) -> {
+                    drawingView.traceFilterPreview(-1);
+                    autoStrokeAsk();
+                })
+                .setNegativeButton("Annuler", (d, w) -> drawingView.traceFilterPreview(-1))
+                .setOnCancelListener(d -> drawingView.traceFilterPreview(-1))
+                .create();
+        dlg.setCanceledOnTouchOutside(false);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setGravity(android.view.Gravity.BOTTOM);
+            dlg.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        }
+        dlg.show();
+    }
+
+    private void showStabPanel(final View anchor) {
+        final float d = getResources().getDisplayMetrics().density;
+        final String[] names = {"Désactivé", "1 (léger)", "2", "3", "4 (fort)"};
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (6 * d), (int) (6 * d), (int) (6 * d), (int) (6 * d));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF2B2B2B);
+        bg.setCornerRadius(10 * d);
+        box.setBackground(bg);
+        final android.widget.PopupWindow pw = new android.widget.PopupWindow(box, -2, -2, true);
+        pw.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        pw.setOutsideTouchable(true);
+        pw.setElevation(8 * d);
+        for (int i = 0; i < names.length; i++) {
+            final int k = i;
+            TextView t = new TextView(this);
+            t.setText(names[i]);
+            t.setTextSize(15f);
+            t.setTextColor(0xFFDDDDDD);
+            t.setPadding((int) (14 * d), (int) (10 * d), (int) (14 * d), (int) (10 * d));
+            t.setOnClickListener(x -> { drawingView.setStabilizer(k); pw.dismiss(); });
+            box.addView(t);
+        }
+        pw.showAsDropDown(anchor, 0, (int) (4 * d));
+    }
+
+    private void showShapePanel(final View anchor) {
+        final float d = getResources().getDisplayMetrics().density;
+        final String[] names = {"Tracé libre", "Ligne", "Rectangle", "Ellipse"};
+        final String[] icons = {"✎", "╱", "▭", "◯"};
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (6 * d), (int) (6 * d), (int) (6 * d), (int) (6 * d));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF2B2B2B);
+        bg.setCornerRadius(10 * d);
+        box.setBackground(bg);
+        final android.widget.PopupWindow pw = new android.widget.PopupWindow(box,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        pw.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        pw.setOutsideTouchable(true);
+        pw.setElevation(8 * d);
+        for (int i = 0; i < names.length; i++) {
+            final int k = i;
+            boolean sel = drawingView.getShape() == i;
+            TextView t = new TextView(this);
+            t.setText(icons[i] + "  " + names[i]);
+            t.setTextSize(15f);
+            t.setTextColor(sel ? 0xFFFFFFFF : 0xFFBBBBBB);
+            t.setPadding((int) (14 * d), (int) (10 * d), (int) (14 * d), (int) (10 * d));
+            if (sel) {
+                t.setBackgroundColor(0xFF444444);
+            }
+            t.setOnClickListener(x -> {
+                drawingView.setShape(k);
+                anchor.setAlpha(k == DrawingView.SHAPE_FREE ? 0.6f : 1f);
+                pw.dismiss();
+            });
+            box.addView(t);
+        }
+        pw.showAsDropDown(anchor, 0, (int) (4 * d));
     }
 
     private void autoStrokeAsk() {
@@ -1010,7 +1296,7 @@ public class WorkspaceActivity extends Activity {
         updatePenIcon(tool);
         styleToggle(btnPen, false);
         for (int i = 0; i < menuButtons.length; i++) {
-            styleToggle(menuButtons[i], MENU_TOOLS[i] == tool);
+            styleStrip(menuButtons[i], MENU_TOOLS[i] == tool);
         }
         return true;
     }
@@ -1029,6 +1315,7 @@ public class WorkspaceActivity extends Activity {
         int pct = Math.max(1, Math.round(drawingView.getToolOpacity() * 100f / 255f));
         seekSize.setProgress(Math.max(0, px - 1));
         textSize.setText(getString(R.string.size_value, px));
+        updateSizeBtn(px);
         seekOpacity.setProgress(pct);
         textOpacity.setText(pct + " %");
         updateFillBar();
@@ -1065,6 +1352,8 @@ public class WorkspaceActivity extends Activity {
                 int px = progress + 1;
                 drawingView.setSize(px);
                 textSize.setText(getString(R.string.size_value, px));
+        updateSizeBtn(px);
+        showStrokePreview();
             }
 
             @Override
@@ -1086,6 +1375,7 @@ public class WorkspaceActivity extends Activity {
                 int pct = Math.max(1, progress);
                 drawingView.setToolOpacity(Math.round(pct * 255f / 100f));
                 textOpacity.setText(pct + " %");
+                showStrokePreview();
             }
 
             @Override
@@ -1115,6 +1405,7 @@ public class WorkspaceActivity extends Activity {
             seekSize.setProgress(px - 1);
             drawingView.setSize(px);
             textSize.setText(getString(R.string.size_value, px));
+        updateSizeBtn(px);
         } else {
             int pct = Math.max(1, Math.min(100, seekOpacity.getProgress() + d));
             seekOpacity.setProgress(pct);
@@ -1133,16 +1424,60 @@ public class WorkspaceActivity extends Activity {
 
     private SidePanel sidePanel;
 
+    private android.graphics.drawable.Drawable swatchDrawable(final int color) {
+        final float d = getResources().getDisplayMetrics().density;
+        return new android.graphics.drawable.Drawable() {
+            final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override public void draw(android.graphics.Canvas c) {
+                android.graphics.Rect r = getBounds();
+                float s = 6f * d;
+                for (float y = r.top; y < r.bottom; y += s) {
+                    for (float x = r.left; x < r.right; x += s) {
+                        p.setColor((((int) ((x - r.left) / s) + (int) ((y - r.top) / s)) % 2 == 0) ? 0xFFFFFFFF : 0xFFBDBDBD);
+                        c.drawRect(x, y, Math.min(x + s, r.right), Math.min(y + s, r.bottom), p);
+                    }
+                }
+                p.setColor(color);
+                android.graphics.Path t = new android.graphics.Path();
+                t.moveTo(r.right, r.top);
+                t.lineTo(r.right, r.bottom);
+                t.lineTo(r.left, r.bottom);
+                t.close();
+                c.drawPath(t, p);
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(2f * d);
+                p.setColor(0xFFF5F5F5);
+                c.drawRect(r.left + d, r.top + d, r.right - d, r.bottom - d, p);
+                p.setStyle(android.graphics.Paint.Style.FILL);
+            }
+            @Override public void setAlpha(int a) { }
+            @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+    }
+
     private void updateColorBtn() {
         View b = findViewById(R.id.btnColor);
         if (b == null || drawingView == null) {
             return;
         }
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        g.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
         g.setColor(drawingView.getToolColor() | 0xFF000000);
         g.setStroke(Math.round(2 * getResources().getDisplayMetrics().density), 0xFFF5F5F5);
-        b.setBackground(g);
+        g.setCornerRadius(6f * getResources().getDisplayMetrics().density);
+        b.setBackground(swatchDrawable(drawingView.getToolColor() | 0xFF000000));
+        if (b.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) b.getLayoutParams();
+            if (lp.weight != 0f) {
+                float d = getResources().getDisplayMetrics().density;
+                lp.weight = 0f;
+                lp.width = (int) (38 * d);
+                lp.leftMargin = (int) (10 * d);
+                lp.rightMargin = (int) (10 * d);
+                b.setLayoutParams(lp);
+            }
+        }
     }
 
     private void setupColorBtn() {
@@ -1157,20 +1492,47 @@ public class WorkspaceActivity extends Activity {
 
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
+        sidePanel.addItem(R.drawable.ic_pencil_nasta, "Crayon physique", () -> showPenDialog());
+        sidePanel.addItem(R.drawable.ic_p_transform, "Transformer", () -> importer.transformLayer());
         sidePanel.addItem(R.drawable.ic_p_auto, "Dessin automatique", () -> findViewById(R.id.menuAuto).performClick());
+        sidePanel.addItem(R.drawable.ic_p_color, "ColorAuto", () -> {
+            android.content.Intent pick = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);
+            pick.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+            pick.setType("image/*");
+            startActivityForResult(pick, 88);
+        });
+        sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> new AlertDialog.Builder(this).setTitle("Cases")
+                .setItems(new String[]{"Cases libres (outil)", "2 cases", "3 cases", "4 cases", "6 cases"}, (dg, kk) -> {
+                    if (kk == 0) { PanelTool.start(this, drawingView); return; }
+                    int k = kk - 1;
+                    android.graphics.Bitmap s = drawingView.snapshot();
+                    if (s == null) return;
+                    int w = s.getWidth(), h = s.getHeight(), cols = k < 2 ? 1 : 2, rows = k == 0 ? 2 : k == 2 ? 2 : 3;
+                    android.graphics.Bitmap o = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+                    android.graphics.Paint p = new android.graphics.Paint();
+                    p.setStyle(android.graphics.Paint.Style.STROKE);
+                    p.setStrokeWidth(w * .008f);
+                    p.setColor(0xFF000000);
+                    float g = w * .025f, cw = (w - g * (cols + 1)) / cols, ch = (h - g * (rows + 1)) / rows;
+                    android.graphics.Canvas c = new android.graphics.Canvas(o);
+                    for (int y = 0; y < rows; y++) for (int x = 0; x < cols; x++) {
+                        float l = g + x * (cw + g), t = g + y * (ch + g);
+                        c.drawRect(l, t, l + cw, t + ch, p);
+                    }
+                    drawingView.addImageLayer("Cases", o);
+                }).show());
         sidePanel.addItem(R.drawable.ic_p_trame, "Remplissage de trame", () ->
                 ExtraTools.showTrame(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_filter, "Filtres", () ->
                 ExtraTools.showFilters(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_onoma, "Onomatopée", () ->
                 ExtraTools.showOnomatopees(this, importer));
-        sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> PanelTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
         sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
-        sidePanel.addItem(R.drawable.ic_p_save, "Enregistrer sur le téléphone", () -> ExportDialog.show(this, drawingView.exportBitmap()));
-        sidePanel.addItem(R.drawable.ic_p_retour, "Retour", () -> quitWorkspace());
+        sidePanel.addItem(R.drawable.ic_p_retour, "Quitter l'atelier", () -> onBackPressed());
+        sidePanel.addItem(R.drawable.ic_p_save, Project.TYPE_ANIMATION.equals(project.type) ? "Exporter l'animation" : "Enregistrer sur le téléphone", () -> { if (Project.TYPE_ANIMATION.equals(project.type)) { persist(true); AnimationExporter.choose(this, project, store); } else { persist(true); ExportDialog.show(this, drawingView.exportBitmap(), project); } });
 
         final View edge = findViewById(R.id.edgeSwipe);
         final float threshold = dp(48);
@@ -1300,7 +1662,110 @@ public class WorkspaceActivity extends Activity {
     // Le bouton du stylo prend l'icône de l'outil actif
     // ------------------------------------------------------------------
 
+    private void updateLayerCount() {
+        if (drawingView == null) { return; }
+        ImageButton b = findViewById(R.id.btnLayers);
+        if (b == null) { return; }
+        android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(bm);
+        android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_layers, null);
+        ic.setBounds(0, 0, 96, 96);
+        ic.draw(c);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFFFFFFF);
+        c.drawRoundRect(24f, 14f, 72f, 62f, 6f, 6f, p);
+        p.setColor(0xFF000000);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        p.setFakeBoldText(true);
+        p.setTextSize(32f);
+        c.drawText(String.valueOf(drawingView.getLayers().size()), 48f, 49f, p);
+        b.setImageTintList(null);
+        b.setImageBitmap(bm);
+    }
+
+    private TextView sizeDot;
+    private void updateSizeBtn(int px) {
+        LinearLayout bar = findViewById(R.id.bottomBar);
+        if (bar == null) { return; }
+        if (sizeDot == null) {
+            sizeDot = new TextView(this);
+            sizeDot.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.END); sizeDot.setPadding(0, 0, (int) (6 * getResources().getDisplayMetrics().density), (int) (5 * getResources().getDisplayMetrics().density));
+            sizeDot.setTextColor(0xFFFFFFFF);
+            sizeDot.setTextSize(12f);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            g.setColor(0xFF000000);
+            g.setStroke(2, 0xFFFFFFFF);
+            sizeDot.setBackground(g);
+            float d = getResources().getDisplayMetrics().density;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (40 * d), (int) (40 * d));
+            lp.gravity = android.view.Gravity.CENTER_VERTICAL;
+            bar.addView(sizeDot, bar.indexOfChild(findViewById(R.id.btnColor)), lp);
+        }
+        sizeDot.setText(String.valueOf(px));
+    }
+
+    private TextView backArrow;
+    private void addBackArrow() {
+        LinearLayout bar = findViewById(R.id.bottomBar);
+        if (bar == null || backArrow != null || findViewById(FrameStrip.ID) != null) { return; }
+        backArrow = barArrow("←");
+        backArrow.setOnClickListener(v -> onBackPressed());
+        bar.addView(backArrow, new LinearLayout.LayoutParams(0, (int) (44 * getResources().getDisplayMetrics().density), 1f));
+    }
+
+    private View strokePreview;
+    private final Runnable hideStrokePreview = () -> {
+        if (strokePreview != null) { strokePreview.setVisibility(View.GONE); }
+    };
+
+    private void showStrokePreview() {
+        if (drawingView == null || seekSize == null || seekOpacity == null
+                || !(drawingView.getParent() instanceof android.widget.FrameLayout)) { return; }
+        final float d = getResources().getDisplayMetrics().density;
+        if (strokePreview == null) {
+            strokePreview = new View(this) {
+                private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                private final android.graphics.Path path = new android.graphics.Path();
+                @Override
+                protected void onDraw(android.graphics.Canvas c) {
+                    int w = getWidth(), h = getHeight();
+                    int sq = Math.max(4, (int) (8 * d));
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                    for (int yy = 0; yy * sq < h; yy++) {
+                        for (int xx = 0; xx * sq < w; xx++) {
+                            p.setColor(((xx + yy) & 1) == 0 ? 0xFFE0E0E0 : 0xFFFFFFFF);
+                            c.drawRect(xx * sq, yy * sq, Math.min(w, (xx + 1) * sq), Math.min(h, (yy + 1) * sq), p);
+                        }
+                    }
+                    float size = Math.min(seekSize.getProgress() + 1, h * 0.7f);
+                    int pct = Math.max(1, seekOpacity.getProgress());
+                    p.setStyle(android.graphics.Paint.Style.STROKE);
+                    p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                    p.setStrokeWidth(size);
+                    p.setColor(drawingView.getToolColor() | 0xFF000000);
+                    p.setAlpha(pct * 255 / 100);
+                    path.reset();
+                    path.moveTo(w * 0.12f, h * 0.6f);
+                    path.cubicTo(w * 0.35f, h * 0.05f, w * 0.6f, h * 0.95f, w * 0.88f, h * 0.4f);
+                    c.drawPath(path, p);
+                }
+            };
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                    (int) (220 * d), (int) (90 * d), android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            lp.topMargin = (int) (110 * d);
+            ((android.view.ViewGroup) drawingView.getParent()).addView(strokePreview, lp);
+        }
+        strokePreview.setVisibility(View.VISIBLE);
+        strokePreview.bringToFront();
+        strokePreview.invalidate();
+        handler.removeCallbacks(hideStrokePreview);
+        handler.postDelayed(hideStrokePreview, 700);
+    }
+
     private void updatePenIcon(int tool) {
+        View cb = findViewById(R.id.btnColor);
+        if (cb != null) { cb.setVisibility(tool == T_ERASER ? View.GONE : View.VISIBLE); }
         if (btnPen == null) {
             return;
         }
@@ -1319,7 +1784,7 @@ public class WorkspaceActivity extends Activity {
             res = R.drawable.ic_t_smudge;
             name = "Estompe";
         } else if (tool == T_ERASER) {
-            res = R.drawable.ic_t_eraser;
+            res = R.drawable.ic_t_pen;
             name = "Gomme";
         } else {
             res = R.drawable.ic_t_pen;
@@ -1327,11 +1792,13 @@ public class WorkspaceActivity extends Activity {
         }
         btnPen.setImageResource(res);
         btnPen.setContentDescription(name);
+        btnPen.animate().rotation(tool == T_ERASER ? 180f : 0f).setDuration(180).start();
         btnPen.post(() -> styleToggle(btnPen, true));
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
+        updateLayerCount();
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             getWindow().getDecorView().setSystemUiVisibility(
@@ -1346,7 +1813,6 @@ public class WorkspaceActivity extends Activity {
 
     private void setupPen() {
         applyPen();
-        findViewById(R.id.penBtn).setOnClickListener(v -> showPenDialog());
     }
 
     private void applyPen() {
@@ -1357,7 +1823,6 @@ public class WorkspaceActivity extends Activity {
         dv.setPen(on ? p.getInt("dist", 90) * dp : 0f);
         dv.setPenStyle(p.getInt("angle", 28), p.getInt("size", 100) / 100f, p.getInt("tip", 26));
         dv.pipetteOn = p.getBoolean("pipette", true);
-        findViewById(R.id.penBtn).setAlpha(on ? 1f : 0.5f);
     }
 
     private void showPenDialog() {
@@ -1408,5 +1873,31 @@ public class WorkspaceActivity extends Activity {
         });
         box.addView(t);
         box.addView(bar);
+    }
+
+    private void colorAuto(android.net.Uri uri) {
+        final android.graphics.Bitmap art = drawingView.exportBitmap();
+        android.widget.Toast.makeText(this, "ColorAuto en cours…", android.widget.Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            android.graphics.Bitmap colors = null;
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                android.graphics.Bitmap ref = android.graphics.BitmapFactory.decodeStream(in);
+                if (ref != null) {
+                    colors = ColorAuto.color(art, ref);
+                }
+            } catch (Exception | OutOfMemoryError ignored) {
+                colors = null;
+            }
+            final android.graphics.Bitmap res = colors;
+            runOnUiThread(() -> {
+                boolean ok = res != null && drawingView.addLayer("ColorAuto")
+                        && drawingView.replaceLayerContent(drawingView.getSelectedLayer(), res);
+                if (ok) {
+                    updateLayerCount();
+                }
+                android.widget.Toast.makeText(this, ok ? "Couleurs ajoutées" : "ColorAuto impossible",
+                        android.widget.Toast.LENGTH_SHORT).show();
+            });
+        }).start();
     }
 }

@@ -2,6 +2,11 @@ package com.virtixstudio.nastapaint;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.ImageDecoder;
+import android.net.Uri;
+import android.os.Build;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.InputType;
@@ -14,6 +19,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.IOException;
+import java.io.InputStream;
 
 /** Nouvelle toile façon ibisPaint : on choisit une taille, aucun nom demandé. */
 public class NewCanvasActivity extends Activity {
@@ -35,20 +41,78 @@ public class NewCanvasActivity extends Activity {
         sv.addView(list);
         setContentView(sv);
         list.addView(tv("Nouveau", 22, Ui.TEXT));
+        TextView photo = tv("Importer une photo  ›", 16, Ui.TEXT);
+        photo.setPadding(0, p(14), 0, p(14));
+        photo.setOnClickListener(v -> {
+            Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            pick.setType("image/*");
+            startActivityForResult(pick, 91);
+        });
+        list.addView(photo);
+        NastaArchive.addRows(this, list, Ui.TEXT);
+        PsdImporter.addRow(this, list, Ui.TEXT);
         link("Manga", MangaModeActivity.class);
         link("Animation", CreateTypeActivity.class);
-        head("Écran");
+        head("Illustration");
+        custom();
+        screen("HD (qualité)", 1440, 3200);
+        screen("1:1 (2K)", 2048, 2048);
+        screen("3:4 (2K)", 1536, 2048);
+        screen("9:16 (2K)", 1152, 2048);
         screen("1:1 (SD)", 1280, 1280);
         screen("3:4 (SD)", 768, 1024);
         screen("9:16 (SD)", 720, 1280);
         screen("Bannière", 1500, 500);
-        head("Papier");
+        screen("Message", 370, 320);
+        screen("Vertical", 690, 4096);
+        head("Pour impression");
+        paper("Carte postale", 100f, 148f);
         paper("A4", 210f, 297f);
         paper("A5", 148f, 210f);
         paper("B4", 257f, 364f);
         paper("B5", 182f, 257f);
-        head("Personnalisé");
-        custom();
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (PsdImporter.onResult(this, request, result, data)) {
+            return;
+        }
+        if (NastaArchive.onResult(this, request, result, data)) {
+            return;
+        }
+        if (request != 91 || result != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        try {
+            Bitmap img = load(data.getData());
+            double k = Math.min(1.0, Math.sqrt(PageFormat.MAX_PIXELS / ((double) img.getWidth() * img.getHeight())));
+            int w = Math.max(PageFormat.MIN_SIDE, (int) (img.getWidth() * k));
+            int h = Math.max(PageFormat.MIN_SIDE, (int) (img.getHeight() * k));
+            create("Photo", w, h, Bitmap.createScaledBitmap(img, w, h, true));
+        } catch (Exception | OutOfMemoryError e) {
+            Toast.makeText(this, "Image illisible", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private Bitmap load(Uri uri) throws IOException {
+        if (Build.VERSION.SDK_INT >= 28) {
+            return ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(), uri),
+                    (dec, info, src) -> {
+                        dec.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                        int side = Math.max(info.getSize().getWidth(), info.getSize().getHeight());
+                        dec.setTargetSampleSize(Math.max(1, side / 3000));
+                    });
+        }
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            Bitmap b = BitmapFactory.decodeStream(in);
+            if (b == null) {
+                throw new IOException("image");
+            }
+            return b;
+        }
     }
 
     private int p(int v) { return Math.round(v * d); }
@@ -64,9 +128,12 @@ public class NewCanvasActivity extends Activity {
     }
 
     private void head(String s) {
-        TextView t = tv(s, 12, Ui.DIM);
-        t.setPadding(0, p(22), 0, p(4));
-        list.addView(t);
+        TextView t = tv(s, 13, Ui.TEXT);
+        t.setBackgroundColor(0x33888888);
+        t.setPadding(p(10), p(6), p(10), p(6));
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2);
+        hp.topMargin = p(16);
+        list.addView(t, hp);
     }
 
     private void link(final String s, final Class<?> c) {
@@ -173,6 +240,10 @@ public class NewCanvasActivity extends Activity {
     }
 
     private void create(String label, int w, int h) {
+        create(label, w, h, null);
+    }
+
+    private void create(String label, int w, int h, Bitmap photo) {
         if (w < PageFormat.MIN_SIDE || h < PageFormat.MIN_SIDE || (long) w * h > PageFormat.MAX_PIXELS) {
             Toast.makeText(this, "Taille hors limites (200 px minimum, 9 millions de pixels maximum)",
                     Toast.LENGTH_LONG).show();
@@ -183,6 +254,9 @@ public class NewCanvasActivity extends Activity {
         Project pr;
         try {
             pr = store.create(Project.TYPE_ILLUSTRATION, "Sans titre " + n, 1, w, h, label);
+            if (photo != null) {
+                store.writePage(pr, 0, photo);
+            }
         } catch (IOException e) {
             Toast.makeText(this, R.string.err_create, Toast.LENGTH_LONG).show();
             return;

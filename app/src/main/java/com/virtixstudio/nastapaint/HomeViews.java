@@ -13,17 +13,22 @@ import android.view.animation.DecelerateInterpolator;
 /** Vues dessinées de l'accueil : icônes vectorielles et logo en cases de manga. */
 final class HomeViews {
 
-    static final int INK = 0xFF2B3545;
-    static final int LINE = 0xFF8A94A3;
+    static final int INK = 0xFF000000;
+    static final int LINE = 0xFF000000;
 
     private HomeViews() {
     }
 
     /** Icône dessinée sur une grille 24 x 24. */
     static final class Icon extends View {
-        static final int BRUSH = 0, GLOBE = 1, GEAR = 2, FB = 3, IG = 4, X = 5, REDDIT = 6, YT = 7;
+        static final int BRUSH = 0, GLOBE = 1, GEAR = 2, FB = 3, IG = 4, X = 5, REDDIT = 6, YT = 7, PLUS = 8, PLAY = 9, DOTS = 10, PENCIL = 11;
 
         private final int type;
+        int color = INK;
+        Icon tint(int c) {
+            color = c;
+            return this;
+        }
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
         private final Path path = new Path();
@@ -44,7 +49,7 @@ final class HomeViews {
             c.save();
             c.translate(getWidth() / 2f - 12f * u, getHeight() / 2f - 12f * u);
             c.scale(u, u);
-            p.setColor(INK);
+            p.setColor(color);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(1.6f);
             switch (type) {
@@ -68,6 +73,35 @@ final class HomeViews {
                     c.drawLine(12f, 3f, 12f, 21f, p);
                     c.drawLine(4.3f, 7.5f, 19.7f, 7.5f, p);
                     c.drawLine(4.3f, 16.5f, 19.7f, 16.5f, p);
+                    break;
+                case PLUS:
+                    c.drawLine(12f, 5f, 12f, 19f, p);
+                    c.drawLine(5f, 12f, 19f, 12f, p);
+                    break;
+                case PLAY:
+                    path.reset();
+                    path.moveTo(8f, 5f);
+                    path.lineTo(19f, 12f);
+                    path.lineTo(8f, 19f);
+                    path.close();
+                    c.drawPath(path, p);
+                    break;
+                case PENCIL:
+                    path.reset();
+                    path.moveTo(4f, 20f);
+                    path.lineTo(5f, 15f);
+                    path.lineTo(16f, 4f);
+                    path.lineTo(20f, 8f);
+                    path.lineTo(9f, 19f);
+                    path.close();
+                    c.drawPath(path, p);
+                    c.drawLine(13f, 7f, 17f, 11f, p);
+                    break;
+                case DOTS:
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawCircle(12f, 5f, 1.9f, p);
+                    c.drawCircle(12f, 12f, 1.9f, p);
+                    c.drawCircle(12f, 19f, 1.9f, p);
                     break;
                 case GEAR:
                     c.drawCircle(12f, 12f, 3.2f, p);

@@ -7,7 +7,13 @@ Application Android de dessin : illustration, manga et animation. Time-lapse, tr
 - Moteur AnimTimeline + CellStore branché ; piste « Calque 1 » = les pages
 - Export GIF et MP4 (avec audio m4a ou aac), import vidéo, piste audio, exemples d'animation avec son, audio converti en AAC
 - Paramètres d'animation façon ibis
-- À faire : plusieurs pistes (atelier à brancher sur la piste active), enregistrement de timeline.txt
+- timeline.txt enregistré dans le dossier du projet à chaque reconstruction de la timeline (AnimationActivity.rebuild)
+- À faire : plusieurs pistes (atelier à brancher sur la piste active), relecture de timeline.txt à l'ouverture
+
+## Enregistrer (fenêtre d'export)
+- Fenêtre sobre : puces Format (PNG, JPG, WebP) et Taille (Origine, 2K, 4K, 8K), bascule Éclaircir, bouton « Enregistrer l'image »
+- Section « Projet modifiable » : .NPF (complet) et .NVP (léger), exportés depuis l'atelier (NastaArchive.exportProject, résultat reçu par WorkspaceActivity)
+- PhoneSaver.save accepte png, jpg (fond blanc) et webp
 
 ## Règles de travail
 1. Économe en quota : pas de gros `cat`, lire avec `grep -n`, `sed -n`, `wc -l`.
@@ -32,3 +38,165 @@ cat >> README.md <<'EOF'
 - Nouvel écran d'accueil clair : logo en cases de manga animé, titre NASTA en police carrée (Russo One), boutons Galerie et virtix comics, réseaux sociaux, politique de confidentialité, à propos, réglages (tutoriel).
 - Liens modifiables côté serveur : éditer `links.json` à la racine du dépôt (clés : comics, tiktok, facebook, instagram, x, reddit, youtube, privacy, about). L'appli le relit au plus toutes les 6 h.
 - Permission INTERNET ajoutée.
+
+## Journal des changements
+
+- Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
+- Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
+- Visionneuse : rotation à deux doigts façon ibis, double tap remet à plat
+- Filigrane : plus de capsule ni de trame diagonale, logo et nom plus petits avec ombre légère
+- Import ibisPaint : le .ipv n'est pas lisible (ni zip ni zlib), on passe par le PSD ; formats maison prévus : NPF (précis) et NVP (léger)
+&
+- Accueil : fond blanc et titre Nasta, selon la maquette
+- Réglages : suggestion de fonctionnalité par mail (virtixstudio@gmail.com)
+- Accueil : palette passée en noir et blanc purs, sans gris-bleu
+- Galerie : menu des options, Supprimer en rouge, Renommer, accès Virtix Comics
+- Galerie : nouvelle barre du bas (globe, +, lecture, crayon, trois points), options grisées sans sélection
+
+- Barre du bas de l'animation alignée sur Ibis : retrait des icônes ♪ et ⚙ (écran d'animation toujours accessible via le menu ⋮)
+
+- Barre du bas de l'animation : retrait des flèches ↓ et ← et des icônes ♪ et ⚙ (retour via le geste système)
+
+- Import image : bouton « Sans fond noir » (rend transparents les pixels quasi noirs)
+
+- Écran de dessin façon Ibis, lot 1 : fond gris neutre autour du canevas, barre du bas gris foncé opaque
+
+- Barre du bas façon Ibis : pastille couleur damier + triangle de couleur, taille collée en bas à droite du rond
+
+- Animation : export GIF/MP4 depuis l atelier (AnimationExporter), le bouton Enregistrer devient Exporter l animation ; plus d écran intermédiaire
+
+- Crayon physique : le rond flottant à gauche du canevas est supprimé, l accès se fait uniquement par le panneau latéral
+
+- Tracé auto : nouvelle étape « Filtre » (fond uniforme, traits fins, noir et blanc net, traits pâles) avant le trait et la précision
+
+- Tracé auto : l étape Filtre affiche un aperçu en direct sur le canevas (fenêtre en bas, sans fond assombri)
+
+- Cases : réouverture sur le calque Cases existant (plus de nouveau cadre ni de réglages à chaque fois) ; pour repartir de zéro, supprimer le calque Cases
+
+- Formes géométriques : le bouton forme ouvre un petit panneau de sélection (libre, ligne, rectangle, ellipse) au lieu de défiler
+
+- Trames : sélecteur façon Ibis (panneau sombre, catégories à gauche, liste avec aperçu, rond couleur et + pour remplir, menu ⋮ pour recolorer les trames posées)
+
+- Trames : aperçu du trait en direct pendant le glissé, trame et couleurs mémorisées (ligne surlignée, nom dans le libellé de l outil), « Quitter la trame » dans le menu ⋮
+
+## Reste à faire
+
+Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
+
+- Écran de création unique : animation, illustration, manga, série, dossier (fusion de NewCanvasActivity et CreateTypeActivity)
+- Écran de création unique : ajouter Série et Dossier à la liste de NewCanvasActivity, brancher Animation en direct, supprimer CreateTypeActivity
+- Vérifier le build de la barre du bas de la galerie (globe, +, lecture, trois points, crayon)
+- Galerie : affichage en grand, vue détails façon explorateur (lignes triables, panneau d'informations), grille en option, sans les trois barres en haut à droite
+- Thème clair et sombre : alpha sur l'accueil seulement, à étendre aux autres écrans
+- Accueil : coller à 100 % à la maquette (police, « Paint 2.0.9v » collé sous « Nasta »)
+- Liens « confidentialité » et « à propos » vides dans links.json
+- Tester la suggestion de fonctionnalité (mail vers virtixstudio@gmail.com)
+
+- Fait (13/12/2026) : palette d outils noir et blanc repliable (ouverture par le bouton crayon, fermeture au choix d un outil) ; note et engrenage uniquement dans la barre du bas de l animation
+- Import vidéo : extraction de frames accélérée (getScaledFrameAtTime + OPTION_CLOSEST_SYNC)
+
+- Fait (13/12/2026) : sélecteur de pinceaux en panneau du bas (liste, aperçu du trait, pinceau actif entouré en bleu) ; plein écran via le bouton de masquage : cache barre du bas, curseurs et palette d outils
+
+- Fait (13/12/2026) : panneau de pinceaux flottant façon ibisPaint (aperçu du pinceau actif, liste, curseurs épaisseur et opacité intégrés, synchronisés avec ceux de l ecran)
+
+- Fait (13/12/2026) : palette d outils façon ibisPaint (collée à gauche, grise, étiquette sous chaque icône, outil actif en bleu)
+
+- Fait (13/12/2026) : accueil avec fond noir et blanc type BD (papier, trame de points aux coins, cadre de page)
+
+- Fait (15/12/2026) : barre du bas de la galerie en noir pur, opacité grisée 0.4 ; le crayon se retourne de 180° quand la gomme est sélectionnée
+
+- Fait (16/12/2026) : lasso avec remplissage translucide en temps réel pendant le tracé
+
+- Fait (16/12/2026) : barre du bas, nombre de calques affiché sur l icone calques
+
+- Fait (16/12/2026) : barre du bas, rond noir avec la taille du pinceau avant la couleur
+
+- Fait (16/12/2026) : barre du bas, couleur en carré arrondi comme Ibis
+
+- Fait (16/12/2026) : barre du bas, fleche retour a droite comme Ibis (appelle onBackPressed)
+
+- Fait (16/12/2026) : menu des options, Dupliquer (copie de lœuvre, titre « … copie »)
+
+- Fait (16/12/2026) : galerie, le bouton lecture lance lanimation sur le canevas pour les oeuvres animees (time-lapse sinon)
+
+- Fait (16/12/2026) : mannequin, bouton Suite dimages (projets animation seulement) : 6/12/24 poses consecutives ajoutees en fin de projet, une pose par image
+
+- Fait (16/12/2026) : import video plus rapide (extraction en parallele, compression PNG hors verrou) avec barre de progression
+
+- Fait (16/12/2026) : ColorAuto, colorie les zones fermees du trait avec une image de reference (nouveau calque)
+
+- Fait (16/12/2026) : animation plus rapide (pelure d'oignon sur le canevas, images precedente/suivante, appui long sur une miniature, ajout d'image sans rechargement)
+
+- Fait (16/12/2026) : mannequin, animations Marche et Direct de boxe (12 images, poses intermediaires)
+
+- Fait (16/12/2026) : ecran Nouveau avec sections Illustration et Impression, nouveaux formats, import d'une photo
+
+- Import d image : mode Maillage (grille 4x4 de points glissables)
+- Import d image : panneau a curseurs (X, Y, zoom, angle) en mode Vue
+- Import d image : options Repeter, Lisse, Cadre et curseurs resynchronises
+- Import d image : options Repeter, Lisse, Cadre, curseurs resynchronises
+- Polices : telechargement Google Fonts (OFL) depuis la galerie, recherche en direct, stockees dans files/fonts
+- Polices : navigateur integre (recherche Google), telechargements .ttf/.otf/.zip ajoutes directement dans l app
+- Fix fuite mémoire : bitmap source du remplissage de trame libéré, file de snapshots timelapse limitée à 4.
+- Trame au pinceau : en glissant le doigt avec une trame active, la trame se peint sur la zone (un simple tap remplit toujours).
+- Gomme : les aperçus de crayons se retournent quand la gomme est active.
+- Bouton gomme déplacé de la barre du bas vers le panneau latéral.
+- Bouton de masquage des outils en haut à droite : plus grand, flèche qui se retourne.
+- Masquage des outils : annuler/rétablir et bouton crayon deviennent semi-transparents.
+- Dessin automatique : zoom/rotation/déplacement de la vue autorisés ; import d'image : rotation de la page à deux doigts hors de l'image.
+- Import vidéo : extraction des images exactes (OPTION_CLOSEST) au lieu des keyframes, fini l'effet diaporama.
+- Import vidéo : décodage MediaCodec d'une traite (FrameFeed), repli image par image si échec.
+
+
+- Fait (18/12/2026) : formats fermés Virtix Studio, NPF (précis : tout le projet, calques, audio) et NVP (léger : pages WebP, sans calques) ; contenu chiffré, en-tête maison ; Importer / Exporter dans l'écran du + ; écran Nasta File supprimé
+
+- Fait (18/12/2026) : import ibisPaint via PSD (8 bits RGB, calques bruts ou RLE) dans l'écran du + : nom, visibilité, opacité, modes Multiplier/Écran/Superposition/Obscurcir/Éclaircir/Addition ; groupes aplatis, calques texte non gérés ; le .ipv reste illisible
+
+- Fait (18/12/2026) : panneau latéral, le crayon remplace la gomme (même bouton crayon / gomme), ColorAuto avec sa propre icône, bouton Retour du panneau supprimé (doublon de la flèche du bas) ; galerie, un seul appui ouvre directement le projet (dessin ou animation)
+
+- Fait (18/12/2026) : le crayon flottant à gauche (réglage Crayon physique : distance, angle, taille) est caché de l'écran de dessin et d'animation ; il est dans le panneau latéral (›), sous « Crayon / Gomme »
+
+- Fait (18/12/2026) : ouverture plus rapide, la page n'est plus décodée deux fois quand il y a des calques ; miniatures et pelure d'oignon chargées juste après l'affichage de la page
+
+- Fait (18/12/2026) : barre du bas façon ibisPaint (sans la flèche du milieu) : swap Stylo / Gomme avec une nouvelle icône maison (crayon, gomme et flèches d'échange), pinceau, taille, couleur, calques, retour ; le bouton crayon seul est retiré de la barre ; même icône dans le panneau latéral
+
+- Fait (18/12/2026) : import d'image façon ibisPaint : maillage lissé (courbe cubique par les 16 points, grille 24x24, aperçu et rendu identiques), le reste de l'interface est masqué pendant l'import (seuls la page, annuler/rétablir et le panneau restent), poignée pour replier les curseurs
+
+## Télécharger l'APK (Termux)
+
+```bash
+cd ~/nasta-paint
+ID=$(gh run list --status success -L 1 --json databaseId -q '.[0].databaseId')
+rm -f /sdcard/Download/NASTA-PAINT/app-debug.apk
+gh run download "$ID" -n NASTA-PAINT-APK -D /sdcard/Download/NASTA-PAINT
+ls -l /sdcard/Download/NASTA-PAINT
+```
+- Animation : barre du bas et bande de frames transparentes
+- Animation : barre du bas et bande de frames transparentes
+- Trames : pois alignés, losanges, anneaux. Pinceaux : marqueur, pinceau sec, crayon de couleur, lavis, stylo gel, poussière
+
+## Compiler sans Gradle (Termux)
+> **Expérimental** : le d8 de Termux plante pour l'instant sur AutoTracer$1 (NullPointerException). En attendant, utiliser les APK de GitHub Actions (gh run download).
+
+Le projet n'a aucune dépendance externe : on peut compiler directement avec les outils du SDK.
+
+Prérequis : `pkg install aapt2 apksigner dx zip` (+ javac, d8, zipalign) et `ANDROID_HOME` pointant vers le SDK (platforms/android-35 ou proche).
+
+Commande, depuis la racine du dépôt :
+
+    ./nasta-build.sh
+
+L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Actions, il s'installe par-dessus l'app). Le script affiche chaque étape (1/7 à 7/7) : ressources, liaison, javac, d8, ajout du dex, zipalign, signature.
+- Menu d'outils : retrait du doublon Crayon/Gomme (déjà dans la barre du bas) ; les deux « Cases » fusionnées en une seule (cases libres, ou 2/3/4/6 cases), l'icône à points reste réservée à Remplissage de trame
+- Réglage taille/opacité : aperçu du trait en direct (damier pour voir la transparence) ; bouton couleur masqué quand la gomme est active
+- Outil Transformer (menu en grille) : déplacer, agrandir, tourner, déformer le calque actif, avec le cadre de l'import d'image ; si le calque ne peut pas être remplacé, le résultat est ajouté en nouveau calque
+- Flèche de sortie de l'atelier : fond sombre arrondi, reste visible avec la barre du bas transparente
+- Menu en grille : bouton « Quitter l'atelier » (icône retour) remis
+- Fix NPE animPlayBtn (clic boutons animation, FrameStrip)
+- Galerie : le clic sur une oeuvre ouvre PreviewActivity (style Ibis Paint)
+- Galerie : clic sur oeuvre = panneau (miniature, Modifier/Lecture/Options), glisser gauche/droite pour changer d'oeuvre
+- Stabilisateur : petit panneau déroulant (comme les formes) au lieu du dialogue central
+- Pinceaux et trames : même fenêtre, collée en bas, qui monte du bas vers le haut
+- Flèche de masquage déplacée dans la barre du bas (après le pinceau) ; elle reste visible quand le reste est masqué
+- Barre du bas : boutons sans fond (icônes en lignes seulement, style Ibis), sauf le bouton de couleur
+- Cases : sélection d'une case (tap) ou de toutes (bouton Toutes), comme Ibis Paint

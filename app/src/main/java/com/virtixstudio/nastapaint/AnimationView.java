@@ -260,7 +260,7 @@ public class AnimationView extends View {
     }
 
     private int timelineHeight() {
-        return (int) (100 * dp);
+        return 0;
     }
 
     private float cellW() {

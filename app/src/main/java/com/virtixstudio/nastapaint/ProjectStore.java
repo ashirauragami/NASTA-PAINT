@@ -345,6 +345,31 @@ public class ProjectStore {
         }
     }
 
+    public Project duplicate(Project p) throws IOException {
+        synchronized (LOCK) {
+            String base = p.title + " copie";
+            String title = base;
+            int n = 2;
+            while (new File(typeRoot(p.type), sanitize(title)).exists()) { title = base + " " + n++; }
+            Project q = create(p.type, title, p.pageCount, p.width, p.height, p.formatLabel);
+            File[] fs = projectDir(p).listFiles();
+            if (fs != null) {
+                for (File f : fs) {
+                    if (f.isFile() && !f.getName().equals(PROJECT_FILE)) { copyFile(f, new File(projectDir(q), f.getName())); }
+                }
+            }
+            return q;
+        }
+    }
+
+    private static void copyFile(File a, File b) throws IOException {
+        try (java.io.InputStream in = new java.io.FileInputStream(a); java.io.OutputStream out = new java.io.FileOutputStream(b)) {
+            byte[] buf = new byte[8192];
+            int r;
+            while ((r = in.read(buf)) > 0) { out.write(buf, 0, r); }
+        }
+    }
+
     public void delete(Project p) {
         synchronized (LOCK) {
             deleteRecursive(projectDir(p));
@@ -384,18 +409,18 @@ public class ProjectStore {
 
     /** Écrit une page de façon sûre : fichier temporaire puis renommage. */
     public void writePage(Project p, int index, Bitmap bmp) throws IOException {
-        synchronized (LOCK) {
-            File dest = pageFile(p, index);
-            File tmp = new File(dest.getParentFile(), dest.getName() + ".tmp");
-            FileOutputStream out = new FileOutputStream(tmp);
-            try {
-                if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) {
-                    throw new IOException("Compression PNG impossible");
-                }
-                out.flush();
-            } finally {
-                out.close();
+        File dest = pageFile(p, index);
+        File tmp = new File(dest.getParentFile(), dest.getName() + ".tmp");
+        FileOutputStream out = new FileOutputStream(tmp);
+        try {
+            if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                throw new IOException("Compression PNG impossible");
             }
+            out.flush();
+        } finally {
+            out.close();
+        }
+        synchronized (LOCK) {
             if (!tmp.renameTo(dest)) {
                 throw new IOException("Écriture de la page impossible");
             }

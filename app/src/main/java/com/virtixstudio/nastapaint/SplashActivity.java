@@ -23,7 +23,7 @@ import android.widget.TextView;
 public class SplashActivity extends Activity {
 
     private static final int INK = HomeViews.INK;
-    private static final int BG = 0xFFE9EDF2;
+    private static final int BG = 0xFFFFFFFF;
 
     private FrameLayout root;
     private IntroView intro;
@@ -38,6 +38,17 @@ public class SplashActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        final android.content.Context app = getApplicationContext();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try {
+                String s = android.util.Log.getStackTraceString(e);
+                ((android.content.ClipboardManager) app.getSystemService(android.content.Context.CLIPBOARD_SERVICE))
+                        .setPrimaryClip(android.content.ClipData.newPlainText("crash", s.substring(0, Math.min(3000, s.length()))));
+            } catch (Throwable x) {
+            }
+            if (prev != null) prev.uncaughtException(t, e);
+        });
         density = getResources().getDisplayMetrics().density;
         Links.refresh(this);
         root = new FrameLayout(this);
@@ -97,10 +108,9 @@ public class SplashActivity extends Activity {
         card.setGravity(Gravity.CENTER_HORIZONTAL);
         card.setPadding(dp(18), dp(10), dp(18), dp(16));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFFF7F9FB, 0xFFECF0F4});
+                new int[]{0xFFFFFFFF, 0xFFFFFFFF});
         g.setCornerRadius(0);
-        g.setStroke(dp(1), 0xFFC8CFD8);
-        card.setBackground(g);
+        wrap.addView(new BdBackground(this), new FrameLayout.LayoutParams(-1, -1));
         wrap.addView(card, new FrameLayout.LayoutParams(-1, -1));
 
         // Engrenage (réglages)
@@ -121,8 +131,8 @@ public class SplashActivity extends Activity {
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.setGravity(Gravity.END);
         titles.setPadding(dp(10), dp(8), 0, 0);
-        TextView nasta = label("NASTA", 48f);
-        nasta.setTypeface(square());
+        TextView nasta = label("Nasta", 48f);
+        nasta.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
         nasta.setIncludeFontPadding(false);
         nasta.setMaxLines(1);
         nasta.setGravity(Gravity.END);
@@ -167,6 +177,11 @@ public class SplashActivity extends Activity {
         TextView about = link("à propos");
         about.setOnClickListener(v -> about());
         card.addView(about);
+        int yr = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+        TextView copy = label("©Virtix studio 2024" + (yr > 2024 ? " - " + yr : ""), 12f);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
+        clp.topMargin = dp(14);
+        card.addView(copy, clp);
         return wrap;
     }
 
@@ -179,9 +194,9 @@ public class SplashActivity extends Activity {
 
         FrameLayout circle = new FrameLayout(this);
         GradientDrawable o = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFFFFFFFF, 0xFFE4E9EF});
+                new int[]{0xFFFFFFFF, 0xFFFFFFFF});
         o.setShape(GradientDrawable.OVAL);
-        o.setStroke(dp(2), 0xFF5B6676);
+        o.setStroke(dp(2), 0xFF000000);
         circle.setBackground(o);
         circle.setElevation(dp(6));
         circle.addView(new HomeViews.Icon(this, icon),
@@ -201,7 +216,7 @@ public class SplashActivity extends Activity {
         FrameLayout circle = new FrameLayout(this);
         GradientDrawable o = new GradientDrawable();
         o.setShape(GradientDrawable.OVAL);
-        o.setColor(0xFFF7F9FB);
+        o.setColor(0xFFFFFFFF);
         o.setStroke(dp(2), INK);
         circle.setBackground(o);
         circle.addView(new HomeViews.Icon(this, icon),
@@ -229,7 +244,7 @@ public class SplashActivity extends Activity {
 
     private TextView link(String s) {
         TextView t = label(s, 15f);
-        t.setTextColor(0xFF4A5566);
+        t.setTextColor(0xFF000000);
         t.setPaintFlags(t.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
         t.setPadding(dp(8), dp(4), dp(8), dp(4));
         return t;
@@ -255,13 +270,21 @@ public class SplashActivity extends Activity {
     private void settings() {
         new AlertDialog.Builder(this)
                 .setTitle("Réglages")
-                .setItems(new String[]{"Tutoriel", "À propos"}, (d, w) -> {
+                .setItems(new String[]{"Tutoriel", "Suggérer une fonctionnalité", "À propos"}, (d, w) -> {
                     if (w == 0) {
                         startActivity(new Intent(this, TutorialActivity.class));
+                    } else if (w == 1) {
+                        suggest();
                     } else {
                         about();
                     }
                 }).show();
+    }
+
+    private void suggest() {
+        Intent i = new Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:virtixstudio@gmail.com"));
+        i.putExtra(Intent.EXTRA_SUBJECT, "Suggestion NASTA Paint " + version());
+        try { startActivity(i); } catch (Exception e) { android.widget.Toast.makeText(this, "Aucune application mail", android.widget.Toast.LENGTH_SHORT).show(); }
     }
 
     private void about() {

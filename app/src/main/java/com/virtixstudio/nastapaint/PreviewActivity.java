@@ -245,6 +245,7 @@ public class PreviewActivity extends Activity {
         private float fit = 1f;
         private float lx;
         private float ly;
+        private float la;
 
         ZoomView(Context c) {
             super(c);
@@ -301,7 +302,7 @@ public class PreviewActivity extends Activity {
 
         private float scale() {
             m.getValues(v);
-            return v[Matrix.MSCALE_X];
+            return (float) Math.hypot(v[Matrix.MSCALE_X], v[Matrix.MSKEW_Y]);
         }
 
         private void fitNow() {
@@ -359,7 +360,10 @@ public class PreviewActivity extends Activity {
             }
             r.set(0, 0, bmp.getWidth(), bmp.getHeight());
             m.mapRect(r);
-            canvas.drawRect(r, bg);
+            canvas.save();
+            canvas.concat(m);
+            canvas.drawRect(0, 0, bmp.getWidth(), bmp.getHeight(), bg);
+            canvas.restore();
             paint.setFilterBitmap(scale() < 3f);
             canvas.drawBitmap(bmp, m, paint);
         }
@@ -386,6 +390,18 @@ public class PreviewActivity extends Activity {
             }
             cx /= c;
             cy /= c;
+            if (e.getPointerCount() == 2) {
+                float na = (float) Math.toDegrees(Math.atan2(e.getY(1) - e.getY(0), e.getX(1) - e.getX(0)));
+                if (a == MotionEvent.ACTION_MOVE) {
+                    if (bmp != null) {
+                        float da = na - la;
+                        if (da > 180f) da -= 360f;
+                        if (da < -180f) da += 360f;
+                        m.postRotate(da, cx, cy);
+                    }
+                }
+                la = na;
+            }
             if (a == MotionEvent.ACTION_DOWN
                     || a == MotionEvent.ACTION_POINTER_DOWN
                     || a == MotionEvent.ACTION_POINTER_UP) {

@@ -840,7 +840,71 @@ final class MannequinTool {
                 .setView(sv)
                 .setNegativeButton("Fermer", null)
                 .setPositiveButton("Insérer", (dd, i) -> insert(a, dv, pw, ph))
+                .setNeutralButton(isAnim(a) ? "Suite d’images" : null, (dd, i) -> sequence(a))
                 .show();
+    }
+
+    static void drawPoseOn(Bitmap bmp, int k) {
+        draw(new Canvas(bmp), bmp.getWidth(), bmp.getHeight(), motion != null ? motion[k % motion.length] : POSES.get((sPose + k) % POSES.size()), sYaw, sPitch, sSize, sOx, sOy);
+    }
+
+    private static boolean isAnim(Activity a) {
+        return a instanceof WorkspaceActivity && ((WorkspaceActivity) a).isAnimationProject();
+    }
+
+    private static float[][] motion;
+
+    /** Poses intermédiaires en boucle entre des poses clés placées aux images "at". */
+    private static float[][] motion(String[] keys, int[] at, int n, boolean ease) {
+        float[][] out = new float[n][];
+        for (int f = 0; f < n; f++) {
+            int k = keys.length - 1;
+            while (at[k] > f) {
+                k--;
+            }
+            float[] from = parse(keys[k]);
+            float[] to = parse(keys[(k + 1) % keys.length]);
+            int end = k + 1 < keys.length ? at[k + 1] : n;
+            float t = (f - at[k]) / (float) (end - at[k]);
+            if (ease) {
+                t = t * t * (3f - 2f * t);
+            }
+            float[] q = new float[from.length];
+            for (int i = 0; i < q.length; i++) {
+                q[i] = from[i] + (to[i] - from[i]) * t;
+            }
+            out[f] = q;
+        }
+        return out;
+    }
+
+    private static float[][] walk() {
+        return motion(new String[]{
+                "lf=28 lk=6 lp=12 mf=-20 mk=18 mp=-22 af=-22 ae=18 bf=26 be=30 st=-6 sl=3 la=2 ma=2",
+                "lf=4 lk=5 mf=12 mk=62 mp=-12 af=0 ae=18 bf=2 be=22 sl=3 la=2 ma=2",
+                "mf=28 mk=6 mp=12 lf=-20 lk=18 lp=-22 bf=-22 be=18 af=26 ae=30 st=6 sl=3 la=2 ma=2",
+                "mf=4 mk=5 lf=12 lk=62 lp=-12 bf=0 be=18 af=2 ae=22 sl=3 la=2 ma=2"},
+                new int[]{0, 3, 6, 9}, 12, false);
+    }
+
+    private static float[][] jab() {
+        String guard = "py=-35 st=14 sl=10 hp=12 la=10 lf=14 lk=18 mf=-16 mk=16 ma=12 af=60 aa=12 ae=120 bf=70 ba=8 be=128";
+        String load = "py=-40 st=26 sl=8 hp=14 la=10 lf=12 lk=24 mf=-18 mk=24 ma=12 af=46 aa=14 ae=130 bf=70 ba=8 be=128";
+        String hit = "py=-25 st=-22 sl=10 hp=8 lf=20 lk=26 la=8 mf=-24 mk=18 ma=10 af=90 aa=0 ae=3 bf=55 ba=10 be=125";
+        return motion(new String[]{guard, load, hit, hit}, new int[]{0, 3, 5, 8}, 12, true);
+    }
+
+    private static void sequence(final Activity a) {
+        final String[] c = {"Marche (12 images)", "Direct de boxe (12 images)",
+                "6 poses", "12 poses", "24 poses"};
+        final int[] n = {6, 12, 24};
+        new AlertDialog.Builder(a).setTitle("Suite d’images")
+                .setItems(c, (d, w) -> {
+                    motion = w == 0 ? walk() : w == 1 ? jab() : null;
+                    ((WorkspaceActivity) a).addMannequinSequence(w < 2 ? 12 : n[w - 2]);
+                    motion = null;
+                })
+                .setNegativeButton("Annuler", null).show();
     }
 
     static ImageImporter importer;
