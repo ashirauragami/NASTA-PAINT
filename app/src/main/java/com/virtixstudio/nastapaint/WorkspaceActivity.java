@@ -357,14 +357,14 @@ public class WorkspaceActivity extends Activity {
                 .setItems(new String[]{
                         "Première image", "Dernière image",
                         "8 images/s", "12 images/s", "24 images/s",
-                        "Exporter (écran animation)"
+                        "Exporter (GIF ou MP4)"
                 }, (dlg, which) -> {
                     if (which == 0) {
                         goToPage(0);
                     } else if (which == 1) {
                         goToPage(project.pageCount - 1);
                     } else if (which == 5) {
-                        openAnimationScreen();
+                        AnimationExporter.choose(this, project, store);
                     } else {
                         setAnimationFps(new int[]{8, 12, 24}[which - 2]);
                     }
@@ -1443,7 +1443,7 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
-        sidePanel.addItem(R.drawable.ic_p_save, "Enregistrer sur le téléphone", () -> ExportDialog.show(this, drawingView.exportBitmap()));
+        sidePanel.addItem(R.drawable.ic_p_save, Project.TYPE_ANIMATION.equals(project.type) ? "Exporter l'animation" : "Enregistrer sur le téléphone", () -> { if (Project.TYPE_ANIMATION.equals(project.type)) { persist(true); AnimationExporter.choose(this, project, store); } else { ExportDialog.show(this, drawingView.exportBitmap()); } });
 
         final View edge = findViewById(R.id.edgeSwipe);
         final float threshold = dp(48);

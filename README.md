@@ -57,6 +57,8 @@ cat >> README.md <<'EOF'
 
 - Barre du bas façon Ibis : pastille couleur damier + triangle de couleur, taille collée en bas à droite du rond
 
+- Animation : export GIF/MP4 depuis l atelier (AnimationExporter), le bouton Enregistrer devient Exporter l animation ; plus d écran intermédiaire
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
