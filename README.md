@@ -20,6 +20,10 @@ Application Android de dessin : illustration, manga et animation. Time-lapse, tr
 - Le résultat revient à CreateTypeActivity (onActivityResult, code 91) qui crée le projet ; les réglages de pelure sont enregistrés dans les préférences « nasta »
 - À faire : partir d'un projet existant, fond transparent ou coloré, nouveaux exemples (cycles de course et de parole, mascotte)
 
+## Modèles 3D (étape 1)
+- Model3DActivity : moteur OpenGL ES 2 maison, sans bibliothèque ; maillages codés à la main (cube, tasse avec anse, maison) ; rotation au doigt, zoom en pinçant ; entrée « Modèles 3D » dans le panneau latéral de l'atelier
+- À faire : chaussure, main, mannequin 3D articulé avec poses, référence 3D sous le dessin, puis animation 3D
+
 ## Règles de travail
 1. Économe en quota : pas de gros `cat`, lire avec `grep -n`, `sed -n`, `wc -l`.
 2. Modifications par `sed` ciblé ou petits fichiers, ancre vérifiée avant. Jamais de patch.
