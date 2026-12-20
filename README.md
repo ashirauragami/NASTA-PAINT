@@ -71,6 +71,8 @@ cat >> README.md <<'EOF'
 
 - Trames : sélecteur façon Ibis (panneau sombre, catégories à gauche, liste avec aperçu, rond couleur et + pour remplir, menu ⋮ pour recolorer les trames posées)
 
+- Trames : aperçu du trait en direct pendant le glissé, trame et couleurs mémorisées (ligne surlignée, nom dans le libellé de l outil), « Quitter la trame » dans le menu ⋮
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.

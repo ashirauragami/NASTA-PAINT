@@ -232,11 +232,90 @@ final class ExtraTools {
     }
 
     static boolean trameArmed;
+    private static int[] TCOL;
+    private static int TDEF;
+    private static int trameSel = -1;
+    private static android.view.View trameLive;
+    private static final Path liveTrace = new Path();
+    private static float liveWidth = 4f;
+    private static int liveColor = 0x99000000;
+
+    private static void attachLive(Activity a, final DrawingView dv) {
+        if (trameLive != null || !(dv.getParent() instanceof android.widget.FrameLayout)) {
+            return;
+        }
+        final android.widget.FrameLayout par = (android.widget.FrameLayout) dv.getParent();
+        trameLive = new android.view.View(a) {
+            private final Paint lp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas c) {
+                if (liveTrace.isEmpty()) {
+                    return;
+                }
+                lp.setStyle(Paint.Style.STROKE);
+                lp.setStrokeCap(Paint.Cap.ROUND);
+                lp.setStrokeJoin(Paint.Join.ROUND);
+                lp.setStrokeWidth(liveWidth);
+                lp.setColor(liveColor);
+                c.drawPath(liveTrace, lp);
+            }
+        };
+        trameLive.setClickable(false);
+        trameLive.setFocusable(false);
+        par.addView(trameLive, par.indexOfChild(dv) + 1, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private static void detachLive() {
+        if (trameLive != null && trameLive.getParent() instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) trameLive.getParent()).removeView(trameLive);
+        }
+        trameLive = null;
+        liveTrace.reset();
+    }
+
+    private static void liveClear() {
+        liveTrace.reset();
+        if (trameLive != null) {
+            trameLive.invalidate();
+        }
+    }
+
+    private static float liveScale(DrawingView dv, float x, float y) {
+        int w = dv.getPageWidth();
+        int h = dv.getPageHeight();
+        float[] a0 = toPage(dv, x, y, w, h);
+        float[] a1 = toPage(dv, x + 50f, y, w, h);
+        if (a0 == null || a1 == null || a1[0] == a0[0]) {
+            return 1f;
+        }
+        return 50f / Math.abs(a1[0] - a0[0]);
+    }
+
+    private static void liveUpdate(DrawingView dv, java.util.ArrayList<float[]> pts) {
+        if (trameLive == null || pts.size() < 2) {
+            return;
+        }
+        liveWidth = Math.max(2f, dv.getPenSize()) * liveScale(dv, pts.get(0)[0], pts.get(0)[1]);
+        liveTrace.reset();
+        boolean fst = true;
+        for (float[] p : pts) {
+            if (fst) {
+                liveTrace.moveTo(p[0], p[1]);
+                liveTrace.lineTo(p[0] + 0.1f, p[1]);
+                fst = false;
+            } else {
+                liveTrace.lineTo(p[0], p[1]);
+            }
+        }
+        trameLive.invalidate();
+    }
 
     static void disarmTrame(DrawingView dv) {
         if (trameArmed) {
             dv.setOnTouchListener(null);
             trameArmed = false;
+            trameSel = -1;
+            detachLive();
         }
     }
 
@@ -282,8 +361,19 @@ final class ExtraTools {
 
     static void showTrame(final Activity a, final DrawingView dv) {
         final float d = a.getResources().getDisplayMetrics().density;
-        final int[] colors = new int[TRAMES.length];
-        java.util.Arrays.fill(colors, dv.getToolColor() | 0xFF000000);
+        int cur = dv.getToolColor() | 0xFF000000;
+        if (TCOL == null || TCOL.length != TRAMES.length) {
+            TCOL = new int[TRAMES.length];
+            java.util.Arrays.fill(TCOL, cur);
+        } else {
+            for (int i = 0; i < TCOL.length; i++) {
+                if (TCOL[i] == TDEF) {
+                    TCOL[i] = cur;
+                }
+            }
+        }
+        TDEF = cur;
+        final int[] colors = TCOL;
         final java.util.ArrayList<Integer> vus = new java.util.ArrayList<>();
         final AlertDialog[] dlg = new AlertDialog[1];
         final int[] cat = {0};
@@ -308,6 +398,9 @@ final class ExtraTools {
                 final int idx = vus.get(i);
                 android.widget.LinearLayout row = new android.widget.LinearLayout(a);
                 row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                if (idx == trameSel) {
+                    row.setBackgroundColor(0xFFE6E6E6);
+                }
                 row.setPadding((int) (8 * d), (int) (6 * d), (int) (8 * d), (int) (6 * d));
                 android.widget.ImageView iv = new android.widget.ImageView(a);
                 iv.setImageBitmap(tramePreview(idx, colors[idx]));
@@ -378,8 +471,13 @@ final class ExtraTools {
         dots.setOnClickListener(x -> {
             android.widget.PopupMenu pm = new android.widget.PopupMenu(a, dots);
             pm.getMenu().add("Recolorer les trames posées");
+            pm.getMenu().add("Quitter la trame (revenir au pinceau)");
             pm.setOnMenuItemClickListener(it -> {
-                recolor.run();
+                if (it.getTitle().toString().startsWith("Quitter")) {
+                    disarmTrame(dv);
+                } else {
+                    recolor.run();
+                }
                 return true;
             });
             pm.show();
@@ -533,7 +631,10 @@ final class ExtraTools {
     private static void armTrame(final Activity a, final DrawingView dv, final int which, final int color) {
         toast(a, "Trame active : touche les zones. Deux doigts : déplacer la page. Change d'outil pour arrêter.");
         trameArmed = true;
-        setToolLabel(a, dv, "Trame");
+        trameSel = which;
+        attachLive(a, dv);
+        liveColor = (color & 0xFFFFFF) | 0x99000000;
+        setToolLabel(a, dv, "Trame · " + TRAMES[which]);
         final boolean[] multi = {false};
         final java.util.ArrayList<float[]> pts = new java.util.ArrayList<>();
         final boolean[] drag = {false};
@@ -544,6 +645,7 @@ final class ExtraTools {
                 drag[0] = false;
                 pts.clear();
                 pts.add(new float[]{e.getX(), e.getY()});
+                liveClear();
                 return true;
             }
             if (act == MotionEvent.ACTION_POINTER_DOWN || e.getPointerCount() >= 2) {
@@ -560,6 +662,7 @@ final class ExtraTools {
                     return true;
                 }
                 float[] f = pts.get(0);
+                liveUpdate(dv, pts);
                 float dx = e.getX() - f[0];
                 float dy = e.getY() - f[1];
                 if (!drag[0] && dx * dx + dy * dy > 400f) {
@@ -667,6 +770,7 @@ final class ExtraTools {
                 final Bitmap done = bmp;
                 a.runOnUiThread(() -> {
                     boolean ok = false;
+                    liveClear();
                     try {
                         DrawingLayer cible = dv.calqueTrame();
                         ok = cible != null ? dv.replaceLayerContent(cible, done) : dv.addImageLayer("Trame", done);
