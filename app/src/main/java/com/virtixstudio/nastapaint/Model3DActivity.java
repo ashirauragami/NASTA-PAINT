@@ -160,21 +160,50 @@ public class Model3DActivity extends Activity {
         return m;
     }
 
-    /** Rendu OpenGL ES 2 : ombrage doux, face toujours orientée vers la caméra. */
+    static final class Msaa implements GLSurfaceView.EGLConfigChooser {
+        @Override
+        public EGLConfig chooseConfig(javax.microedition.khronos.egl.EGL10 egl,
+                javax.microedition.khronos.egl.EGLDisplay dsp) {
+            for (int ss : new int[]{4, 2, 0}) {
+                int[] at = {0x3024, 8, 0x3023, 8, 0x3022, 8, 0x3025, 16, 0x3040, 4,
+                        0x3032, ss > 0 ? 1 : 0, 0x3031, ss, 0x3038};
+                EGLConfig[] cf = new EGLConfig[1];
+                int[] nc = new int[1];
+                if (egl.eglChooseConfig(dsp, at, cf, 1, nc) && nc[0] > 0) {
+                    return cf[0];
+                }
+            }
+            return null;
+        }
+    }
+
+    /** Rendu OpenGL ES 2 : éclairage par pixel, matières, VBO en cache. */
     static final class Rend implements GLSurfaceView.Renderer {
         volatile float yaw = -25f, pitch = 18f, dist = 4.2f;
         volatile int want = 0;
-        private int cur = -1, prog, aPos, aNor, uMvp, uRot, uColor, count;
-        private FloatBuffer vb;
+        private int cur = -1, prog, aPos, aNor, uMvp, uRot, uColor, uMat, uEye, vbo, count;
+        private float[] mat = new float[6];
+        private final java.util.HashMap<Integer, int[]> cache = new java.util.HashMap<>();
         private final float[] proj = new float[16], view = new float[16], rot = new float[16];
         private final float[] tmp = new float[16], mvp = new float[16];
 
-        private static final String VS = "uniform mat4 uMvp; uniform mat4 uRot; attribute vec3 aPos; attribute vec3 aNor; varying float vL;"
-                + "void main(){ vec3 n = normalize((uRot * vec4(aNor, 0.0)).xyz); if (n.z < 0.0) n = -n;"
-                + " float l = max(dot(n, normalize(vec3(0.35, 0.75, 0.55))), 0.0); vL = 0.30 + 0.70 * l;"
+        private static final String VS = "uniform mat4 uMvp; uniform mat4 uRot; attribute vec3 aPos;"
+                + " attribute vec3 aNor; varying vec3 vN; varying vec3 vP;"
+                + " void main(){ vN = (uRot * vec4(aNor, 0.0)).xyz; vP = (uRot * vec4(aPos, 1.0)).xyz;"
                 + " gl_Position = uMvp * vec4(aPos, 1.0); }";
-        private static final String FS = "precision mediump float; uniform vec4 uColor; varying float vL;"
-                + "void main(){ gl_FragColor = vec4(uColor.rgb * vL, 1.0); }";
+        private static final String FS = "#ifdef GL_FRAGMENT_PRECISION_HIGH\n precision highp float;\n"
+                + "#else\n precision mediump float;\n#endif\n"
+                + "uniform vec3 uColor; uniform vec3 uMat; uniform vec3 uEye; varying vec3 vN; varying vec3 vP;"
+                + " void main(){ vec3 n = normalize(vN); vec3 v = normalize(uEye - vP);"
+                + " if (dot(n, v) < 0.0) n = -n;"
+                + " vec3 l1 = normalize(vec3(0.4, 0.8, 0.6)); vec3 l2 = normalize(vec3(-0.7, 0.2, 0.4));"
+                + " float d1 = max(dot(n, l1), 0.0); float d2 = max(dot(n, l2), 0.0);"
+                + " float sp = pow(max(dot(n, normalize(l1 + v)), 0.0), uMat.y) * uMat.x * step(0.001, d1);"
+                + " float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.25;"
+                + " vec3 amb = mix(vec3(0.16, 0.15, 0.14), vec3(0.32, 0.34, 0.38), 0.5 + 0.5 * n.y);"
+                + " vec3 c = uColor * (amb + vec3(1.0, 0.96, 0.9) * d1 * 0.8 + vec3(0.5, 0.6, 0.8) * d2 * 0.25)"
+                + " + vec3(sp) + vec3(0.5, 0.6, 0.8) * rim;"
+                + " gl_FragColor = vec4(mix(c, uColor, uMat.z), 1.0); }";
 
         private int shader(int type, String src) {
             int s = GLES20.glCreateShader(type);
@@ -196,6 +225,9 @@ public class Model3DActivity extends Activity {
             uMvp = GLES20.glGetUniformLocation(prog, "uMvp");
             uRot = GLES20.glGetUniformLocation(prog, "uRot");
             uColor = GLES20.glGetUniformLocation(prog, "uColor");
+            uMat = GLES20.glGetUniformLocation(prog, "uMat");
+            uEye = GLES20.glGetUniformLocation(prog, "uEye");
+            cache.clear();
             cur = -1;
         }
 
@@ -208,9 +240,19 @@ public class Model3DActivity extends Activity {
         @Override
         public void onDrawFrame(GL10 g) {
             if (want != cur) {
-                Mesh m = ModelCatalog.build(want);
-                vb = m.buffer();
-                count = m.n / 6;
+                int[] en = cache.get(want);
+                if (en == null) {
+                    Mesh m = ModelCatalog.build(want);
+                    int[] id = new int[1];
+                    GLES20.glGenBuffers(1, id, 0);
+                    GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, id[0]);
+                    GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, m.n * 4, m.buffer(), GLES20.GL_STATIC_DRAW);
+                    en = new int[]{id[0], m.n / 6};
+                    cache.put(want, en);
+                }
+                vbo = en[0];
+                count = en[1];
+                mat = ModelCatalog.mat(want);
                 cur = want;
             }
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
@@ -223,12 +265,13 @@ public class Model3DActivity extends Activity {
             GLES20.glUseProgram(prog);
             GLES20.glUniformMatrix4fv(uMvp, 1, false, mvp, 0);
             GLES20.glUniformMatrix4fv(uRot, 1, false, rot, 0);
-            GLES20.glUniform4f(uColor, 0.894f, 0.878f, 0.847f, 1f);
-            vb.position(0);
-            GLES20.glVertexAttribPointer(aPos, 3, GLES20.GL_FLOAT, false, 24, vb);
+            GLES20.glUniform3f(uColor, mat[0], mat[1], mat[2]);
+            GLES20.glUniform3f(uMat, mat[3], mat[4], mat[5]);
+            GLES20.glUniform3f(uEye, 0f, 0f, dist);
+            GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, vbo);
+            GLES20.glVertexAttribPointer(aPos, 3, GLES20.GL_FLOAT, false, 24, 0);
             GLES20.glEnableVertexAttribArray(aPos);
-            vb.position(3);
-            GLES20.glVertexAttribPointer(aNor, 3, GLES20.GL_FLOAT, false, 24, vb);
+            GLES20.glVertexAttribPointer(aNor, 3, GLES20.GL_FLOAT, false, 24, 12);
             GLES20.glEnableVertexAttribArray(aNor);
             GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, count);
         }
@@ -242,7 +285,7 @@ public class Model3DActivity extends Activity {
         }
         rd = new Rend();
         gl = new GLSurfaceView(this);
-        gl.setEGLContextClientVersion(2);
+        gl.setEGLContextClientVersion(2);\n        gl.setEGLConfigChooser(new Msaa());
         gl.setRenderer(rd);
         gl.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
 

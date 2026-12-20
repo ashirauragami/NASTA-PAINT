@@ -43,6 +43,20 @@ final class ModelCatalog {
         rev(m, p, cx, cy, cz, r, 20);
     }
 
+    static float[] mat(int code) {
+        int t = code / 100, i = code % 100;
+        switch (t) {
+            case 0: return new float[]{.85f, .14f, .14f, .5f, 48, 0};
+            case 1: return new float[]{.2f, .35f, .8f, .4f, 32, 0};
+            case 2: return i == 0 ? new float[]{.95f, .95f, .92f, .9f, 96, 0} : new float[]{.85f, .78f, .65f, .3f, 16, 0};
+            case 3: return new float[]{1f, i == 1 ? .9f : .5f, i == 1 ? .3f : .08f, 0, 1, .85f};
+            case 4: return new float[]{.75f, .77f, .8f, 1f, 96, 0};
+            case 5: return new float[]{.9f, .7f, .58f, .2f, 12, 0};
+            default: return i == 1 ? new float[]{.25f, .55f, .22f, .1f, 8, 0}
+                    : i == 2 ? new float[]{.5f, .5f, .5f, .15f, 10, 0} : new float[]{.55f, .36f, .2f, .15f, 10, 0};
+        }
+    }
+
     static Mesh build(int code) {
         int t = code / 100, i = code % 100;
         if (t == 2 && i == 0) return Model3DActivity.tasse();

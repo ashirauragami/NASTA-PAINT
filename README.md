@@ -221,3 +221,4 @@ L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Ac
 - Barre du bas : boutons sans fond (icônes en lignes seulement, style Ibis), sauf le bouton de couleur
 - Cases : sélection d'une case (tap) ou de toutes (bouton Toutes), comme Ibis Paint
 - Modèles 3D : panneau de références à onglets (Chaussures, Accessoires, Objets, Éléments, Armes, Mains, Décor), catalogue dans ModelCatalog.java
+- Rendu 3D : éclairage par pixel (2 lumières, reflet, liseré), matières par objet, MSAA 4x, maillages en VBO mis en cache
