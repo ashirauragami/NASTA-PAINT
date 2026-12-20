@@ -69,6 +69,8 @@ cat >> README.md <<'EOF'
 
 - Formes géométriques : le bouton forme ouvre un petit panneau de sélection (libre, ligne, rectangle, ellipse) au lieu de défiler
 
+- Trames : sélecteur façon Ibis (panneau sombre, catégories à gauche, liste avec aperçu, rond couleur et + pour remplir, menu ⋮ pour recolorer les trames posées)
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.

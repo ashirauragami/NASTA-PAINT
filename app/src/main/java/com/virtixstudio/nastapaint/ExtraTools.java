@@ -285,11 +285,20 @@ final class ExtraTools {
         final int[] colors = new int[TRAMES.length];
         java.util.Arrays.fill(colors, dv.getToolColor() | 0xFF000000);
         final java.util.ArrayList<Integer> vus = new java.util.ArrayList<>();
-        for (int i = 0; i < TRAMES.length; i++) {
-            vus.add(i);
-        }
-        final android.widget.ListView list = new android.widget.ListView(a);
         final AlertDialog[] dlg = new AlertDialog[1];
+        final int[] cat = {0};
+        final String[] q = {""};
+        final String[] cats = {"Tout", "Ombres", "Pois", "Lignes", "Hachures", "Grain", "Autres"};
+        final String[][] kw = {{}, {"ombre"}, {"pois"}, {"ligne"}, {"hachures"}, {"grain"}, {"damier", "ondes"}};
+        final Runnable[] refresh = new Runnable[1];
+        final android.widget.TextView titre = new android.widget.TextView(a);
+        titre.setTextColor(0xFFFFFFFF);
+        titre.setTextSize(20f);
+        titre.setTypeface(null, android.graphics.Typeface.BOLD);
+        final android.widget.ListView list = new android.widget.ListView(a);
+        list.setBackgroundColor(0xFFFFFFFF);
+        list.setDivider(new android.graphics.drawable.ColorDrawable(0xFFDDDDDD));
+        list.setDividerHeight(1);
         final android.widget.BaseAdapter ad = new android.widget.BaseAdapter() {
             @Override public int getCount() { return vus.size(); }
             @Override public Object getItem(int i) { return TRAMES[vus.get(i)]; }
@@ -299,64 +308,182 @@ final class ExtraTools {
                 final int idx = vus.get(i);
                 android.widget.LinearLayout row = new android.widget.LinearLayout(a);
                 row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-                row.setPadding((int) (12 * d), (int) (6 * d), (int) (12 * d), (int) (6 * d));
+                row.setPadding((int) (8 * d), (int) (6 * d), (int) (8 * d), (int) (6 * d));
                 android.widget.ImageView iv = new android.widget.ImageView(a);
                 iv.setImageBitmap(tramePreview(idx, colors[idx]));
+                iv.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
                 iv.setFocusable(false);
-                iv.setOnClickListener(x -> ColorPickerDialog.show(a, colors[idx], c -> {
+                row.addView(iv, new android.widget.LinearLayout.LayoutParams((int) (56 * d), (int) (56 * d)));
+                android.widget.TextView tv = new android.widget.TextView(a);
+                tv.setText(TRAMES[idx]);
+                tv.setTextSize(15f);
+                tv.setTextColor(0xFF222222);
+                tv.setPadding((int) (12 * d), 0, 0, 0);
+                row.addView(tv, new android.widget.LinearLayout.LayoutParams(0,
+                        android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                android.widget.TextView dot = roundBtn(a, "●", colors[idx]);
+                dot.setOnClickListener(x -> ColorPickerDialog.show(a, colors[idx], c -> {
                     colors[idx] = c | 0xFF000000;
                     notifyDataSetChanged();
                 }));
-                row.addView(iv, new android.widget.LinearLayout.LayoutParams(
-                        (int) (72 * d), (int) (72 * d)));
-                android.widget.TextView tv = new android.widget.TextView(a);
-                tv.setText(TRAMES[idx]);
-                tv.setTextSize(16f);
-                tv.setPadding((int) (16 * d), 0, 0, 0);
-                row.addView(tv);
+                row.addView(dot);
+                android.widget.TextView plus = roundBtn(a, "+", 0xFF222222);
+                plus.setOnClickListener(x -> {
+                    if (dlg[0] != null) {
+                        dlg[0].dismiss();
+                    }
+                    armTrame(a, dv, idx, colors[idx]);
+                });
+                row.addView(plus);
                 return row;
             }
         };
         list.setAdapter(ad);
-        final android.widget.EditText cherche = new android.widget.EditText(a);
-        cherche.setSingleLine(true);
-        cherche.setHint("Chercher : ombre, pois 30, lignes…");
-        cherche.addTextChangedListener(new android.text.TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int st, int c, int f) { }
-            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
-            @Override public void afterTextChanged(android.text.Editable s) {
-                String[] mots = s.toString().toLowerCase(java.util.Locale.FRENCH).trim().split("\\s+");
-                vus.clear();
-                for (int i = 0; i < TRAMES.length; i++) {
-                    String nom = TRAMES[i].toLowerCase(java.util.Locale.FRENCH);
-                    boolean ok = true;
-                    for (String m : mots) {
-                        ok &= nom.contains(m);
-                    }
-                    if (ok) {
-                        vus.add(i);
-                    }
-                }
-                ad.notifyDataSetChanged();
-            }
-        });
-        android.widget.LinearLayout box = new android.widget.LinearLayout(a);
-        box.setOrientation(android.widget.LinearLayout.VERTICAL);
-        box.addView(cherche);
-        box.addView(list);
         list.setOnItemClickListener((p, v, pos, id) -> {
             if (dlg[0] != null) {
                 dlg[0].dismiss();
             }
             armTrame(a, dv, (int) id, colors[(int) id]);
         });
-        dlg[0] = new AlertDialog.Builder(a)
-                .setTitle("Remplissage de trame")
-                .setView(box)
-                .setNeutralButton("Recolorer les trames posées", (x, w) ->
-                        ColorPickerDialog.show(a, dv.getToolColor() | 0xFF000000,
-                                c -> recolorer(a, dv, c | 0xFF000000)))
-                .show();
+        refresh[0] = () -> {
+            String[] mots = q[0].toLowerCase(java.util.Locale.FRENCH).trim().split("\\s+");
+            vus.clear();
+            for (int i = 0; i < TRAMES.length; i++) {
+                String nom = TRAMES[i].toLowerCase(java.util.Locale.FRENCH);
+                boolean ok = true;
+                for (String m : mots) {
+                    ok &= nom.contains(m);
+                }
+                if (ok && cat[0] > 0) {
+                    boolean any = false;
+                    for (String k : kw[cat[0]]) {
+                        any |= nom.contains(k);
+                    }
+                    ok = any;
+                }
+                if (ok) {
+                    vus.add(i);
+                }
+            }
+            titre.setText("Trames (" + vus.size() + ")");
+            ad.notifyDataSetChanged();
+        };
+        final android.widget.TextView dots = new android.widget.TextView(a);
+        dots.setText("⋮");
+        dots.setTextSize(26f);
+        dots.setTextColor(0xFFFFFFFF);
+        dots.setPadding((int) (12 * d), 0, (int) (8 * d), 0);
+        final Runnable recolor = () -> ColorPickerDialog.show(a, dv.getToolColor() | 0xFF000000,
+                c -> recolorer(a, dv, c | 0xFF000000));
+        dots.setOnClickListener(x -> {
+            android.widget.PopupMenu pm = new android.widget.PopupMenu(a, dots);
+            pm.getMenu().add("Recolorer les trames posées");
+            pm.setOnMenuItemClickListener(it -> {
+                recolor.run();
+                return true;
+            });
+            pm.show();
+        });
+        android.widget.LinearLayout head = new android.widget.LinearLayout(a);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        head.addView(titre, new android.widget.LinearLayout.LayoutParams(0,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(dots);
+        final android.widget.EditText cherche = new android.widget.EditText(a);
+        cherche.setSingleLine(true);
+        cherche.setHint("Chercher : ombre, pois 30, lignes…");
+        cherche.setTextSize(14f);
+        cherche.setTextColor(0xFF000000);
+        cherche.setHintTextColor(0xFF777777);
+        cherche.setBackgroundColor(0xFFFFFFFF);
+        cherche.setPadding((int) (12 * d), (int) (8 * d), (int) (12 * d), (int) (8 * d));
+        cherche.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int f) { }
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable s) {
+                q[0] = s.toString();
+                refresh[0].run();
+            }
+        });
+        final android.widget.LinearLayout side = new android.widget.LinearLayout(a);
+        side.setOrientation(android.widget.LinearLayout.VERTICAL);
+        side.setBackgroundColor(0xFF000000);
+        final android.widget.TextView[] cv = new android.widget.TextView[cats.length];
+        for (int i = 0; i < cats.length; i++) {
+            final int ci = i;
+            android.widget.TextView t = new android.widget.TextView(a);
+            t.setText(cats[i]);
+            t.setTextSize(12f);
+            t.setGravity(android.view.Gravity.CENTER);
+            t.setPadding(0, (int) (14 * d), 0, (int) (14 * d));
+            t.setTextColor(i == 0 ? 0xFFFFFFFF : 0xFF888888);
+            t.setBackgroundColor(i == 0 ? 0xFF333333 : 0);
+            t.setOnClickListener(x -> {
+                cat[0] = ci;
+                for (int j = 0; j < cv.length; j++) {
+                    cv[j].setTextColor(j == ci ? 0xFFFFFFFF : 0xFF888888);
+                    cv[j].setBackgroundColor(j == ci ? 0xFF333333 : 0);
+                }
+                refresh[0].run();
+            });
+            cv[i] = t;
+            side.addView(t, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        android.widget.LinearLayout body = new android.widget.LinearLayout(a);
+        body.addView(side, new android.widget.LinearLayout.LayoutParams((int) (76 * d),
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        body.addView(list, new android.widget.LinearLayout.LayoutParams(0,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        android.widget.TextView bas = new android.widget.TextView(a);
+        bas.setText("Recolorer les trames posées");
+        bas.setTextColor(0xFFFFFFFF);
+        bas.setTextSize(14f);
+        bas.setGravity(android.view.Gravity.CENTER);
+        bas.setPadding(0, (int) (12 * d), 0, (int) (12 * d));
+        bas.setOnClickListener(x -> recolor.run());
+        android.widget.LinearLayout root = new android.widget.LinearLayout(a);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        root.setPadding((int) (14 * d), (int) (12 * d), (int) (14 * d), (int) (6 * d));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF4A4A4A);
+        bg.setCornerRadius(16 * d);
+        root.setBackground(bg);
+        root.addView(head);
+        root.addView(cherche, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(body, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, (int) (360 * d)));
+        root.addView(bas);
+        dlg[0] = new AlertDialog.Builder(a).setView(root).create();
+        dlg[0].show();
+        if (dlg[0].getWindow() != null) {
+            dlg[0].getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            dlg[0].getWindow().setLayout((int) (a.getResources().getDisplayMetrics().widthPixels * 0.96f),
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        refresh[0].run();
+    }
+
+    private static android.widget.TextView roundBtn(Activity a, String s, int color) {
+        float d = a.getResources().getDisplayMetrics().density;
+        android.widget.TextView t = new android.widget.TextView(a);
+        t.setText(s);
+        t.setTextSize(18f);
+        t.setTextColor(color);
+        t.setGravity(android.view.Gravity.CENTER);
+        t.setFocusable(false);
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        g.setColor(0xFFFFFFFF);
+        g.setStroke((int) (1.5f * d), 0xFFBBBBBB);
+        t.setBackground(g);
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams((int) (40 * d), (int) (40 * d));
+        lp.leftMargin = (int) (8 * d);
+        t.setLayoutParams(lp);
+        return t;
     }
 
     private static void recolorer(Activity a, DrawingView dv, int color) {
