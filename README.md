@@ -63,6 +63,8 @@ cat >> README.md <<'EOF'
 
 - Tracé auto : nouvelle étape « Filtre » (fond uniforme, traits fins, noir et blanc net, traits pâles) avant le trait et la précision
 
+- Tracé auto : l étape Filtre affiche un aperçu en direct sur le canevas (fenêtre en bas, sans fond assombri)
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.

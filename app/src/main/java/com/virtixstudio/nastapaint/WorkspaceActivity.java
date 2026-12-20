@@ -1103,12 +1103,25 @@ public class WorkspaceActivity extends Activity {
     }
 
     private void autoFilterAsk() {
-        new AlertDialog.Builder(this).setTitle("Filtre")
-                .setItems(new String[]{"Aucun", "Fond uniforme (ombres, papier jauni)", "Traits fins (accentue les fins)", "Noir et blanc net", "Traits pâles (crayon clair)"}, (d, k) -> {
+        drawingView.traceFilterPreview(TracePrep.mode);
+        android.app.AlertDialog dlg = new AlertDialog.Builder(this).setTitle("Filtre (aperçu en direct)")
+                .setSingleChoiceItems(new String[]{"Aucun", "Fond uniforme (ombres, papier jauni)", "Traits fins (accentue les fins)", "Noir et blanc net", "Traits pâles (crayon clair)"}, TracePrep.mode, (d, k) -> {
                     TracePrep.mode = k;
+                    drawingView.traceFilterPreview(k);
+                })
+                .setPositiveButton("Continuer", (d, w) -> {
+                    drawingView.traceFilterPreview(-1);
                     autoStrokeAsk();
                 })
-                .show();
+                .setNegativeButton("Annuler", (d, w) -> drawingView.traceFilterPreview(-1))
+                .setOnCancelListener(d -> drawingView.traceFilterPreview(-1))
+                .create();
+        dlg.setCanceledOnTouchOutside(false);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setGravity(android.view.Gravity.BOTTOM);
+            dlg.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        }
+        dlg.show();
     }
 
     private void autoStrokeAsk() {

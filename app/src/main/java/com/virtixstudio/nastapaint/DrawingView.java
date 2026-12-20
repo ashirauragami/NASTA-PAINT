@@ -1442,6 +1442,7 @@ public class DrawingView extends View {
         paint.setAlpha(255); paint.setColorFilter(null);
         if (onionPrev != null) canvas.drawBitmap(onionPrev, null, new android.graphics.RectF(0f, 0f, pageW, pageH), null);
         if (onionNext != null) canvas.drawBitmap(onionNext, null, new android.graphics.RectF(0f, 0f, pageW, pageH), null);
+        if (filterPreview != null) canvas.drawBitmap(filterPreview, null, new android.graphics.RectF(0f, 0f, pageW, pageH), null);
 
         if (current != null) {
             DrawingLayer active = getSelectedLayer();
@@ -2447,6 +2448,75 @@ storePair(event, skipIndex);
         }
         String lid = (p.tag != null && autoLayerId != null) ? autoLayerId : layerId;
         beginAutoAnimation(token, lid, p.color, p.width, java.util.Arrays.copyOf(p.pts, p.n));
+    }
+
+    private Bitmap filterPreview;
+    private float[] filterGray;
+    private int filterW;
+    private int filterH;
+    private int filterToken;
+
+    /** Aperçu en direct du filtre de tracé (mode lu dans TracePrep.mode) ; k < 0 ferme l'aperçu. */
+    public void traceFilterPreview(final int k) {
+        final int token = ++filterToken;
+        if (k < 0) {
+            filterPreview = null;
+            filterGray = null;
+            invalidate();
+            return;
+        }
+        Bitmap c0 = null;
+        if (filterGray == null) {
+            try {
+                c0 = renderComposite();
+            } catch (OutOfMemoryError e) {
+                return;
+            }
+        }
+        final Bitmap comp = c0;
+        new Thread(() -> {
+            try {
+                if (comp != null) {
+                    float sc = Math.min(1f, 800f / Math.max(comp.getWidth(), comp.getHeight()));
+                    int ww = Math.max(1, Math.round(comp.getWidth() * sc));
+                    int hh = Math.max(1, Math.round(comp.getHeight() * sc));
+                    Bitmap s = Bitmap.createScaledBitmap(comp, ww, hh, true);
+                    int[] px = new int[ww * hh];
+                    s.getPixels(px, 0, ww, 0, 0, ww, hh);
+                    float[] gg = new float[ww * hh];
+                    for (int i = 0; i < gg.length; i++) {
+                        int p = px[i];
+                        float a = (p >>> 24) / 255f;
+                        float lum = 0.299f * ((p >> 16) & 255) + 0.587f * ((p >> 8) & 255) + 0.114f * (p & 255);
+                        gg[i] = lum * a + 255f * (1f - a);
+                    }
+                    filterW = ww;
+                    filterH = hh;
+                    filterGray = gg;
+                }
+                float[] g = filterGray;
+                if (g == null) {
+                    return;
+                }
+                int w = filterW;
+                int h = filterH;
+                float[] o = TracePrep.run(g, w, h);
+                int[] out = new int[w * h];
+                for (int i = 0; i < out.length; i++) {
+                    int v = Math.max(0, Math.min(255, (int) o[i]));
+                    out[i] = 0xFF000000 | (v << 16) | (v << 8) | v;
+                }
+                final Bitmap b = Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888);
+                post(() -> {
+                    if (token == filterToken) {
+                        filterPreview = b;
+                        invalidate();
+                    }
+                });
+            } catch (Throwable t) {
+                // Aperçu abandonné : le tracé reste possible.
+            }
+        }).start();
     }
 
     public boolean startAutoTrace() {
