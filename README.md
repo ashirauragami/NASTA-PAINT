@@ -65,6 +65,8 @@ cat >> README.md <<'EOF'
 
 - Tracé auto : l étape Filtre affiche un aperçu en direct sur le canevas (fenêtre en bas, sans fond assombri)
 
+- Cases : réouverture sur le calque Cases existant (plus de nouveau cadre ni de réglages à chaque fois) ; pour repartir de zéro, supprimer le calque Cases
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.

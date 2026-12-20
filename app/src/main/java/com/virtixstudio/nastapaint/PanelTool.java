@@ -156,6 +156,7 @@ final class PanelTool {
     }
 
     private static PanelTool current;
+    private static PanelTool last;
 
     private final Activity a;
     private final DrawingView dv;
@@ -175,6 +176,11 @@ final class PanelTool {
         }
         if (current != null) {
             current.finish();
+        }
+        if (last != null && last.a == a && last.dv == dv && last.layer != null && dv.getLayers().contains(last.layer)) {
+            current = last;
+            current.resume();
+            return;
         }
         current = new PanelTool(a, dv);
         current.showSettings();
@@ -305,6 +311,12 @@ final class PanelTool {
     }
 
     // ---------------- Toucher ----------------
+
+    private void resume() {
+        arm();
+        showBar();
+        Toast.makeText(a, "Cadre existant : trace un trait à travers une case pour la couper.", Toast.LENGTH_LONG).show();
+    }
 
     private void arm() {
         attachPreview();
@@ -529,6 +541,9 @@ final class PanelTool {
             ((ViewGroup) bar.getParent()).removeView(bar);
         }
         bar = null;
+        if (layer != null) {
+            last = this;
+        }
         if (current == this) {
             current = null;
         }
