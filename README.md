@@ -168,3 +168,15 @@ ls -l /sdcard/Download/NASTA-PAINT
 - Animation : barre du bas et bande de frames transparentes
 - Animation : barre du bas et bande de frames transparentes
 - Trames : pois alignés, losanges, anneaux. Pinceaux : marqueur, pinceau sec, crayon de couleur, lavis, stylo gel, poussière
+
+## Compiler sans Gradle (Termux)
+
+Le projet n'a aucune dépendance externe : on peut compiler directement avec les outils du SDK.
+
+Prérequis : `pkg install aapt2 apksigner dx zip` (+ javac, d8, zipalign) et `ANDROID_HOME` pointant vers le SDK (platforms/android-35 ou proche).
+
+Commande, depuis la racine du dépôt :
+
+    bash build-local.sh
+
+L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Actions, il s'installe par-dessus l'app). Étapes : aapt2 compile/link, javac, d8, zipalign, apksigner.
