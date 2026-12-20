@@ -1019,6 +1019,7 @@ public class WorkspaceActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (NastaArchive.onResult(this, requestCode, resultCode, data)) { return; }
         if (requestCode == 88) {
             if (resultCode == RESULT_OK && data != null && data.getData() != null) {
                 colorAuto(data.getData());
@@ -1531,7 +1532,7 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
         sidePanel.addItem(R.drawable.ic_p_retour, "Quitter l'atelier", () -> onBackPressed());
-        sidePanel.addItem(R.drawable.ic_p_save, Project.TYPE_ANIMATION.equals(project.type) ? "Exporter l'animation" : "Enregistrer sur le téléphone", () -> { if (Project.TYPE_ANIMATION.equals(project.type)) { persist(true); AnimationExporter.choose(this, project, store); } else { ExportDialog.show(this, drawingView.exportBitmap()); } });
+        sidePanel.addItem(R.drawable.ic_p_save, Project.TYPE_ANIMATION.equals(project.type) ? "Exporter l'animation" : "Enregistrer sur le téléphone", () -> { if (Project.TYPE_ANIMATION.equals(project.type)) { persist(true); AnimationExporter.choose(this, project, store); } else { persist(true); ExportDialog.show(this, drawingView.exportBitmap(), project); } });
 
         final View edge = findViewById(R.id.edgeSwipe);
         final float threshold = dp(48);

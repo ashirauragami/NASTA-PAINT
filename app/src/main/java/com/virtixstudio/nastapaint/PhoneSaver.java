@@ -19,7 +19,6 @@ import java.io.OutputStream;
 /** Enregistre l'illustration en PNG dans Images/NASTA-PAINT du téléphone. */
 public class PhoneSaver {
 
-    public static void save(final Activity a, final Bitmap bmp0, String base) {
         if (bmp0 == null) {
             Toast.makeText(a, "Rien à enregistrer", Toast.LENGTH_SHORT).show();
             return;
@@ -30,22 +29,22 @@ public class PhoneSaver {
             Toast.makeText(a, "Autorise le stockage, puis réessaie", Toast.LENGTH_LONG).show();
             return;
         }
-        final String name = base + "_" + System.currentTimeMillis() + ".png";
+        final String name = base + "_" + System.currentTimeMillis() + "." + ext;
         new Thread(() -> {
             boolean ok = false;
-            final Bitmap bmp = Watermark.apply(a, bmp0);
+            final Bitmap bmp = flat(Watermark.apply(a, bmp0), ext);
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
-                    v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                    v.put(MediaStore.Images.Media.MIME_TYPE, mime);
                     v.put(MediaStore.Images.Media.RELATIVE_PATH,
                             Environment.DIRECTORY_PICTURES + "/NASTA-PAINT");
                     Uri u = a.getContentResolver().insert(
                             MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
                     if (u != null) {
                         try (OutputStream o = a.getContentResolver().openOutputStream(u)) {
-                            ok = bmp.compress(Bitmap.CompressFormat.PNG, 100, o);
+                            ok = bmp.compress(cf, q, o);
                         }
                     }
                 } else {
@@ -54,7 +53,7 @@ public class PhoneSaver {
                     dir.mkdirs();
                     File f = new File(dir, name);
                     try (FileOutputStream o = new FileOutputStream(f)) {
-                        ok = bmp.compress(Bitmap.CompressFormat.PNG, 100, o);
+                        ok = bmp.compress(cf, q, o);
                     }
                     MediaScannerConnection.scanFile(a, new String[]{f.getAbsolutePath()}, null, null);
                 }
