@@ -1097,6 +1097,15 @@ public class WorkspaceActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Netteté")
                 .setItems(new String[]{"Désactivée", "Normale (image floue)", "Forte"}, (d, k) -> {
                     TracePrep.force = k;
+                    autoFilterAsk();
+                })
+                .show();
+    }
+
+    private void autoFilterAsk() {
+        new AlertDialog.Builder(this).setTitle("Filtre")
+                .setItems(new String[]{"Aucun", "Fond uniforme (ombres, papier jauni)", "Traits fins (accentue les fins)", "Noir et blanc net", "Traits pâles (crayon clair)"}, (d, k) -> {
+                    TracePrep.mode = k;
                     autoStrokeAsk();
                 })
                 .show();

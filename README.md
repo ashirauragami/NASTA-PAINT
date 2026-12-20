@@ -61,6 +61,8 @@ cat >> README.md <<'EOF'
 
 - Crayon physique : le rond flottant à gauche du canevas est supprimé, l accès se fait uniquement par le panneau latéral
 
+- Tracé auto : nouvelle étape « Filtre » (fond uniforme, traits fins, noir et blanc net, traits pâles) avant le trait et la précision
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
