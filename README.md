@@ -225,3 +225,4 @@ L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Ac
 - Modèles 3D : chargeur OBJ (assets/models), couleurs par pièce, maison, arbre, sapin, palmier, forêt
 - Modèles 3D : chargeur OBJ (assets/models), couleurs par pièce, maison, arbre, sapin, palmier, forêt
 - Modèles 3D : chargeur OBJ (assets/models), couleurs par pièce, maison, arbre, sapin, palmier, forêt
+- Modèles 3D : visionneur WebView + Three.js (glTF, GLB, FBX, OBJ, DAE, STL, PLY), téléchargement depuis Poly Haven (ModelBrowser), copie dans Download/NASTA-PAINT/Modeles ; polices copiées dans Download/NASTA-PAINT/Polices ; ancien rendu procédural conservé sous « Formes 3D »

@@ -155,6 +155,7 @@ public class FontBrowser {
             Typeface.createFromFile(t);
             dst.delete();
             if (t.renameTo(dst)) {
+                PublicStore.mirror(act, dst, "Polices", "font/ttf");
                 return true;
             }
         } catch (RuntimeException e) {
