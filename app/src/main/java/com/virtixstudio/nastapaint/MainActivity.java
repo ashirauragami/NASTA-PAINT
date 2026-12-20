@@ -198,6 +198,7 @@ public class MainActivity extends Activity {
         List<Project> projects = store.list();
         boolean empty = projects.isEmpty();
         projects = filterProjects(projects);
+        shownList = projects;
         filterBar.setVisibility(empty ? View.GONE : View.VISIBLE);
 
         addButton.setVisibility(empty ? View.VISIBLE : View.GONE);
@@ -281,7 +282,7 @@ decorateManga(item, thumb, p, d);
             btnEdit.setOnClickListener(v -> openProject(p));
             btnTime.setOnClickListener(v -> startTimelapse(p));
             btnMenu.setOnClickListener(v -> showMenu(btnMenu, p));
-            item.setOnClickListener(v -> openProject(p));
+            item.setOnClickListener(v -> showArtPanel(p));
             item.setOnLongClickListener(v -> {
                 confirmDelete(p);
                 return true;
@@ -296,6 +297,90 @@ decorateManga(item, thumb, p, d);
         }
         applySelection();
         updateBar();
+    }
+
+    private List<Project> shownList = new java.util.ArrayList<>();
+    private int panelIdx;
+    private android.app.Dialog panel;
+
+    private void showArtPanel(Project start) {
+        if (shownList.isEmpty()) { openProject(start); return; }
+        panelIdx = Math.max(0, shownList.indexOf(start));
+        final float dd = getResources().getDisplayMetrics().density;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (16 * dd), (int) (16 * dd), (int) (16 * dd), (int) (16 * dd));
+        box.setBackgroundColor(0xFF1A1A1A);
+        final ImageView img = new ImageView(this);
+        img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        box.addView(img, new LinearLayout.LayoutParams(-1, (int) (260 * dd)));
+        final TextView head = new TextView(this);
+        head.setTextColor(Color.WHITE);
+        head.setTextSize(16);
+        head.setGravity(android.view.Gravity.CENTER);
+        box.addView(head);
+        final TextView sub = new TextView(this);
+        sub.setTextColor(0xFFAAAAAA);
+        sub.setTextSize(12);
+        sub.setGravity(android.view.Gravity.CENTER);
+        sub.setPadding(0, 0, 0, (int) (10 * dd));
+        box.addView(sub);
+        String[] names = {"Modifier", "Lecture", "Options"};
+        LinearLayout row = new LinearLayout(this);
+        for (int i = 0; i < 3; i++) {
+            final int act = i;
+            android.widget.Button bt = new android.widget.Button(this);
+            bt.setText(names[i]);
+            bt.setOnClickListener(v -> {
+                Project cur = shownList.get(panelIdx);
+                panel.dismiss();
+                if (act == 0) {
+                    openProject(cur);
+                } else if (act == 1) {
+                    playOrTimelapse(cur);
+                } else {
+                    View anc = getWindow().getDecorView().findViewWithTag(cur.key());
+                    showMenu(anc != null ? anc : getWindow().getDecorView(), cur);
+                }
+            });
+            row.addView(bt, new LinearLayout.LayoutParams(0, -2, 1f));
+        }
+        box.addView(row);
+        final Runnable show = () -> {
+            Project cur = shownList.get(panelIdx);
+            loadThumbnail(cur, img);
+            head.setText(cur.title);
+            sub.setText((panelIdx + 1) + " / " + shownList.size());
+        };
+        show.run();
+        final android.view.GestureDetector gd = new android.view.GestureDetector(this,
+                new android.view.GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDown(android.view.MotionEvent e) {
+                        return true;
+                    }
+
+                    @Override
+                    public boolean onFling(android.view.MotionEvent e1, android.view.MotionEvent e2, float vx, float vy) {
+                        if (e1 == null || e2 == null || Math.abs(vx) < Math.abs(vy)
+                                || Math.abs(e2.getX() - e1.getX()) < 80 * dd) {
+                            return false;
+                        }
+                        int n = panelIdx + (vx < 0 ? 1 : -1);
+                        if (n >= 0 && n < shownList.size()) {
+                            panelIdx = n;
+                            show.run();
+                        }
+                        return true;
+                    }
+                });
+        box.setOnTouchListener((v, e) -> gd.onTouchEvent(e));
+        img.setOnTouchListener((v, e) -> gd.onTouchEvent(e));
+        panel = new android.app.Dialog(this);
+        panel.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        panel.setContentView(box);
+        panel.show();
+        panel.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels * 92 / 100, -2);
     }
 
     private void openProject(Project p) {

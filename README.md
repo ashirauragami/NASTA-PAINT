@@ -7,7 +7,8 @@ Application Android de dessin : illustration, manga et animation. Time-lapse, tr
 - Moteur AnimTimeline + CellStore branché ; piste « Calque 1 » = les pages
 - Export GIF et MP4 (avec audio m4a ou aac), import vidéo, piste audio, exemples d'animation avec son, audio converti en AAC
 - Paramètres d'animation façon ibis
-- À faire : plusieurs pistes (atelier à brancher sur la piste active), enregistrement de timeline.txt
+- timeline.txt enregistré dans le dossier du projet à chaque reconstruction de la timeline (AnimationActivity.rebuild)
+- À faire : plusieurs pistes (atelier à brancher sur la piste active), relecture de timeline.txt à l'ouverture
 
 ## Règles de travail
 1. Économe en quota : pas de gros `cat`, lire avec `grep -n`, `sed -n`, `wc -l`.
@@ -186,3 +187,11 @@ L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Ac
 - Outil Transformer (menu en grille) : déplacer, agrandir, tourner, déformer le calque actif, avec le cadre de l'import d'image ; si le calque ne peut pas être remplacé, le résultat est ajouté en nouveau calque
 - Flèche de sortie de l'atelier : fond sombre arrondi, reste visible avec la barre du bas transparente
 - Menu en grille : bouton « Quitter l'atelier » (icône retour) remis
+- Fix NPE animPlayBtn (clic boutons animation, FrameStrip)
+- Galerie : le clic sur une oeuvre ouvre PreviewActivity (style Ibis Paint)
+- Galerie : clic sur oeuvre = panneau (miniature, Modifier/Lecture/Options), glisser gauche/droite pour changer d'oeuvre
+- Stabilisateur : petit panneau déroulant (comme les formes) au lieu du dialogue central
+- Pinceaux et trames : même fenêtre, collée en bas, qui monte du bas vers le haut
+- Flèche de masquage déplacée dans la barre du bas (après le pinceau) ; elle reste visible quand le reste est masqué
+- Barre du bas : boutons sans fond (icônes en lignes seulement, style Ibis), sauf le bouton de couleur
+- Cases : sélection d'une case (tap) ou de toutes (bouton Toutes), comme Ibis Paint

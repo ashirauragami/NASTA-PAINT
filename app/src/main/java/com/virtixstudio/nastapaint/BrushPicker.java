@@ -146,12 +146,13 @@ final class BrushPicker {
             w.setGravity(Gravity.BOTTOM);
             w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
             w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            w.setLayout((int) (a.getResources().getDisplayMetrics().widthPixels * 0.94f), (int) (a.getResources().getDisplayMetrics().heightPixels * 0.6f));
+            w.setLayout((int) (a.getResources().getDisplayMetrics().widthPixels * 0.96f), (int) (a.getResources().getDisplayMetrics().heightPixels * 0.6f));
             android.view.WindowManager.LayoutParams lp = w.getAttributes();
             lp.y = Math.round(56 * a.getResources().getDisplayMetrics().density);
             w.setAttributes(lp);
         }
         grid.post(() -> grid.setSelection(sel));
+        root.post(() -> { root.setTranslationY(root.getHeight()); root.animate().translationY(0).setDuration(220).start(); });
     }
 
     private static View sliderRow(final Activity a, final DrawingView view, final boolean size) {

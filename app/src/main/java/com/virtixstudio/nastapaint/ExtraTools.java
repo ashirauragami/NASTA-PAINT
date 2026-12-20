@@ -559,6 +559,8 @@ final class ExtraTools {
         dlg[0].show();
         if (dlg[0].getWindow() != null) {
             dlg[0].getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            dlg[0].getWindow().setGravity(android.view.Gravity.BOTTOM);
+            root.post(() -> { root.setTranslationY(root.getHeight()); root.animate().translationY(0).setDuration(220).start(); });
             dlg[0].getWindow().setLayout((int) (a.getResources().getDisplayMetrics().widthPixels * 0.96f),
                     android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         }

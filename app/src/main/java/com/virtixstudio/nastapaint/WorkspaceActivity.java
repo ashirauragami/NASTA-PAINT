@@ -114,7 +114,7 @@ public class WorkspaceActivity extends Activity {
         }
 
         drawingView = findViewById(R.id.drawingView);
-        findViewById(R.id.stabBtn).setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Stabilisateur").setItems(new String[]{"Désactivé", "1 (léger)", "2", "3", "4 (fort)"}, (d, i) -> drawingView.setStabilizer(i)).show());
+        findViewById(R.id.stabBtn).setOnClickListener(v -> showStabPanel(v));
         ConstellationView.attach(this, drawingView);
         {
             android.widget.LinearLayout strip = findViewById(R.id.topStrip);
@@ -140,7 +140,7 @@ public class WorkspaceActivity extends Activity {
         });
         findViewById(R.id.symBtn).setOnClickListener(v -> { boolean on = !drawingView.symmetry; drawingView.setSymmetry(on); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Symétrie activée" : "Symétrie désactivée", Toast.LENGTH_SHORT).show(); });
         findViewById(R.id.sketchBtn).setOnClickListener(v -> { boolean on = drawingView.toggleSketch(); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Calque croquis : bleu, masqué à l’export" : "Calque normal", Toast.LENGTH_SHORT).show(); }); findViewById(R.id.bwBtn).setOnClickListener(v -> { int c = (drawingView.getToolColor() & 0xFFFFFF) == 0xFFFFFF ? Color.BLACK : Color.WHITE; drawingView.setColor(c); selectedColor = c; updateColorBtn(); refreshSwatches(); Toast.makeText(this, c == Color.WHITE ? "Blanc" : "Noir", Toast.LENGTH_SHORT).show(); });
-        findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); int vis = b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE; b.setVisibility(vis); ((View) seekSize.getParent()).setVisibility(vis); ((View) seekOpacity.getParent()).setVisibility(vis); if (vis == View.GONE) toolMenu.setVisibility(View.GONE); v.animate().rotation(vis == View.GONE ? 180f : 0f).setDuration(180).start(); float aa = vis == View.GONE ? 0.3f : 1f; ((View) findViewById(R.id.btnUndo).getParent()).animate().alpha(aa).setDuration(180).start(); });
+        findViewById(R.id.barToggle).setOnClickListener(v -> { android.view.ViewGroup bbar = (android.view.ViewGroup) findViewById(R.id.bottomBar); boolean hid = ((View) seekSize.getParent()).getVisibility() == View.VISIBLE; int vis = hid ? View.GONE : View.VISIBLE; for (int ci = 0; ci < bbar.getChildCount(); ci++) { View ch = bbar.getChildAt(ci); if (ch != v && ch.getId() != R.id.btnPen && ch.getId() != R.id.btnClear) ch.setVisibility(vis); } ((View) seekSize.getParent()).setVisibility(vis); ((View) seekOpacity.getParent()).setVisibility(vis); if (hid) toolMenu.setVisibility(View.GONE); v.animate().rotation(hid ? 180f : 0f).setDuration(180).start(); });
         findViewById(R.id.barToggle).setOnLongClickListener(v -> { android.widget.Toast.makeText(this, Watermark.toggle(this) ? "Filigrane activé" : "Filigrane désactivé", android.widget.Toast.LENGTH_SHORT).show(); return true; });
         setupPen();
         textTitle = findViewById(R.id.textTitle);
@@ -320,7 +320,7 @@ public class WorkspaceActivity extends Activity {
         handler.removeCallbacks(animStep);
         stopAnimSound();
         drawingView.hidePreview();
-        animPlayBtn.setImageResource(R.drawable.ic_art_play);
+        if (animPlayBtn != null) animPlayBtn.setImageResource(R.drawable.ic_art_play);
     }
 
     private void onAnimationAction(int action) {
@@ -334,7 +334,7 @@ public class WorkspaceActivity extends Activity {
         if (action == 1) {
             animPlaying = true;
             animFrame = 0;
-            animPlayBtn.setImageResource(R.drawable.ic_pause);
+            if (animPlayBtn != null) animPlayBtn.setImageResource(R.drawable.ic_pause);
             stepAnimPreview();
         } else if (action == 2) {
             showAnimationMenu();
@@ -415,7 +415,7 @@ public class WorkspaceActivity extends Activity {
 
     private void frameTool(int action, int idx) {
         if (action == 10) {
-            goToPage(currentPage - 1);
+            Toast.makeText(this, "page " + currentPage, Toast.LENGTH_SHORT).show(); goToPage(currentPage - 1);
         } else if (action == 11) {
             goToPage(currentPage + 1);
         } else if (action == 12) {
@@ -1120,6 +1120,33 @@ public class WorkspaceActivity extends Activity {
             dlg.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         }
         dlg.show();
+    }
+
+    private void showStabPanel(final View anchor) {
+        final float d = getResources().getDisplayMetrics().density;
+        final String[] names = {"Désactivé", "1 (léger)", "2", "3", "4 (fort)"};
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (6 * d), (int) (6 * d), (int) (6 * d), (int) (6 * d));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF2B2B2B);
+        bg.setCornerRadius(10 * d);
+        box.setBackground(bg);
+        final android.widget.PopupWindow pw = new android.widget.PopupWindow(box, -2, -2, true);
+        pw.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        pw.setOutsideTouchable(true);
+        pw.setElevation(8 * d);
+        for (int i = 0; i < names.length; i++) {
+            final int k = i;
+            TextView t = new TextView(this);
+            t.setText(names[i]);
+            t.setTextSize(15f);
+            t.setTextColor(0xFFDDDDDD);
+            t.setPadding((int) (14 * d), (int) (10 * d), (int) (14 * d), (int) (10 * d));
+            t.setOnClickListener(x -> { drawingView.setStabilizer(k); pw.dismiss(); });
+            box.addView(t);
+        }
+        pw.showAsDropDown(anchor, 0, (int) (4 * d));
     }
 
     private void showShapePanel(final View anchor) {

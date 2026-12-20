@@ -387,6 +387,7 @@ final class PanelTool {
 
     private void cut(float vx0, float vy0, float vx1, float vy1) {
         if (Math.hypot(vx1 - vx0, vy1 - vy0) < dp(24)) {
+            pick(vx0, vy0);
             return;
         }
         float[] p = toPage(vx0, vy0, vx1, vy1);
@@ -532,6 +533,29 @@ final class PanelTool {
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         lp.topMargin = dp(80);
         content.addView(bar, lp);
+    }
+
+    private int selCase = -1;
+    private boolean selAll = true;
+    private TextView chipOne, chipAll;
+
+    private void pick(float vx, float vy) {
+        float[] p = toPage(vx, vy, vx, vy);
+        if (p == null) {
+            return;
+        }
+        for (int i = 0; i < cases.size(); i++) {
+            if (contains(cases.get(i), p[0], p[1])) {
+                selAll = false;
+                selCase = i;
+                if (chipOne != null) {
+                    chipOne.setBackgroundColor(0xFF444444);
+                    chipAll.setBackgroundColor(0);
+                }
+                Toast.makeText(a, "Case " + (i + 1) + " sélectionnée", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
     }
 
     private void finish() {

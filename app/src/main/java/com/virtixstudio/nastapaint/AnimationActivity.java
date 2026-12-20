@@ -282,6 +282,9 @@ public class AnimationActivity extends Activity {
         }
         tl.length = Math.max(1, tick);
         tlCur = tl;
+        try (FileOutputStream tlOut = new FileOutputStream(new File(store.projectDir(project), "timeline.txt"))) {
+            tlOut.write(tl.serialize().getBytes("UTF-8"));
+        } catch (IOException ignored) { }
         csCur = new CellStore(store.projectDir(project));
         view.setTimeline(tl, csCur, store.projectDir(project), project.width, project.height);
         view.setCurrent(Math.max(0, Math.min(keep, project.pageCount - 1)));
