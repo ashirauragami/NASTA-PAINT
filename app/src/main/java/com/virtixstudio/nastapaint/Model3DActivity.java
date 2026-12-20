@@ -208,7 +208,7 @@ public class Model3DActivity extends Activity {
         @Override
         public void onDrawFrame(GL10 g) {
             if (want != cur) {
-                Mesh m = want == 1 ? tasse() : want == 2 ? maison() : cube();
+                Mesh m = ModelCatalog.build(want);
                 vb = m.buffer();
                 count = m.n / 6;
                 cur = want;
@@ -297,35 +297,78 @@ public class Model3DActivity extends Activity {
         hint.setTextColor(Ui.DIM);
         hint.setPadding(0, 0, 0, dp(10));
         bottom.addView(hint);
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        final List<TextView> chips = new ArrayList<>();
-        for (int i = 0; i < NOMS.length; i++) {
+        final LinearLayout tabRow = new LinearLayout(this);
+        tabRow.setOrientation(LinearLayout.HORIZONTAL);
+        final LinearLayout itemRow = new LinearLayout(this);
+        itemRow.setOrientation(LinearLayout.HORIZONTAL);
+        final List<TextView> tabChips = new ArrayList<>();
+        final List<TextView> itemChips = new ArrayList<>();
+        final int[] tabSel = {0};
+        final Runnable[] fillItems = new Runnable[1];
+        fillItems[0] = () -> {
+            itemRow.removeAllViews();
+            itemChips.clear();
+            String[] noms = ModelCatalog.NAMES[tabSel[0]];
+            for (int i = 0; i < noms.length; i++) {
+                final int codeM = tabSel[0] * 100 + i;
+                final int pos = i;
+                TextView t = new TextView(this);
+                t.setText(noms[i]);
+                t.setTextSize(14);
+                t.setGravity(Gravity.CENTER);
+                t.setMinHeight(dp(42));
+                t.setPadding(dp(14), 0, dp(14), 0);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+                lp.rightMargin = dp(6);
+                t.setLayoutParams(lp);
+                t.setOnClickListener(v -> {
+                    rd.want = codeM;
+                    for (int j = 0; j < itemChips.size(); j++) {
+                        style(itemChips.get(j), j == pos);
+                    }
+                    gl.requestRender();
+                });
+                itemChips.add(t);
+                itemRow.addView(t);
+            }
+        };
+        for (int i = 0; i < ModelCatalog.TABS.length; i++) {
             final int k = i;
             TextView t = new TextView(this);
-            t.setText(NOMS[i]);
+            t.setText(ModelCatalog.TABS[i]);
             t.setTextSize(14);
             t.setGravity(Gravity.CENTER);
             t.setMinHeight(dp(42));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
-            if (i > 0) {
-                lp.leftMargin = dp(6);
-            }
+            t.setPadding(dp(14), 0, dp(14), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.rightMargin = dp(6);
             t.setLayoutParams(lp);
             t.setOnClickListener(v -> {
-                rd.want = k;
-                for (int j = 0; j < chips.size(); j++) {
-                    style(chips.get(j), j == k);
+                tabSel[0] = k;
+                for (int j = 0; j < tabChips.size(); j++) {
+                    style(tabChips.get(j), j == k);
                 }
+                fillItems[0].run();
+                style(itemChips.get(0), true);
+                rd.want = k * 100;
                 gl.requestRender();
             });
-            chips.add(t);
-            row.addView(t);
+            tabChips.add(t);
+            tabRow.addView(t);
         }
-        for (int j = 0; j < chips.size(); j++) {
-            style(chips.get(j), j == 0);
-        }
-        bottom.addView(row);
+        style(tabChips.get(0), true);
+        fillItems[0].run();
+        style(itemChips.get(0), true);
+        android.widget.HorizontalScrollView svTabs = new android.widget.HorizontalScrollView(this);
+        svTabs.setHorizontalScrollBarEnabled(false);
+        svTabs.addView(tabRow);
+        android.widget.HorizontalScrollView svItems = new android.widget.HorizontalScrollView(this);
+        svItems.setHorizontalScrollBarEnabled(false);
+        svItems.addView(itemRow);
+        LinearLayout.LayoutParams gapLp = new LinearLayout.LayoutParams(-1, -2);
+        gapLp.bottomMargin = dp(8);
+        bottom.addView(svTabs, gapLp);
+        bottom.addView(svItems);
         FrameLayout.LayoutParams bl = new FrameLayout.LayoutParams(-1, -2);
         bl.gravity = Gravity.BOTTOM;
         root.addView(bottom, bl);

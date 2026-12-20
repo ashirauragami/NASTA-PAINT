@@ -220,3 +220,4 @@ L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Ac
 - Flèche de masquage déplacée dans la barre du bas (après le pinceau) ; elle reste visible quand le reste est masqué
 - Barre du bas : boutons sans fond (icônes en lignes seulement, style Ibis), sauf le bouton de couleur
 - Cases : sélection d'une case (tap) ou de toutes (bouton Toutes), comme Ibis Paint
+- Modèles 3D : panneau de références à onglets (Chaussures, Accessoires, Objets, Éléments, Armes, Mains, Décor), catalogue dans ModelCatalog.java
