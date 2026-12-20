@@ -67,6 +67,8 @@ cat >> README.md <<'EOF'
 
 - Cases : réouverture sur le calque Cases existant (plus de nouveau cadre ni de réglages à chaque fois) ; pour repartir de zéro, supprimer le calque Cases
 
+- Formes géométriques : le bouton forme ouvre un petit panneau de sélection (libre, ligne, rectangle, ellipse) au lieu de défiler
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.

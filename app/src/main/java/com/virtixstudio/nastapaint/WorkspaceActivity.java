@@ -131,13 +131,7 @@ public class WorkspaceActivity extends Activity {
             });
             strip.addView(auto, new android.widget.LinearLayout.LayoutParams(side, side));
         }
-        findViewById(R.id.shapeBtn).setOnClickListener(v -> {
-            int next = (drawingView.getShape() + 1) % 4;
-            drawingView.setShape(next);
-            v.setAlpha(next == DrawingView.SHAPE_FREE ? 0.6f : 1f);
-            String[] names = {"Tracé libre", "Ligne", "Rectangle", "Ellipse"};
-            Toast.makeText(this, names[next], Toast.LENGTH_SHORT).show();
-        });
+        findViewById(R.id.shapeBtn).setOnClickListener(v -> showShapePanel(v));
         findViewById(R.id.guideBtn).setOnClickListener(v -> {
             boolean on = !drawingView.guides;
             drawingView.setGuides(on);
@@ -1122,6 +1116,43 @@ public class WorkspaceActivity extends Activity {
             dlg.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         }
         dlg.show();
+    }
+
+    private void showShapePanel(final View anchor) {
+        final float d = getResources().getDisplayMetrics().density;
+        final String[] names = {"Tracé libre", "Ligne", "Rectangle", "Ellipse"};
+        final String[] icons = {"✎", "╱", "▭", "◯"};
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (6 * d), (int) (6 * d), (int) (6 * d), (int) (6 * d));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF2B2B2B);
+        bg.setCornerRadius(10 * d);
+        box.setBackground(bg);
+        final android.widget.PopupWindow pw = new android.widget.PopupWindow(box,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        pw.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        pw.setOutsideTouchable(true);
+        pw.setElevation(8 * d);
+        for (int i = 0; i < names.length; i++) {
+            final int k = i;
+            boolean sel = drawingView.getShape() == i;
+            TextView t = new TextView(this);
+            t.setText(icons[i] + "  " + names[i]);
+            t.setTextSize(15f);
+            t.setTextColor(sel ? 0xFFFFFFFF : 0xFFBBBBBB);
+            t.setPadding((int) (14 * d), (int) (10 * d), (int) (14 * d), (int) (10 * d));
+            if (sel) {
+                t.setBackgroundColor(0xFF444444);
+            }
+            t.setOnClickListener(x -> {
+                drawingView.setShape(k);
+                anchor.setAlpha(k == DrawingView.SHAPE_FREE ? 0.6f : 1f);
+                pw.dismiss();
+            });
+            box.addView(t);
+        }
+        pw.showAsDropDown(anchor, 0, (int) (4 * d));
     }
 
     private void autoStrokeAsk() {
