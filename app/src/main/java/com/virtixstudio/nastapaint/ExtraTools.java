@@ -187,15 +187,15 @@ final class ExtraTools {
     static {
         String[] gn = {"Pois 45°", "Pois carrés", "Lignes 45°", "Lignes horizontales",
                 "Lignes verticales", "Lignes -45°", "Hachures croisées droites",
-                "Hachures croisées diagonales", "Grain", "Ondes"};
-        int[] gt = {0, 4, 1, 5, 6, 7, 8, 14, 9, 11};
+                "Hachures croisées diagonales", "Grain", "Ondes", "Pois alignés", "Losanges", "Anneaux"};
+        int[] gt = {0, 4, 1, 5, 6, 7, 8, 14, 9, 11, 12, 13, 15};
         int[][] gp = {{5, 15, 25, 40, 60, 80}, {10, 20, 30, 40, 50, 60, 70, 80},
                 {10, 20, 40, 60, 70, 80}, {10, 20, 30, 40, 50, 60, 70},
                 {10, 20, 30, 40, 50, 60, 70}, {10, 20, 30, 40, 50, 60},
                 {10, 20, 30, 40}, {10, 20, 30, 40}, {5, 10, 15, 20, 30, 40, 50, 60},
-                {30, 50, 70}};
+                {30, 50, 70}, {10, 20, 30, 50, 70}, {10, 20, 30, 50, 70}, {20, 40, 60}};
         int[][] gs = {{1, 2, 3}, {1, 0, 2, 3}, {1, 0, 2, 3}, {1, 0, 2, 3}, {1, 0, 2},
-                {1, 0, 2}, {1, 0, 2, 3}, {1, 0, 2, 3}, {4, 0, 5}, {0}};
+                {1, 0, 2}, {1, 0, 2, 3}, {1, 0, 2, 3}, {4, 0, 5}, {0}, {1, 0, 2}, {1, 0, 2}, {1, 0, 2}};
         String[] sn = {"", " · fin", " · large", " · très large", " · très fin", " · gros"};
         java.util.ArrayList<String> nm = new java.util.ArrayList<>();
         java.util.ArrayList<Integer> ty = new java.util.ArrayList<>();
@@ -928,6 +928,21 @@ final class ExtraTools {
                 h *= 0x5bd1e995;
                 h ^= h >>> 15;
                 return ((h >>> 4) & 1023) < f * 1024f;
+            }
+            case 12: {
+                float du = fr(x / (float) cell) - 0.5f;
+                float dv = fr(y / (float) cell) - 0.5f;
+                return du * du + dv * dv <= f / (float) Math.PI;
+            }
+            case 13: {
+                float du = Math.abs(fr(x / (float) cell) - 0.5f);
+                float dv = Math.abs(fr(y / (float) cell) - 0.5f);
+                return du + dv <= (float) Math.sqrt(f / 2f);
+            }
+            case 15: {
+                float du = fr(x / (float) cell) - 0.5f;
+                float dv = fr(y / (float) cell) - 0.5f;
+                return fr((float) Math.sqrt(du * du + dv * dv) * 3f) < f;
             }
             case 11: {
                 float yy = y + cell * 0.6f

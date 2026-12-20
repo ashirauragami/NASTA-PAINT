@@ -167,3 +167,4 @@ ls -l /sdcard/Download/NASTA-PAINT
 ```
 - Animation : barre du bas et bande de frames transparentes
 - Animation : barre du bas et bande de frames transparentes
+- Trames : pois alignés, losanges, anneaux. Pinceaux : marqueur, pinceau sec, crayon de couleur, lavis, stylo gel, poussière

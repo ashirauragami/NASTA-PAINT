@@ -73,6 +73,12 @@ public class BrushLibrary {
         b = pen("Crayon graphite", 0.5f, 0.06f, 2f, 4f, 0.4f); b.hardness = 0.8f; b.opacity = 0.55f; b.scatter = 0.05f; l.add(b);
         b = pen("Feutre", 0.8f, 0.05f, 0f, 0f, 1f); b.opacity = 0.8f; l.add(b);
         b = pen("Aérographe", 1.6f, 0.05f, 0f, 0f, 1f); b.hardness = 0.1f; b.opacity = 0.25f; l.add(b);
+        b = pen("Marqueur", 1.2f, 0.05f, 0f, 0f, 1f); b.opacity = 0.6f; l.add(b);
+        b = pen("Pinceau sec", 1.5f, 0.07f, 2f, 6f, 0.3f); b.hardness = 0.6f; b.scatter = 0.3f; b.opacity = 0.7f; l.add(b);
+        b = pen("Crayon de couleur", 0.6f, 0.05f, 1f, 3f, 0.5f); b.hardness = 0.7f; b.opacity = 0.5f; b.scatter = 0.1f; l.add(b);
+        b = pen("Lavis", 2.0f, 0.04f, 0f, 0f, 1f); b.hardness = 0.05f; b.opacity = 0.2f; l.add(b);
+        b = pen("Stylo gel", 0.35f, 0.03f, 1f, 2f, 0.4f); l.add(b);
+        b = pen("Poussière", 2.5f, 0.3f, 0f, 0f, 1f); b.scatter = 1f; b.opacity = 0.5f; l.add(b);
         cache = l;
         return l;
     }
