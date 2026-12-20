@@ -24,6 +24,11 @@ Application Android de dessin : illustration, manga et animation. Time-lapse, tr
 - Model3DActivity : moteur OpenGL ES 2 maison, sans bibliothèque ; maillages codés à la main (cube, tasse avec anse, maison) ; rotation au doigt, zoom en pinçant ; entrée « Modèles 3D » dans le panneau latéral de l'atelier
 - À faire : chaussure, main, mannequin 3D articulé avec poses, référence 3D sous le dessin, puis animation 3D
 
+## Image de référence
+- Panneau en bas (sans assombrir l'écran) : opacité, taille, rotation, miroir, verrouillage (les touches passent au dessin), niveaux de gris, fond blanc ou transparent, changer, masquer ou afficher, supprimer
+- Le pincement met aussi à jour la taille du panneau
+- À faire : plusieurs références en liste, références 3D (Modèles 3D) au même endroit
+
 ## Règles de travail
 1. Économe en quota : pas de gros `cat`, lire avec `grep -n`, `sed -n`, `wc -l`.
 2. Modifications par `sed` ciblé ou petits fichiers, ancre vérifiée avant. Jamais de patch.
