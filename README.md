@@ -29,6 +29,12 @@ Application Android de dessin : illustration, manga et animation. Time-lapse, tr
 - Le pincement met aussi à jour la taille du panneau
 - À faire : plusieurs références en liste, références 3D (Modèles 3D) au même endroit
 
+## Animation 3D (étape 2)
+- Anim3DActivity : mannequin 3D articulé (bassin, torse, tête, bras, jambes, mains, pieds), 18 réglages en 7 groupes, sol de repère, rotation au doigt et zoom en pinçant
+- Images clés : ajouter, supprimer, naviguer, lecture en boucle avec mouvement fluide, 3 vitesses ; préréglages « Marche » (4 poses) et « Neutre »
+- Réutilise le moteur de Model3DActivity (Mesh) ; entrée « Animation 3D » dans le panneau latéral de l'atelier
+- À faire : export des poses en images sous le dessin et vers la timeline d'animation, doigts des mains, chaussures détaillées, course, saut, import de modèles
+
 ## Règles de travail
 1. Économe en quota : pas de gros `cat`, lire avec `grep -n`, `sed -n`, `wc -l`.
 2. Modifications par `sed` ciblé ou petits fichiers, ancre vérifiée avant. Jamais de patch.

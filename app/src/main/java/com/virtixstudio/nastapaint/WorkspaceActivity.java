@@ -1642,6 +1642,7 @@ public class WorkspaceActivity extends Activity {
                 ExtraTools.showOnomatopees(this, importer));
         sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
         sidePanel.addItem(R.drawable.ic_p_transform, "Modèles 3D", () -> startActivity(new android.content.Intent(this, Model3DActivity.class)));
+        sidePanel.addItem(R.drawable.ic_p_pose, "Animation 3D", () -> startActivity(new android.content.Intent(this, Anim3DActivity.class)));
         sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
