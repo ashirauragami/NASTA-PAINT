@@ -146,7 +146,7 @@ public class WorkspaceActivity extends Activity {
         });
         findViewById(R.id.symBtn).setOnClickListener(v -> { boolean on = !drawingView.symmetry; drawingView.setSymmetry(on); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Symétrie activée" : "Symétrie désactivée", Toast.LENGTH_SHORT).show(); });
         findViewById(R.id.sketchBtn).setOnClickListener(v -> { boolean on = drawingView.toggleSketch(); v.setAlpha(on ? 1f : 0.6f); Toast.makeText(this, on ? "Calque croquis : bleu, masqué à l’export" : "Calque normal", Toast.LENGTH_SHORT).show(); }); findViewById(R.id.bwBtn).setOnClickListener(v -> { int c = (drawingView.getToolColor() & 0xFFFFFF) == 0xFFFFFF ? Color.BLACK : Color.WHITE; drawingView.setColor(c); selectedColor = c; updateColorBtn(); refreshSwatches(); Toast.makeText(this, c == Color.WHITE ? "Blanc" : "Noir", Toast.LENGTH_SHORT).show(); });
-        findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); int vis = b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE; b.setVisibility(vis); ((View) seekSize.getParent()).setVisibility(vis); ((View) seekOpacity.getParent()).setVisibility(vis); if (vis == View.GONE) toolMenu.setVisibility(View.GONE); v.animate().rotation(vis == View.GONE ? 180f : 0f).setDuration(180).start(); float aa = vis == View.GONE ? 0.3f : 1f; findViewById(R.id.penBtn).animate().alpha(aa).setDuration(180).start(); ((View) findViewById(R.id.btnUndo).getParent()).animate().alpha(aa).setDuration(180).start(); });
+        findViewById(R.id.barToggle).setOnClickListener(v -> { View b = findViewById(R.id.bottomBar); int vis = b.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE; b.setVisibility(vis); ((View) seekSize.getParent()).setVisibility(vis); ((View) seekOpacity.getParent()).setVisibility(vis); if (vis == View.GONE) toolMenu.setVisibility(View.GONE); v.animate().rotation(vis == View.GONE ? 180f : 0f).setDuration(180).start(); float aa = vis == View.GONE ? 0.3f : 1f; ((View) findViewById(R.id.btnUndo).getParent()).animate().alpha(aa).setDuration(180).start(); });
         findViewById(R.id.barToggle).setOnLongClickListener(v -> { android.widget.Toast.makeText(this, Watermark.toggle(this) ? "Filigrane activé" : "Filigrane désactivé", android.widget.Toast.LENGTH_SHORT).show(); return true; });
         setupPen();
         textTitle = findViewById(R.id.textTitle);
@@ -1673,7 +1673,6 @@ public class WorkspaceActivity extends Activity {
 
     private void setupPen() {
         applyPen();
-        findViewById(R.id.penBtn).setOnClickListener(v -> showPenDialog());
     }
 
     private void applyPen() {
@@ -1684,7 +1683,6 @@ public class WorkspaceActivity extends Activity {
         dv.setPen(on ? p.getInt("dist", 90) * dp : 0f);
         dv.setPenStyle(p.getInt("angle", 28), p.getInt("size", 100) / 100f, p.getInt("tip", 26));
         dv.pipetteOn = p.getBoolean("pipette", true);
-        findViewById(R.id.penBtn).setAlpha(on ? 1f : 0.5f);
     }
 
     private void showPenDialog() {

@@ -59,6 +59,8 @@ cat >> README.md <<'EOF'
 
 - Animation : export GIF/MP4 depuis l atelier (AnimationExporter), le bouton Enregistrer devient Exporter l animation ; plus d écran intermédiaire
 
+- Crayon physique : le rond flottant à gauche du canevas est supprimé, l accès se fait uniquement par le panneau latéral
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
