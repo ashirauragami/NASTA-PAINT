@@ -222,6 +222,10 @@ public class WorkspaceActivity extends Activity {
         t.setTextSize(26);
         t.setTextColor(0xFFFFFFFF);
         t.setGravity(android.view.Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xCC333333);
+        bg.setCornerRadius(18f * getResources().getDisplayMetrics().density);
+        t.setBackground(bg);
         return t;
     }
 
