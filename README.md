@@ -166,3 +166,4 @@ gh run download "$ID" -n NASTA-PAINT-APK -D /sdcard/Download/NASTA-PAINT
 ls -l /sdcard/Download/NASTA-PAINT
 ```
 - Animation : barre du bas et bande de frames transparentes
+- Animation : barre du bas et bande de frames transparentes
