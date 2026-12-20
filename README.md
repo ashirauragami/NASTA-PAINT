@@ -15,6 +15,11 @@ Application Android de dessin : illustration, manga et animation. Time-lapse, tr
 - Section « Projet modifiable » : .NPF (complet) et .NVP (léger), exportés depuis l'atelier (NastaArchive.exportProject, résultat reçu par WorkspaceActivity)
 - PhoneSaver.save accepte png, jpg (fond blanc) et webp
 
+## Création d'une animation
+- Écran plein écran AnimSetupActivity (plus de petite fenêtre) : Départ (Vierge ou Exemple), Nom, Toile (6 formats dont Personnalisée en pixels), images par seconde (6, 8, 12, 15, 24, 30), pelure d'oignon (mode, nombre, couleur avant et après)
+- Le résultat revient à CreateTypeActivity (onActivityResult, code 91) qui crée le projet ; les réglages de pelure sont enregistrés dans les préférences « nasta »
+- À faire : partir d'un projet existant, fond transparent ou coloré, nouveaux exemples (cycles de course et de parole, mascotte)
+
 ## Règles de travail
 1. Économe en quota : pas de gros `cat`, lire avec `grep -n`, `sed -n`, `wc -l`.
 2. Modifications par `sed` ciblé ou petits fichiers, ancre vérifiée avant. Jamais de patch.

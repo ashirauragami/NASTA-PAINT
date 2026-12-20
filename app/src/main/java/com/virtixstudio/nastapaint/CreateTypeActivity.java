@@ -36,8 +36,30 @@ public class CreateTypeActivity extends Activity {
         if (getIntent().getBooleanExtra("anim", false)) findViewById(R.id.cardAnimation).performClick();
     }
 
+    private AnimationFormat fmtCustom;
+    private int fpsValue = 12;
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != 91 || res != RESULT_OK || data == null) {
+            return;
+        }
+        int ex = data.getIntExtra("example", -1);
+        if (ex >= 0) {
+            createExample(ex);
+            return;
+        }
+        String fl = data.getStringExtra("fmt_label");
+        fmtCustom = new AnimationFormat(fl == null ? "16:9 HD léger" : fl,
+                data.getIntExtra("w", 1280), data.getIntExtra("h", 720));
+        fpsValue = data.getIntExtra("fps", 12);
+        String nm = data.getStringExtra("name");
+        createAnimation(nm == null ? "" : nm.trim());
+    }
+
     private String fmtLabel() {
-        AnimationFormat f = AnimationFormat.ALL[fmtIndex];
+        AnimationFormat f = fmtCustom != null ? fmtCustom : AnimationFormat.ALL[fmtIndex];
         return "Format : " + f.label + " (" + f.width + "×" + f.height + ")";
     }
 
@@ -52,6 +74,10 @@ public class CreateTypeActivity extends Activity {
     }
 
     private void showAnimationSetup() {
+        if (true) {
+            startActivityForResult(new Intent(this, AnimSetupActivity.class), 91);
+            return;
+        }
         fmtIndex = 0;
         fpsIndex = 1;
         float d = getResources().getDisplayMetrics().density;
@@ -105,7 +131,7 @@ public class CreateTypeActivity extends Activity {
             Toast.makeText(this, "Ce nom existe déjà", Toast.LENGTH_LONG).show();
             return;
         }
-        AnimationFormat f = AnimationFormat.ALL[fmtIndex];
+        AnimationFormat f = fmtCustom != null ? fmtCustom : AnimationFormat.ALL[fmtIndex];
         Project p;
         try {
             p = store.create(Project.TYPE_ANIMATION, title, 1, f.width, f.height, f.label);
@@ -113,7 +139,7 @@ public class CreateTypeActivity extends Activity {
             Toast.makeText(this, "Nom invalide ou création impossible", Toast.LENGTH_LONG).show();
             return;
         }
-        p.fps = AnimationFormat.FPS_CHOICES[fpsIndex];
+        p.fps = fpsValue;
         p.ensureHolds();
         try {
             store.save(p);
