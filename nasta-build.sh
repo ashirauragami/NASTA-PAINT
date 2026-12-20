@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set -eo pipefail
 cd "$(dirname "$0")/app"
 M=src/main; B=$HOME/nasta-build
