@@ -179,4 +179,4 @@ Commande, depuis la racine du dépôt :
 
     bash build-local.sh
 
-L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Actions, il s'installe par-dessus l'app). Étapes : aapt2 compile/link, javac, d8, zipalign, apksigner.
+L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Actions, il s'installe par-dessus l'app). Le script affiche chaque étape (1/7 à 7/7) : ressources, liaison, javac, d8, ajout du dex, zipalign, signature.
