@@ -14,7 +14,7 @@ aapt2 link -o $B/base.apk -I $AJ --manifest $B/AndroidManifest.xml -R $B/res.zip
   --rename-manifest-package com.nastapaint.virtixstudio \
   --min-sdk-version 28 --target-sdk-version 34 --version-code $VC --version-name 2.0.9 --auto-add-overlay
 echo "[3/7] Compilation Java (javac)"
-javac --release 17 -encoding UTF-8 -nowarn -classpath $AJ -d $B/cls $(find $M/java $B/gen -name '*.java') 2>&1 | head -20
+javac --release 8 -g:none -XDstringConcat=inline -encoding UTF-8 -nowarn -classpath $AJ -d $B/cls $(find $M/java $B/gen -name '*.java') 2>&1 | head -20
 echo "[4/7] Conversion en dex (d8)"
 d8 --release --min-api 28 --lib $AJ --output $B $(find $B/cls -name '*.class')
 echo "[5/7] Ajout de classes.dex"
