@@ -36,6 +36,7 @@ public class ImageImporter {
     private FrameLayout overlay;
     private TransformView transformView;
     private String pendingName;
+    private DrawingLayer replaceTarget;
     private final java.util.List<View> hiddenChrome = new java.util.ArrayList<>();
 
     private void hideChrome() {
@@ -143,6 +144,19 @@ public class ImageImporter {
 
     private void toast(String msg) {
         Toast.makeText(activity, msg, Toast.LENGTH_LONG).show();
+    }
+
+    public void transformLayer() {
+        DrawingLayer l = drawing.getSelectedLayer();
+        if (l == null || l.bitmap == null || l.bitmap.isRecycled()) { toast("Aucun calque à transformer"); return; }
+        try {
+            Bitmap src = l.bitmap.copy(Bitmap.Config.ARGB_8888, true);
+            show(src);
+            pendingName = "Transformé ";
+            replaceTarget = l;
+        } catch (OutOfMemoryError e) {
+            toast("Mémoire insuffisante");
+        }
     }
 
     public boolean isActive() {
@@ -461,6 +475,7 @@ public class ImageImporter {
         boolean added = false;
         try {
             result = transformView.render();
+            if (replaceTarget != null && drawing.replaceLayerContent(replaceTarget, result)) { added = true; } else
             added = drawing.addImageLayer(
                     (pendingName != null ? pendingName : "Image ") + (drawing.getLayers().size() + 1), result);
         } catch (OutOfMemoryError e) {
@@ -476,6 +491,7 @@ public class ImageImporter {
     }
 
     private void close() {
+        replaceTarget = null;
         restoreChrome();
         if (overlay != null) {
             ViewGroup parent = (ViewGroup) overlay.getParent();
