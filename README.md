@@ -170,6 +170,7 @@ ls -l /sdcard/Download/NASTA-PAINT
 - Trames : pois alignés, losanges, anneaux. Pinceaux : marqueur, pinceau sec, crayon de couleur, lavis, stylo gel, poussière
 
 ## Compiler sans Gradle (Termux)
+> **Expérimental** : le d8 de Termux plante pour l'instant sur AutoTracer$1 (NullPointerException). En attendant, utiliser les APK de GitHub Actions (gh run download).
 
 Le projet n'a aucune dépendance externe : on peut compiler directement avec les outils du SDK.
 

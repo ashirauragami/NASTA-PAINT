@@ -2,7 +2,7 @@
 set -eo pipefail
 cd "$(dirname "$0")/app"
 M=src/main; B=$HOME/nasta-build
-AJ=$(ls -d $ANDROID_HOME/platforms/android-* | sort -V | tail -1)/android.jar
+AJ=$ANDROID_HOME/platforms/android-34/android.jar; [ -f "$AJ" ] || AJ=$(ls -d $ANDROID_HOME/platforms/android-* | sort -V | tail -1)/android.jar; echo "android.jar: $AJ"
 VC=$(gh run list -L 1 --json number -q '.[0].number' 2>/dev/null || echo 1)
 rm -rf $B; mkdir -p $B/gen $B/cls
 if grep -q 'package=' $M/AndroidManifest.xml; then cp $M/AndroidManifest.xml $B/AndroidManifest.xml
