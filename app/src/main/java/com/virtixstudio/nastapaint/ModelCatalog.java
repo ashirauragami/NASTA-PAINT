@@ -3,15 +3,15 @@ package com.virtixstudio.nastapaint;
 import com.virtixstudio.nastapaint.Model3DActivity.Mesh;
 
 final class ModelCatalog {
-    static final String[] TABS = {"Chaussures", "Accessoires", "Objets", "Éléments", "Armes", "Mains", "Décor"};
-    static final String[][] NAMES = {
+    static String[] TABS = {"Chaussures", "Accessoires", "Objets", "Éléments", "Armes", "Mains", "Décor"};
+    static String[][] NAMES = {
         {"Basket", "Botte", "Talon"},
         {"Parapluie", "Chapeau", "Lunettes"},
         {"Tasse", "Livre", "Ballon", "Cube", "Maison"},
         {"Feu", "Éclair", "Étoile"},
         {"Épée", "Bouclier", "Bâton"},
         {"Poing", "Main ouverte"},
-        {"Chaise", "Arbre", "Rocher"}};
+        {"Chaise", "Arbre", "Rocher", "Maison", "Sapin", "Palmier", "Forêt"}};
     static final float[][] FL = {{0, 0}, {.38f, .1f}, {.42f, .35f}, {.3f, .7f}, {.14f, 1.1f}, {0, 1.4f}};
 
     static void rev(Mesh m, float[][] pr, float cx, float cy, float cz, float s, int n) {
@@ -52,16 +52,169 @@ final class ModelCatalog {
             case 3: return new float[]{1f, i == 1 ? .9f : .5f, i == 1 ? .3f : .08f, 0, 1, .85f};
             case 4: return new float[]{.75f, .77f, .8f, 1f, 96, 0};
             case 5: return new float[]{.9f, .7f, .58f, .2f, 12, 0};
+            case 7: return new float[]{.8f, .8f, .8f, .4f, 32, 0};
             default: return i == 1 ? new float[]{.25f, .55f, .22f, .1f, 8, 0}
                     : i == 2 ? new float[]{.5f, .5f, .5f, .15f, 10, 0} : new float[]{.55f, .36f, .2f, .15f, 10, 0};
         }
+    }
+
+    static android.content.res.AssetManager am;
+    static String[] objs = new String[0];
+
+    static void init(android.content.res.AssetManager a) {
+        am = a;
+        try {
+            java.util.ArrayList<String> l = new java.util.ArrayList<>();
+            String[] ls = a.list("models");
+            if (ls != null) {
+                for (String f : ls) {
+                    if (f.toLowerCase().endsWith(".obj")) l.add(f);
+                }
+            }
+            objs = l.toArray(new String[0]);
+        } catch (Exception e) {
+            objs = new String[0];
+        }
+        if (objs.length > 0 && TABS.length == 7) {
+            TABS = java.util.Arrays.copyOf(TABS, 8);
+            TABS[7] = "Modèles";
+            NAMES = java.util.Arrays.copyOf(NAMES, 8);
+            String[] n = new String[objs.length];
+            for (int i = 0; i < n.length; i++) n[i] = objs[i].substring(0, objs[i].length() - 4);
+            NAMES[7] = n;
+        }
+    }
+
+    static float[] vx(java.util.ArrayList<float[]> l, String tok) {
+        int k = Integer.parseInt(tok);
+        return l.get(k < 0 ? l.size() + k : k - 1);
+    }
+
+    static void face(Mesh m, java.util.ArrayList<float[]> v, java.util.ArrayList<float[]> vn, String... t) {
+        float[][] p = new float[3][];
+        float[][] nn = new float[3][];
+        for (int k = 0; k < 3; k++) {
+            String[] q = t[k].split("/");
+            p[k] = vx(v, q[0]);
+            nn[k] = q.length > 2 && !q[2].isEmpty() ? vx(vn, q[2]) : null;
+        }
+        if (nn[0] == null) {
+            m.tri(p[0], p[1], p[2]);
+            return;
+        }
+        for (int k = 0; k < 3; k++) m.v(p[k][0], p[k][1], p[k][2], nn[k][0], nn[k][1], nn[k][2]);
+    }
+
+    static Mesh obj(String path) {
+        Mesh m = new Mesh();
+        java.util.ArrayList<float[]> v = new java.util.ArrayList<>(), vn = new java.util.ArrayList<>();
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(am.open(path), "UTF-8"))) {
+            String ln;
+            while ((ln = r.readLine()) != null) {
+                String[] w = ln.trim().split("\\s+");
+                if (w.length < 4) continue;
+                if (w[0].equals("v")) v.add(new float[]{Float.parseFloat(w[1]), Float.parseFloat(w[2]), Float.parseFloat(w[3])});
+                else if (w[0].equals("vn")) vn.add(new float[]{Float.parseFloat(w[1]), Float.parseFloat(w[2]), Float.parseFloat(w[3])});
+                else if (w[0].equals("f")) {
+                    for (int j = 2; j < w.length - 1; j++) face(m, v, vn, w[1], w[j], w[j + 1]);
+                }
+            }
+        } catch (Exception e) {
+            m.box(-.5f, -.5f, -.5f, .5f, .5f, .5f);
+            return m;
+        }
+        float[] lo = {1e9f, 1e9f, 1e9f}, hi = {-1e9f, -1e9f, -1e9f};
+        for (int k = 0; k < m.n; k += 6)
+            for (int a = 0; a < 3; a++) {
+                lo[a] = Math.min(lo[a], m.a[k + a]);
+                hi[a] = Math.max(hi[a], m.a[k + a]);
+            }
+        float ext = Math.max(hi[0] - lo[0], Math.max(hi[1] - lo[1], hi[2] - lo[2]));
+        float sc = ext > 0 ? 1.6f / ext : 1f;
+        for (int k = 0; k < m.n; k += 6)
+            for (int a = 0; a < 3; a++) m.a[k + a] = (m.a[k + a] - (lo[a] + hi[a]) / 2) * sc;
+        return m;
+    }
+
+    static Mesh house() {
+        Mesh m = new Mesh();
+        m.mat(.9f, .85f, .7f, .1f, 8, 0);
+        m.box(-.7f, -.6f, -.6f, .7f, .2f, .6f);
+        m.tri(new float[]{-.7f, .2f, .6f}, new float[]{.7f, .2f, .6f}, new float[]{0, .8f, .6f});
+        m.tri(new float[]{-.7f, .2f, -.6f}, new float[]{.7f, .2f, -.6f}, new float[]{0, .8f, -.6f});
+        m.mat(.55f, .15f, .12f, .2f, 16, 0);
+        float[] A = {-.85f, .2f, -.75f}, B = {-.85f, .2f, .75f}, C = {0, .85f, .75f}, D = {0, .85f, -.75f};
+        float[] E = {.85f, .2f, -.75f}, F = {.85f, .2f, .75f};
+        m.quad(A, B, C, D);
+        m.quad(D, C, F, E);
+        m.mat(.5f, .45f, .42f, .1f, 8, 0);
+        m.box(.35f, .45f, -.35f, .5f, 1f, -.2f);
+        m.mat(.35f, .2f, .1f, .1f, 8, 0);
+        m.box(-.15f, -.6f, .6f, .15f, -.1f, .64f);
+        m.mat(.5f, .75f, .9f, .9f, 64, 0);
+        m.box(.3f, -.35f, .6f, .55f, -.1f, .63f);
+        m.box(-.55f, -.35f, .6f, -.3f, -.1f, .63f);
+        return m;
+    }
+
+    static void tree(Mesh m, float x, float z, float s, int type, float gy) {
+        float cy = gy + .9f * s;
+        m.mat(.38f, .24f, .12f, .1f, 8, 0);
+        rev(m, new float[][]{{.1f, -.9f}, {.08f, .2f}}, x, cy, z, s, 10);
+        if (type == 0) {
+            m.mat(.1f, .38f, .18f, .12f, 12, 0);
+            float[][] c = {{-.5f, .75f, .6f}, {-.1f, .65f, .48f}, {.3f, .6f, .34f}};
+            for (float[] k : c) rev(m, new float[][]{{0, k[1]}, {k[2], 0}, {0, 0}}, x, cy + s * k[0], z, s, 12);
+        } else {
+            m.mat(.2f, .5f, .2f, .12f, 12, 0);
+            sph(m, x, cy + s * .5f, z, .55f * s, 14);
+            sph(m, x + .25f * s, cy + s * .8f, z, .35f * s, 12);
+            sph(m, x - .3f * s, cy + s * .7f, z + .1f * s, .32f * s, 12);
+        }
+    }
+
+    static void palm(Mesh m) {
+        m.mat(.45f, .32f, .18f, .1f, 8, 0);
+        for (int k = 0; k < 8; k++) {
+            float y = -.9f + k * .25f, x = k * k * .012f;
+            m.box(x - .06f, y, -.06f, x + .06f, y + .27f, .06f);
+        }
+        float tx = .588f, ty = 1.1f;
+        m.mat(.15f, .5f, .15f, .15f, 12, 0);
+        m.box(tx, ty, -.06f, tx + .8f, ty + .05f, .06f);
+        m.box(tx - .8f, ty, -.06f, tx, ty + .05f, .06f);
+        m.box(tx - .06f, ty, 0f, tx + .06f, ty + .05f, .8f);
+        m.box(tx - .06f, ty, -.8f, tx + .06f, ty + .05f, 0f);
+        m.box(tx + .75f, ty - .2f, -.05f, tx + 1.1f, ty - .12f, .05f);
+        m.box(tx - 1.1f, ty - .2f, -.05f, tx - .75f, ty - .12f, .05f);
+        m.mat(.3f, .2f, .1f, .2f, 16, 0);
+        sph(m, tx, ty - .12f, 0, .1f, 8);
+    }
+
+    static void forest(Mesh m) {
+        m.mat(.28f, .45f, .2f, .05f, 4, 0);
+        rev(m, new float[][]{{0, -.9f}, {1.6f, -.9f}}, 0, 0, 0, 1, 24);
+        float[][] t = {{-.9f, -.7f, .7f, 0}, {.3f, -.9f, .8f, 1}, {1f, -.5f, .6f, 0}, {-.5f, .2f, .9f, 1},
+                {.5f, .1f, .75f, 0}, {-1.1f, .6f, .65f, 1}, {.1f, .9f, .8f, 0}, {.9f, .8f, .6f, 1}, {-.3f, -.4f, .55f, 0}};
+        for (float[] k : t) tree(m, k[0], k[1], k[2], (int) k[3], -.9f);
+    }
+
+    static Mesh scene(int i) {
+        Mesh m = new Mesh();
+        if (i == 1) tree(m, 0, 0, 1f, 1, -.9f);
+        else if (i == 4) tree(m, 0, 0, 1f, 0, -.9f);
+        else if (i == 5) palm(m);
+        else forest(m);
+        return m;
     }
 
     static Mesh build(int code) {
         int t = code / 100, i = code % 100;
         if (t == 2 && i == 0) return Model3DActivity.tasse();
         if (t == 2 && i == 3) return Model3DActivity.cube();
-        if (t == 2 && i == 4) return Model3DActivity.maison();
+        if (t == 7) return obj("models/" + objs[i]);
+        if ((t == 2 && i == 4) || (t == 6 && i == 3)) return house();
+        if (t == 6 && (i == 1 || i >= 4)) return scene(i);
         Mesh m = new Mesh();
         switch (t * 10 + i) {
             case 0: // basket

@@ -33,6 +33,11 @@ public class Model3DActivity extends Activity {
     static final class Mesh {
         float[] a = new float[4096];
         int n = 0;
+        final java.util.ArrayList<float[]> seg = new java.util.ArrayList<>();
+
+        void mat(float r, float g, float b, float sp, float sh, float em) {
+            seg.add(new float[]{n / 6, r, g, b, sp, sh, em});
+        }
 
         void v(float x, float y, float z, float nx, float ny, float nz) {
             if (n + 6 > a.length) {
@@ -183,7 +188,8 @@ public class Model3DActivity extends Activity {
         volatile int want = 0;
         private int cur = -1, prog, aPos, aNor, uMvp, uRot, uColor, uMat, uEye, vbo, count;
         private float[] mat = new float[6];
-        private final java.util.HashMap<Integer, int[]> cache = new java.util.HashMap<>();
+        private final java.util.HashMap<Integer, Object[]> cache = new java.util.HashMap<>();
+        private float[][] seg;
         private final float[] proj = new float[16], view = new float[16], rot = new float[16];
         private final float[] tmp = new float[16], mvp = new float[16];
 
@@ -240,19 +246,26 @@ public class Model3DActivity extends Activity {
         @Override
         public void onDrawFrame(GL10 g) {
             if (want != cur) {
-                int[] en = cache.get(want);
+                Object[] en = cache.get(want);
                 if (en == null) {
                     Mesh m = ModelCatalog.build(want);
                     int[] id = new int[1];
                     GLES20.glGenBuffers(1, id, 0);
                     GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, id[0]);
                     GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, m.n * 4, m.buffer(), GLES20.GL_STATIC_DRAW);
-                    en = new int[]{id[0], m.n / 6};
+                    float[][] sg;
+                    if (m.seg.isEmpty()) {
+                        float[] d = ModelCatalog.mat(want);
+                        sg = new float[][]{{0, d[0], d[1], d[2], d[3], d[4], d[5]}};
+                    } else {
+                        sg = m.seg.toArray(new float[0][]);
+                    }
+                    en = new Object[]{id[0], m.n / 6, sg};
                     cache.put(want, en);
                 }
-                vbo = en[0];
-                count = en[1];
-                mat = ModelCatalog.mat(want);
+                vbo = (Integer) en[0];
+                count = (Integer) en[1];
+                seg = (float[][]) en[2];
                 cur = want;
             }
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
@@ -265,27 +278,36 @@ public class Model3DActivity extends Activity {
             GLES20.glUseProgram(prog);
             GLES20.glUniformMatrix4fv(uMvp, 1, false, mvp, 0);
             GLES20.glUniformMatrix4fv(uRot, 1, false, rot, 0);
-            GLES20.glUniform3f(uColor, mat[0], mat[1], mat[2]);
-            GLES20.glUniform3f(uMat, mat[3], mat[4], mat[5]);
             GLES20.glUniform3f(uEye, 0f, 0f, dist);
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, vbo);
             GLES20.glVertexAttribPointer(aPos, 3, GLES20.GL_FLOAT, false, 24, 0);
             GLES20.glEnableVertexAttribArray(aPos);
             GLES20.glVertexAttribPointer(aNor, 3, GLES20.GL_FLOAT, false, 24, 12);
             GLES20.glEnableVertexAttribArray(aNor);
-            GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, count);
+            for (int k = 0; k < seg.length; k++) {
+                int st = (int) seg[k][0];
+                int fin = k + 1 < seg.length ? (int) seg[k + 1][0] : count;
+                if (fin <= st) {
+                    continue;
+                }
+                GLES20.glUniform3f(uColor, seg[k][1], seg[k][2], seg[k][3]);
+                GLES20.glUniform3f(uMat, seg[k][4], seg[k][5], seg[k][6]);
+                GLES20.glDrawArrays(GLES20.GL_TRIANGLES, st, fin - st);
+            }
         }
     }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        ModelCatalog.init(getAssets());
         if (getActionBar() != null) {
             getActionBar().hide();
         }
         rd = new Rend();
         gl = new GLSurfaceView(this);
-        gl.setEGLContextClientVersion(2);\n        gl.setEGLConfigChooser(new Msaa());
+        gl.setEGLContextClientVersion(2);
+        gl.setEGLConfigChooser(new Msaa());
         gl.setRenderer(rd);
         gl.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
 
