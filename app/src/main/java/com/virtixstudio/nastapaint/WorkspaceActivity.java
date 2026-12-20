@@ -1503,6 +1503,7 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
+        sidePanel.addItem(R.drawable.ic_p_retour, "Quitter l'atelier", () -> onBackPressed());
         sidePanel.addItem(R.drawable.ic_p_save, Project.TYPE_ANIMATION.equals(project.type) ? "Exporter l'animation" : "Enregistrer sur le téléphone", () -> { if (Project.TYPE_ANIMATION.equals(project.type)) { persist(true); AnimationExporter.choose(this, project, store); } else { ExportDialog.show(this, drawingView.exportBitmap()); } });
 
         final View edge = findViewById(R.id.edgeSwipe);

@@ -185,3 +185,4 @@ L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Ac
 - Réglage taille/opacité : aperçu du trait en direct (damier pour voir la transparence) ; bouton couleur masqué quand la gomme est active
 - Outil Transformer (menu en grille) : déplacer, agrandir, tourner, déformer le calque actif, avec le cadre de l'import d'image ; si le calque ne peut pas être remplacé, le résultat est ajouté en nouveau calque
 - Flèche de sortie de l'atelier : fond sombre arrondi, reste visible avec la barre du bas transparente
+- Menu en grille : bouton « Quitter l'atelier » (icône retour) remis
