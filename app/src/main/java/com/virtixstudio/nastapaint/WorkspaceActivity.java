@@ -1458,7 +1458,6 @@ public class WorkspaceActivity extends Activity {
 
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
-        sidePanel.addItem(R.drawable.ic_t_swap_pe, "Crayon / Gomme", () -> selectTool(currentTool == T_ERASER ? T_PEN : T_ERASER));
         sidePanel.addItem(R.drawable.ic_pencil_nasta, "Crayon physique", () -> showPenDialog());
         sidePanel.addItem(R.drawable.ic_p_auto, "Dessin automatique", () -> findViewById(R.id.menuAuto).performClick());
         sidePanel.addItem(R.drawable.ic_p_color, "ColorAuto", () -> {
@@ -1467,8 +1466,10 @@ public class WorkspaceActivity extends Activity {
             pick.setType("image/*");
             startActivityForResult(pick, 88);
         });
-        sidePanel.addItem(R.drawable.ic_p_trame, "Cases", () -> new AlertDialog.Builder(this).setTitle("Cases")
-                .setItems(new String[]{"2 cases", "3 cases", "4 cases", "6 cases"}, (dg, k) -> {
+        sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> new AlertDialog.Builder(this).setTitle("Cases")
+                .setItems(new String[]{"Cases libres (outil)", "2 cases", "3 cases", "4 cases", "6 cases"}, (dg, kk) -> {
+                    if (kk == 0) { PanelTool.start(this, drawingView); return; }
+                    int k = kk - 1;
                     android.graphics.Bitmap s = drawingView.snapshot();
                     if (s == null) return;
                     int w = s.getWidth(), h = s.getHeight(), cols = k < 2 ? 1 : 2, rows = k == 0 ? 2 : k == 2 ? 2 : 3;
@@ -1491,7 +1492,6 @@ public class WorkspaceActivity extends Activity {
                 ExtraTools.showFilters(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_onoma, "Onomatopée", () ->
                 ExtraTools.showOnomatopees(this, importer));
-        sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> PanelTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
         sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
