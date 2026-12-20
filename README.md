@@ -10,6 +10,11 @@ Application Android de dessin : illustration, manga et animation. Time-lapse, tr
 - timeline.txt enregistré dans le dossier du projet à chaque reconstruction de la timeline (AnimationActivity.rebuild)
 - À faire : plusieurs pistes (atelier à brancher sur la piste active), relecture de timeline.txt à l'ouverture
 
+## Enregistrer (fenêtre d'export)
+- Fenêtre sobre : puces Format (PNG, JPG, WebP) et Taille (Origine, 2K, 4K, 8K), bascule Éclaircir, bouton « Enregistrer l'image »
+- Section « Projet modifiable » : .NPF (complet) et .NVP (léger), exportés depuis l'atelier (NastaArchive.exportProject, résultat reçu par WorkspaceActivity)
+- PhoneSaver.save accepte png, jpg (fond blanc) et webp
+
 ## Règles de travail
 1. Économe en quota : pas de gros `cat`, lire avec `grep -n`, `sed -n`, `wc -l`.
 2. Modifications par `sed` ciblé ou petits fichiers, ancre vérifiée avant. Jamais de patch.

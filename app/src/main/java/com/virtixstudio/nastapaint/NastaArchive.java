@@ -67,6 +67,16 @@ public class NastaArchive {
         list.addView(t);
     }
 
+    static void exportProject(Activity a, Project p, boolean light) {
+        pending = p;
+        pendingLight = light;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/octet-stream");
+        i.putExtra(Intent.EXTRA_TITLE, ProjectStore.sanitize(p.title) + (light ? ".nvp" : ".npf"));
+        a.startActivityForResult(i, REQ_EXP);
+    }
+
     private static void chooseProject(Activity a, boolean light) {
         List<Project> list = new ProjectStore(a).list();
         if (list.isEmpty()) {

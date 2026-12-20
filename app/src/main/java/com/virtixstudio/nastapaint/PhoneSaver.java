@@ -19,6 +19,25 @@ import java.io.OutputStream;
 /** Enregistre l'illustration en PNG dans Images/NASTA-PAINT du téléphone. */
 public class PhoneSaver {
 
+    public static void save(final Activity a, final Bitmap b, String base) {
+        save(a, b, base, "png");
+    }
+
+    private static Bitmap flat(Bitmap s, String f) {
+        if (!f.equals("jpg")) {
+            return s;
+        }
+        Bitmap o = Bitmap.createBitmap(s.getWidth(), s.getHeight(), Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(o);
+        c.drawColor(0xFFFFFFFF);
+        c.drawBitmap(s, 0, 0, null);
+        return o;
+    }
+
+    public static void save(final Activity a, final Bitmap bmp0, String base, final String ext) {
+        final String mime = ext.equals("jpg") ? "image/jpeg" : ext.equals("webp") ? "image/webp" : "image/png";
+        final Bitmap.CompressFormat cf = ext.equals("jpg") ? Bitmap.CompressFormat.JPEG : ext.equals("webp") ? Bitmap.CompressFormat.WEBP : Bitmap.CompressFormat.PNG;
+        final int q = ext.equals("png") ? 100 : 95;
         if (bmp0 == null) {
             Toast.makeText(a, "Rien à enregistrer", Toast.LENGTH_SHORT).show();
             return;
