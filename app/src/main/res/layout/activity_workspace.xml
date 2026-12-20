@@ -439,7 +439,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:id="@+id/bottomBar"
-        android:background="#FF666666"
+        android:background="#00000000"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="6dp"
