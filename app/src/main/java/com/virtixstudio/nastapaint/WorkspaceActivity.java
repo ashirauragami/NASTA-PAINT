@@ -1321,6 +1321,7 @@ public class WorkspaceActivity extends Activity {
                 drawingView.setSize(px);
                 textSize.setText(getString(R.string.size_value, px));
         updateSizeBtn(px);
+        showStrokePreview();
             }
 
             @Override
@@ -1342,6 +1343,7 @@ public class WorkspaceActivity extends Activity {
                 int pct = Math.max(1, progress);
                 drawingView.setToolOpacity(Math.round(pct * 255f / 100f));
                 textOpacity.setText(pct + " %");
+                showStrokePreview();
             }
 
             @Override
@@ -1678,7 +1680,58 @@ public class WorkspaceActivity extends Activity {
         bar.addView(backArrow, new LinearLayout.LayoutParams(0, (int) (44 * getResources().getDisplayMetrics().density), 1f));
     }
 
+    private View strokePreview;
+    private final Runnable hideStrokePreview = () -> {
+        if (strokePreview != null) { strokePreview.setVisibility(View.GONE); }
+    };
+
+    private void showStrokePreview() {
+        if (drawingView == null || seekSize == null || seekOpacity == null
+                || !(drawingView.getParent() instanceof android.widget.FrameLayout)) { return; }
+        final float d = getResources().getDisplayMetrics().density;
+        if (strokePreview == null) {
+            strokePreview = new View(this) {
+                private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                private final android.graphics.Path path = new android.graphics.Path();
+                @Override
+                protected void onDraw(android.graphics.Canvas c) {
+                    int w = getWidth(), h = getHeight();
+                    int sq = Math.max(4, (int) (8 * d));
+                    p.setStyle(android.graphics.Paint.Style.FILL);
+                    for (int yy = 0; yy * sq < h; yy++) {
+                        for (int xx = 0; xx * sq < w; xx++) {
+                            p.setColor(((xx + yy) & 1) == 0 ? 0xFFE0E0E0 : 0xFFFFFFFF);
+                            c.drawRect(xx * sq, yy * sq, Math.min(w, (xx + 1) * sq), Math.min(h, (yy + 1) * sq), p);
+                        }
+                    }
+                    float size = Math.min(seekSize.getProgress() + 1, h * 0.7f);
+                    int pct = Math.max(1, seekOpacity.getProgress());
+                    p.setStyle(android.graphics.Paint.Style.STROKE);
+                    p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                    p.setStrokeWidth(size);
+                    p.setColor(drawingView.getToolColor() | 0xFF000000);
+                    p.setAlpha(pct * 255 / 100);
+                    path.reset();
+                    path.moveTo(w * 0.12f, h * 0.6f);
+                    path.cubicTo(w * 0.35f, h * 0.05f, w * 0.6f, h * 0.95f, w * 0.88f, h * 0.4f);
+                    c.drawPath(path, p);
+                }
+            };
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                    (int) (220 * d), (int) (90 * d), android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+            lp.topMargin = (int) (110 * d);
+            ((android.view.ViewGroup) drawingView.getParent()).addView(strokePreview, lp);
+        }
+        strokePreview.setVisibility(View.VISIBLE);
+        strokePreview.bringToFront();
+        strokePreview.invalidate();
+        handler.removeCallbacks(hideStrokePreview);
+        handler.postDelayed(hideStrokePreview, 700);
+    }
+
     private void updatePenIcon(int tool) {
+        View cb = findViewById(R.id.btnColor);
+        if (cb != null) { cb.setVisibility(tool == T_ERASER ? View.GONE : View.VISIBLE); }
         if (btnPen == null) {
             return;
         }

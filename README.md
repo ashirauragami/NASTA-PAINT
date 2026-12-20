@@ -182,3 +182,4 @@ Commande, depuis la racine du dépôt :
 
 L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Actions, il s'installe par-dessus l'app). Le script affiche chaque étape (1/7 à 7/7) : ressources, liaison, javac, d8, ajout du dex, zipalign, signature.
 - Menu d'outils : retrait du doublon Crayon/Gomme (déjà dans la barre du bas) ; les deux « Cases » fusionnées en une seule (cases libres, ou 2/3/4/6 cases), l'icône à points reste réservée à Remplissage de trame
+- Réglage taille/opacité : aperçu du trait en direct (damier pour voir la transparence) ; bouton couleur masqué quand la gomme est active
