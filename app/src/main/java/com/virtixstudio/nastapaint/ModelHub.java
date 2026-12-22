@@ -25,6 +25,7 @@ public class ModelHub {
         this.act = act;
         dir = new File(act.getFilesDir(), "models");
         dir.mkdirs();
+        try { for (String n : act.getAssets().list("persos")) { File o = new File(dir, n); if (o.exists()) continue; try (InputStream i = act.getAssets().open("persos/" + n); java.io.OutputStream s = new java.io.FileOutputStream(o)) { byte[] b = new byte[8192]; int r; while ((r = i.read(b)) > 0) s.write(b, 0, r); } } } catch (java.io.IOException ignored) { }
     }
 
     public void show() {
