@@ -259,3 +259,5 @@ Sons dessinés, bulles double et anguleuse, voix forte.
 Retour rapide : sauvegarde en arrière-plan.
 
 Aperçu des polices. Mouvements 3D et réglage d’ampleur.
+
+Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
