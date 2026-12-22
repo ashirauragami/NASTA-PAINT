@@ -1623,7 +1623,7 @@ public class WorkspaceActivity extends Activity {
                 ExtraTools.showOnomatopees(this, importer));
         sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
         sidePanel.addItem(R.drawable.ic_p_transform, "Modèles 3D", () -> new ModelHub(this).show());
-        sidePanel.addItem(R.drawable.ic_p_bulle, "FX et japonais", () -> FxTool.show(this, drawingView));
+        sidePanel.addItem(R.drawable.ic_p_bulle, "FX et japonais", () -> FxPanel.show(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_transform, "Boîtes 3D", () -> BoxTool.add(drawingView));
         sidePanel.addItem(R.drawable.ic_p_pose, "Importer un personnage 3D", () -> startActivity(new android.content.Intent(this, ImportModelActivity.class)));
         sidePanel.addItem(R.drawable.ic_p_transform, "Formes 3D", () -> startActivity(new android.content.Intent(this, Model3DActivity.class)));

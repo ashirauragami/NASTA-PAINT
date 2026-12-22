@@ -17,7 +17,7 @@ final class FxTool {
         }).show();
     }
 
-    private static void draw(DrawingView dv, int kind, String text) {
+    static void draw(DrawingView dv, int kind, String text) {
         int w = dv.getPageWidth(), h = dv.getPageHeight();
         if (w <= 0 || h <= 0) return;
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
