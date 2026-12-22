@@ -1614,26 +1614,7 @@ public class WorkspaceActivity extends Activity {
             pick.setType("image/*");
             startActivityForResult(pick, 88);
         });
-        sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> new AlertDialog.Builder(this).setTitle("Cases")
-                .setItems(new String[]{"Cases libres (outil)", "2 cases", "3 cases", "4 cases", "6 cases"}, (dg, kk) -> {
-                    if (kk == 0) { PanelTool.start(this, drawingView); return; }
-                    int k = kk - 1;
-                    android.graphics.Bitmap s = drawingView.snapshot();
-                    if (s == null) return;
-                    int w = s.getWidth(), h = s.getHeight(), cols = k < 2 ? 1 : 2, rows = k == 0 ? 2 : k == 2 ? 2 : 3;
-                    android.graphics.Bitmap o = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
-                    android.graphics.Paint p = new android.graphics.Paint();
-                    p.setStyle(android.graphics.Paint.Style.STROKE);
-                    p.setStrokeWidth(w * .008f);
-                    p.setColor(0xFF000000);
-                    float g = w * .025f, cw = (w - g * (cols + 1)) / cols, ch = (h - g * (rows + 1)) / rows;
-                    android.graphics.Canvas c = new android.graphics.Canvas(o);
-                    for (int y = 0; y < rows; y++) for (int x = 0; x < cols; x++) {
-                        float l = g + x * (cw + g), t = g + y * (ch + g);
-                        c.drawRect(l, t, l + cw, t + ch, p);
-                    }
-                    drawingView.addImageLayer("Cases", o);
-                }).show());
+        sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> PanelTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_trame, "Remplissage de trame", () ->
                 ExtraTools.showTrame(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_filter, "Filtres", () ->

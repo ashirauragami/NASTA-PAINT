@@ -186,7 +186,7 @@ final class PanelTool {
             return;
         }
         current = new PanelTool(a, dv);
-        current.showSettings();
+        current.askFrame();
     }
 
     private PanelTool(Activity a, DrawingView dv) {
@@ -200,6 +200,55 @@ final class PanelTool {
     }
 
     // ---------------- Réglages ----------------
+
+    private android.widget.TextView askChip, askBubble;
+
+    private void clearAsk() {
+        for (android.view.View v : new android.view.View[]{askChip, askBubble})
+            if (v != null && v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+        askChip = null;
+        askBubble = null;
+    }
+
+    private android.widget.TextView pill(String s) {
+        android.widget.TextView t = new android.widget.TextView(a);
+        t.setText(s);
+        t.setTextColor(0xFFFFFFFF);
+        t.setPadding(dp(16), dp(10), dp(16), dp(10));
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(0xF0222222);
+        g.setCornerRadius(dp(18));
+        t.setBackground(g);
+        return t;
+    }
+
+    private void askFrame() {
+        final ViewGroup root = (ViewGroup) a.findViewById(android.R.id.content);
+        askChip = pill("Cases sélectionné : touche la page   ✕");
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin = dp(72);
+        root.addView(askChip, lp);
+        askChip.setOnClickListener(v -> { finish(); });
+        dv.setOnTouchListener((v, e) -> {
+            if (e.getPointerCount() > 1) return false;
+            if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                if (askBubble != null) root.removeView(askBubble);
+                int[] o = new int[2];
+                root.getLocationOnScreen(o);
+                askBubble = pill("Ajouter un cadre");
+                FrameLayout.LayoutParams b = new FrameLayout.LayoutParams(-2, -2);
+                b.leftMargin = Math.max(0, Math.min((int) e.getRawX() - o[0] - dp(70), root.getWidth() - dp(160)));
+                b.topMargin = Math.max(0, (int) e.getRawY() - o[1] - dp(56));
+                root.addView(askBubble, b);
+                askBubble.setOnClickListener(x -> {
+                    clearAsk();
+                    dv.setOnTouchListener(null);
+                    showSettings();
+                });
+            }
+            return true;
+        });
+    }
 
     private void showSettings() {
         int w = dv.importPageW();
@@ -664,6 +713,7 @@ final class PanelTool {
     }
 
     private void finish() {
+        clearAsk();
         detachPreview();
         dv.setOnTouchListener(null);
         if (bar != null && bar.getParent() != null) {
