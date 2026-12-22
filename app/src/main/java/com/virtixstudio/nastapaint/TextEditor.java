@@ -125,7 +125,7 @@ public class TextEditor {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(18));
         g.setColor(on ? 0xFFFFFFFF : 0xFF000000);
-        g.setStroke(dp(2), 0xFFFF0000);
+        g.setStroke(dp(2), 0xFF3B82F6);
         t.setBackground(g);
         t.setTextColor(on ? Color.BLACK : Color.WHITE);
     }
@@ -444,12 +444,12 @@ public class TextEditor {
         t.setPadding(dp(18), dp(12), dp(18), dp(12));
         GradientDrawable g = new GradientDrawable();
         g.setColor(0xF2000000);
-        g.setStroke(dp(2), 0xFFFF1E1E);
+        g.setStroke(dp(2), 0xFF3B82F6);
         g.setCornerRadius(dp(16));
         t.setBackground(g);
         TextView tip = new TextView(activity);
         tip.setText("\u25BC");
-        tip.setTextColor(0xFFFF1E1E);
+        tip.setTextColor(0xFF3B82F6);
         tip.setTextSize(14f);
         b.addView(t);
         b.addView(tip);
@@ -486,7 +486,7 @@ public class TextEditor {
             super(c);
             it = item;
             dash.setStyle(Paint.Style.STROKE);
-            dash.setColor(0xFFFF1E1E);
+            dash.setColor(0xFF3B82F6);
             dash.setStrokeWidth(dp(2));
             dash.setPathEffect(new android.graphics.DashPathEffect(new float[]{dp(6), dp(4)}, 0f));
             dot.setTextAlign(Paint.Align.CENTER);
@@ -523,7 +523,7 @@ public class TextEditor {
             c.drawCircle(hx, hy, dp(15), dot);
             dot.setStyle(Paint.Style.STROKE);
             dot.setStrokeWidth(dp(2));
-            dot.setColor(0xFFFF1E1E);
+            dot.setColor(0xFF3B82F6);
             c.drawCircle(hx, hy, dp(15), dot);
             dot.setStyle(Paint.Style.FILL);
             dot.setColor(0xFFFFFFFF);
@@ -594,11 +594,21 @@ public class TextEditor {
 
         final LinearLayout panel = new LinearLayout(activity);
         wrapper = panel;
+        PanelTool.barres(activity, false);
+        panel.getViewTreeObserver().addOnPreDrawListener(() -> {
+            android.graphics.Rect r = new android.graphics.Rect();
+            panel.getWindowVisibleDisplayFrame(r);
+            int[] p = new int[2];
+            panel.getLocationOnScreen(p);
+            float t = Math.min(0, r.bottom - (p[1] + panel.getHeight() - panel.getTranslationY()));
+            if (t != panel.getTranslationY()) panel.setTranslationY(t);
+            return true;
+        });
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(12), dp(10), dp(12), dp(6));
         GradientDrawable pg = new GradientDrawable();
         pg.setColor(0xF2000000);
-        pg.setStroke(dp(2), 0xFFFF1E1E);
+        pg.setStroke(dp(2), 0xFF3B82F6);
         float rr = dp(18);
         pg.setCornerRadii(new float[]{rr, rr, rr, rr, 0, 0, 0, 0});
         panel.setBackground(pg);
@@ -608,7 +618,7 @@ public class TextEditor {
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(activity);
         title.setText("Texte");
-        title.setTextColor(0xFFFF1E1E);
+        title.setTextColor(0xFF3B82F6);
         title.setTextSize(18f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -632,7 +642,7 @@ public class TextEditor {
         final EditText ed = new EditText(activity);
         TextView ok = new TextView(activity);
         ok.setText("\u2713");
-        ok.setTextColor(0xFFFF1E1E);
+        ok.setTextColor(0xFF3B82F6);
         ok.setTextSize(26f);
         ok.setPadding(dp(10), 0, dp(6), 0);
         ok.setOnClickListener(v -> {
@@ -721,7 +731,7 @@ public class TextEditor {
 
         show[0] = () -> {
             for (int i = 0; i < tv.length; i++) {
-                tv[i].setTextColor(i == cur[0] ? 0xFFFF1E1E : 0xFFFFFFFF);
+                tv[i].setTextColor(i == cur[0] ? 0xFF3B82F6 : 0xFFFFFFFF);
             }
             if (ed.getParent() instanceof ViewGroup) {
                 ((ViewGroup) ed.getParent()).removeView(ed);
@@ -828,6 +838,7 @@ public class TextEditor {
     }
 
     private void closeBox() {
+        PanelTool.barres(activity, true);
         removeLive();
         if (wrapper != null) {
             InputMethodManager imm =
@@ -910,7 +921,7 @@ public class TextEditor {
         GradientDrawable hg = new GradientDrawable();
         hg.setShape(GradientDrawable.OVAL);
         hg.setColor(0xFF000000);
-        hg.setStroke(dp(2), 0xFFFF0000);
+        hg.setStroke(dp(2), 0xFF3B82F6);
         handle.setBackground(hg);
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(dp(28), dp(28),
                 Gravity.END | Gravity.BOTTOM);
@@ -949,7 +960,7 @@ public class TextEditor {
         GradientDrawable mhg = new GradientDrawable();
         mhg.setShape(GradientDrawable.OVAL);
         mhg.setColor(0xFF000000);
-        mhg.setStroke(dp(2), 0xFFFF0000);
+        mhg.setStroke(dp(2), 0xFF3B82F6);
         mh.setBackground(mhg);
         FrameLayout.LayoutParams mhl = new FrameLayout.LayoutParams(dp(28), dp(28),
                 Gravity.START | Gravity.TOP);
@@ -1085,7 +1096,7 @@ public class TextEditor {
             g.setShape(GradientDrawable.OVAL);
             g.setColor(COLORS[i]);
             boolean on = COLORS[i] == selected;
-            g.setStroke(on ? dp(3) : dp(1), on ? 0xFFFF0000 : 0xFF888888);
+            g.setStroke(on ? dp(3) : dp(1), on ? 0xFF3B82F6 : 0xFF888888);
             dots.get(i).setBackground(g);
         }
     }

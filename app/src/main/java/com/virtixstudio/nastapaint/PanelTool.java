@@ -173,7 +173,7 @@ final class PanelTool {
     private boolean multi;
 
     private static final java.util.HashMap<Integer, Integer> avant = new java.util.HashMap<>();
-    private static void barres(Activity a, boolean montrer) {
+    static void barres(Activity a, boolean montrer) {
         for (int id : new int[]{R.id.bottomBar, R.id.barToggle, R.id.btnToggleBars, R.id.fillBar, R.id.pageBar}) {
             android.view.View v = a.findViewById(id);
             if (v == null) continue;
@@ -280,7 +280,7 @@ final class PanelTool {
         setPanel.setPadding(dp(14), dp(10), dp(14), dp(14));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(0xEE000000);
-        bg.setStroke(dp(2), 0xFFFF1E1E);
+        bg.setStroke(dp(2), 0xFF3B82F6);
         float r = dp(18);
         bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
         setPanel.setBackground(bg);
@@ -289,7 +289,7 @@ final class PanelTool {
         head.setOrientation(LinearLayout.HORIZONTAL);
         TextView title = new TextView(a);
         title.setText("Ajouter un Cadre");
-        title.setTextColor(0xFFFF1E1E);
+        title.setTextColor(0xFF3B82F6);
         title.setTextSize(18);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -301,7 +301,7 @@ final class PanelTool {
         no.setOnClickListener(v -> cancelSettings());
         TextView ok = new TextView(a);
         ok.setText("✓");
-        ok.setTextColor(0xFFFF1E1E);
+        ok.setTextColor(0xFF3B82F6);
         ok.setTextSize(24);
         ok.setPadding(dp(14), 0, dp(6), 0);
         ok.setOnClickListener(v -> confirmSettings());
@@ -324,7 +324,7 @@ final class PanelTool {
             View v = new View(a);
             android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
             g.setColor(col);
-            g.setStroke(dp(2), 0xFFFF1E1E);
+            g.setStroke(dp(2), 0xFF3B82F6);
             g.setCornerRadius(dp(6));
             v.setBackground(g);
             v.setOnClickListener(x -> { frameColor = col; buildFrame(); });
@@ -392,8 +392,8 @@ final class PanelTool {
         SeekBar s = new SeekBar(a);
         s.setMax(max);
         s.setProgress(Math.min(vals[slot], max));
-        s.getProgressDrawable().setColorFilter(0xFFFF1E1E, android.graphics.PorterDuff.Mode.SRC_IN);
-        s.getThumb().setColorFilter(0xFFFF1E1E, android.graphics.PorterDuff.Mode.SRC_IN);
+        s.getProgressDrawable().setColorFilter(0xFF3B82F6, android.graphics.PorterDuff.Mode.SRC_IN);
+        s.getThumb().setColorFilter(0xFF3B82F6, android.graphics.PorterDuff.Mode.SRC_IN);
         s.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar sb, int p, boolean user) {
