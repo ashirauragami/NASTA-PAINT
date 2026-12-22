@@ -251,3 +251,5 @@ Outil Cases : barres masquées pendant le traçage.
 Texte au-dessus du clavier, barres masquées, accents bleus (cases et texte).
 
 Rouges remplacés par du bleu dans toute l’interface.
+
+Bulles et onomatopées dans l’outil Texte.

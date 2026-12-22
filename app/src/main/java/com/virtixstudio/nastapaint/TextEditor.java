@@ -50,6 +50,7 @@ public class TextEditor {
         int sizePct = 8;
         boolean bold = false;
         boolean italic = false;
+        int bulle = 0;
         int color = Color.BLACK;
         int border = 0;
         int borderColor = Color.WHITE;
@@ -63,7 +64,7 @@ public class TextEditor {
 
         Item copy() {
             Item r = new Item();
-            r.layerId = layerId;
+            r.layerId = layerId; r.bulle = bulle;
             r.text = text;
             r.font = font;
             r.sizePct = sizePct;
@@ -658,6 +659,7 @@ public class TextEditor {
         head.addView(no);
         head.addView(ok);
         panel.addView(head);
+        panel.addView(rangeeManga(it, ed));
 
         GradientDrawable eg = new GradientDrawable();
         eg.setColor(0xFFFFFFFF);
@@ -1296,6 +1298,7 @@ public class TextEditor {
         Paint.FontMetrics fm = fill.getFontMetrics();
         float lineH = (fm.descent - fm.ascent) * 1.05f;
         float yy = y - fm.ascent;
+        dessinerBulle(c, t, lines, fill, px, x, y, wrapW, lineH);
         float maxW = 0f;
         for (String l : lines) {
             if (edge != null) {
@@ -1375,5 +1378,89 @@ public class TextEditor {
             }
             save();
         }
+    }
+
+    private android.view.View rangeeManga(final Item it, final EditText ed) {
+        LinearLayout r = new LinearLayout(activity);
+        String[] noms = {"Sans bulle", "Ovale", "Cri", "Pensée", "Narration", "Chuchoté", "BAM!", "BOOM", "CRAC", "SWOOSH", "ドドド", "ゴゴゴ"};
+        for (int i = 0; i < noms.length; i++) {
+            final int n = i;
+            final String nom = noms[i];
+            android.widget.Button b = new android.widget.Button(activity);
+            b.setText(nom);
+            b.setAllCaps(false);
+            b.setOnClickListener(v -> {
+                if (n < 6) {
+                    it.bulle = n;
+                } else {
+                    it.bulle = 0;
+                    it.bold = true;
+                    it.italic = true;
+                    it.color = Color.BLACK;
+                    it.border = 10;
+                    it.borderColor = Color.WHITE;
+                    it.sizePct = 18;
+                    ed.setText(nom);
+                }
+                if (live != null) live.invalidate();
+            });
+            r.addView(b);
+        }
+        android.widget.HorizontalScrollView s = new android.widget.HorizontalScrollView(activity);
+        s.addView(r);
+        return s;
+    }
+
+    private void dessinerBulle(Canvas c, Item t, List<String> lines, Paint p, float px, float x, float y, float wrapW, float lineH) {
+        if (t.bulle == 0 || lines.isEmpty()) return;
+        float g = Float.MAX_VALUE, d = -Float.MAX_VALUE;
+        for (String l : lines) {
+            float a = alignX(t, p, l, x, wrapW);
+            g = Math.min(g, a);
+            d = Math.max(d, a + p.measureText(l));
+        }
+        float cx = (g + d) / 2f, cy = y + lineH * lines.size() / 2f;
+        float rx = (d - g) * 0.72f + px * 0.6f, ry = lineH * lines.size() * 0.72f + px * 0.5f;
+        android.graphics.Path f = new android.graphics.Path();
+        android.graphics.RectF o = new android.graphics.RectF(cx - rx, cy - ry, cx + rx, cy + ry);
+        if (t.bulle == 2) {
+            for (int i = 0; i < 32; i++) {
+                double a = Math.PI * i / 16;
+                float k = i % 2 == 0 ? 1.35f : 1.0f;
+                float qx = cx + (float) Math.cos(a) * rx * k, qy = cy + (float) Math.sin(a) * ry * k;
+                if (i == 0) f.moveTo(qx, qy); else f.lineTo(qx, qy);
+            }
+            f.close();
+        } else if (t.bulle == 4) {
+            f.addRect(cx - (d - g) / 2f - px * 0.6f, y - px * 0.4f, cx + (d - g) / 2f + px * 0.6f, y + lineH * lines.size() + px * 0.4f, android.graphics.Path.Direction.CW);
+        } else {
+            f.addOval(o, android.graphics.Path.Direction.CW);
+            if (t.bulle == 3) {
+                for (int i = 0; i < 12; i++) {
+                    double a = Math.PI * i / 6;
+                    android.graphics.Path q = new android.graphics.Path();
+                    q.addCircle(cx + (float) Math.cos(a) * rx * 0.9f, cy + (float) Math.sin(a) * ry * 0.9f, Math.min(rx, ry) * 0.35f, android.graphics.Path.Direction.CW);
+                    f.op(q, android.graphics.Path.Op.UNION);
+                }
+                f.addCircle(cx - rx * 0.6f, cy + ry * 1.55f, px * 0.3f, android.graphics.Path.Direction.CW);
+                f.addCircle(cx - rx * 0.75f, cy + ry * 1.95f, px * 0.18f, android.graphics.Path.Direction.CW);
+            }
+            if (t.bulle == 1) {
+                android.graphics.Path q = new android.graphics.Path();
+                q.moveTo(cx - rx * 0.5f, cy + ry * 0.7f);
+                q.lineTo(cx - rx * 0.75f, cy + ry * 1.6f);
+                q.lineTo(cx - rx * 0.15f, cy + ry * 0.9f);
+                q.close();
+                f.op(q, android.graphics.Path.Op.UNION);
+            }
+        }
+        Paint b = new Paint(Paint.ANTI_ALIAS_FLAG);
+        b.setColor(Color.WHITE);
+        c.drawPath(f, b);
+        b.setColor(Color.BLACK);
+        b.setStyle(Paint.Style.STROKE);
+        b.setStrokeWidth(Math.max(2f, px * 0.08f));
+        if (t.bulle == 5) b.setPathEffect(new android.graphics.DashPathEffect(new float[]{px * 0.4f, px * 0.3f}, 0));
+        c.drawPath(f, b);
     }
 }
