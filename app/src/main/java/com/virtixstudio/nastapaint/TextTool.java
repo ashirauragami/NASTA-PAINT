@@ -40,7 +40,7 @@ public class TextTool {
     private static final int MAX_DIM = 4096;
     private static final long MAX_FONT_BYTES = 30L * 1024L * 1024L;
     private static final int[] PALETTE = {
-            0xFF000000, 0xFFFFFFFF, 0xFFE53935, 0xFFFB8C00,
+            0xFF000000, 0xFFFFFFFF, 0xFF3B82F6, 0xFFFB8C00,
             0xFFFDD835, 0xFF43A047, 0xFF1E88E5, 0xFF8E24AA
     };
 
@@ -377,7 +377,7 @@ public class TextTool {
                 GradientDrawable g = new GradientDrawable();
                 g.setCornerRadius(dp(14));
                 g.setColor(on ? 0xFFFFFFFF : 0xFF000000);
-                g.setStroke(dp(2), 0xFFFF0000);
+                g.setStroke(dp(2), 0xFF3B82F6);
                 cell.setBackground(g);
                 TextView sample = new TextView(activity);
                 sample.setText("Abc");
@@ -432,7 +432,7 @@ public class TextTool {
             GradientDrawable pg = new GradientDrawable();
             pg.setCornerRadius(dp(14));
             pg.setColor(0xFF000000);
-            pg.setStroke(dp(2), 0xFFFF0000);
+            pg.setStroke(dp(2), 0xFF3B82F6);
             plus.setBackground(pg);
             plus.setOnClickListener(v -> pickFont());
             android.widget.GridLayout.LayoutParams pl = new android.widget.GridLayout.LayoutParams();
@@ -489,7 +489,7 @@ public class TextTool {
     private void paintChip(TextView t, boolean on) {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(18));
-        g.setColor(on ? 0xFFFFFFFF : 0xFF000000); g.setStroke(dp(2), 0xFFFF0000);
+        g.setColor(on ? 0xFFFFFFFF : 0xFF000000); g.setStroke(dp(2), 0xFF3B82F6);
         t.setBackground(g);
         t.setTextColor(on ? Color.BLACK : Color.WHITE);
     }
@@ -571,7 +571,7 @@ public class TextTool {
 
         ImageButton add = new ImageButton(activity);
         add.setImageResource(R.drawable.ic_t_plus);
-        add.setColorFilter(0xFFFF0000);
+        add.setColorFilter(0xFF3B82F6);
         add.setBackgroundColor(Color.TRANSPARENT);
         add.setContentDescription("Ajouter une police");
         add.setOnClickListener(v -> pickFont());
@@ -706,7 +706,7 @@ public class TextTool {
                 g.setShape(GradientDrawable.OVAL);
                 g.setColor(col);
                 boolean on = col == textColor;
-                g.setStroke(dp(on ? 3 : 1), 0xFFFF0000);
+                g.setStroke(dp(on ? 3 : 1), 0xFF3B82F6);
                 sw.setBackground(g);
                 sw.setOnClickListener(v -> {
                     textColor = col;

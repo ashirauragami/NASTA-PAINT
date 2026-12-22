@@ -448,7 +448,7 @@ selectedKey = p.key();
     private void showMenu(View anchor, final Project p) {
         PopupMenu pm = new PopupMenu(this, anchor);
         android.text.SpannableString del = new android.text.SpannableString("Supprimer");
-        del.setSpan(new android.text.style.ForegroundColorSpan(0xFFD00000), 0, del.length(), 0);
+        del.setSpan(new android.text.style.ForegroundColorSpan(0xFF3B82F6), 0, del.length(), 0);
         pm.getMenu().add(0, 1, 0, del);
         pm.getMenu().add(0, 2, 1, "Partager");
         pm.getMenu().add(0, 4, 2, "Enregistrer sur l'appareil");

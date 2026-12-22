@@ -28,7 +28,7 @@ final class AnimSettings {
     static final int ONION_PAST = 2;
     static final int ONION_FUTURE = 3;
     private static final int[] COLORS = {
-        0xFFFF0000, 0xFFE05050, 0xFFFFA000, 0xFF00C800, 0xFF3A74D6, 0xFF9B30FF
+        0xFF3B82F6, 0xFFE05050, 0xFFFFA000, 0xFF00C800, 0xFF3A74D6, 0xFF9B30FF
     };
     private static final int FG = 0xFFFFFFFF;
     private static final int BG = 0xFF3C3C3C;

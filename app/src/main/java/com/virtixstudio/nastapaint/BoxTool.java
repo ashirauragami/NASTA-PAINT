@@ -36,11 +36,11 @@ final class BoxTool {
                 }
                 path.close();
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(shown++ == 0 ? 0xFFB80F0F : Color.WHITE);
+                p.setColor(shown++ == 0 ? 0xFF3B82F6 : Color.WHITE);
                 c.drawPath(path, p);
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(Math.max(2f, w / 500f));
-                p.setColor(0xFFB80F0F);
+                p.setColor(0xFF3B82F6);
                 c.drawPath(path, p);
             }
         }

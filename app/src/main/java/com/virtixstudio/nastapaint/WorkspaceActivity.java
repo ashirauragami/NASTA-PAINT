@@ -34,7 +34,7 @@ public class WorkspaceActivity extends Activity {
     private static final long AUTOSAVE_DELAY_MS = 2000L;
 
     private static final int[] PALETTE = {
-            0xFF000000, 0xFFFFFFFF, 0xFFE53935, 0xFFFB8C00, 0xFFFDD835,
+            0xFF000000, 0xFFFFFFFF, 0xFF3B82F6, 0xFFFB8C00, 0xFFFDD835,
             0xFF43A047, 0xFF1E88E5, 0xFF8E24AA, 0xFF6D4C41, 0xFF757575
     };
 
@@ -1251,7 +1251,7 @@ public class WorkspaceActivity extends Activity {
         autoBox.setPadding(dpx(14), dpx(8), dpx(14), dpx(10));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(0xEE000000);
-        bg.setStroke(dpx(2), 0xFFFF1E1E);
+        bg.setStroke(dpx(2), 0xFF3B82F6);
         bg.setCornerRadius(dpx(14));
         autoBox.setBackground(bg);
         autoTxt = new android.widget.TextView(this);
@@ -1265,7 +1265,7 @@ public class WorkspaceActivity extends Activity {
         trk.setColor(0xFF2A2A2A);
         trk.setCornerRadius(dpx(4));
         android.graphics.drawable.GradientDrawable fil = new android.graphics.drawable.GradientDrawable();
-        fil.setColor(0xFFFF1E1E);
+        fil.setColor(0xFF3B82F6);
         fil.setCornerRadius(dpx(4));
         android.graphics.drawable.ClipDrawable clip = new android.graphics.drawable.ClipDrawable(
                 fil, android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL);
@@ -1286,14 +1286,14 @@ public class WorkspaceActivity extends Activity {
         int idx = par.indexOfChild(btnPen);
         autoCancel = new android.widget.TextView(this);
         autoCancel.setText("✕  Annuler");
-        autoCancel.setTextColor(0xFFFF1E1E);
+        autoCancel.setTextColor(0xFF3B82F6);
         autoCancel.setTextSize(14);
         autoCancel.setTypeface(null, android.graphics.Typeface.BOLD);
         autoCancel.setGravity(android.view.Gravity.CENTER);
         autoCancel.setPadding(dpx(14), 0, dpx(14), 0);
         android.graphics.drawable.GradientDrawable cb = new android.graphics.drawable.GradientDrawable();
         cb.setColor(0xFF000000);
-        cb.setStroke(dpx(2), 0xFFFF1E1E);
+        cb.setStroke(dpx(2), 0xFF3B82F6);
         cb.setCornerRadius(dpx(22));
         autoCancel.setBackground(cb);
         android.view.ViewGroup.LayoutParams lp = btnPen.getLayoutParams();

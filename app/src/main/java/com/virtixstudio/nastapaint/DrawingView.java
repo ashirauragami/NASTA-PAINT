@@ -2390,7 +2390,7 @@ storePair(event, skipIndex);
         if (s.kind == TOOL_FILL) {
             fxPaint.setStyle(Paint.Style.STROKE);
             fxPaint.setStrokeWidth(2f);
-            fxPaint.setColor(0xFFFF0000);
+            fxPaint.setColor(0xFF3B82F6);
             canvas.drawCircle(s.pts[s.n - 2], s.pts[s.n - 1], 10f, fxPaint);
             return;
         }
@@ -2406,9 +2406,9 @@ storePair(event, skipIndex);
         fxPaint.setStrokeCap(Paint.Cap.ROUND);
         fxPaint.setStrokeJoin(Paint.Join.ROUND);
         if (s.kind == TOOL_LASSO) {
-            fxPaint.setStyle(Paint.Style.FILL); fxPaint.setColor(0x33FF0000); canvas.drawPath(path, fxPaint); fxPaint.setStyle(Paint.Style.STROKE);
+            fxPaint.setStyle(Paint.Style.FILL); fxPaint.setColor(0x333B82F6); canvas.drawPath(path, fxPaint); fxPaint.setStyle(Paint.Style.STROKE);
             fxPaint.setStrokeWidth(2f);
-            fxPaint.setColor(0xFFFF0000);
+            fxPaint.setColor(0xFF3B82F6);
             canvas.drawPath(path, fxPaint);
             return;
         }

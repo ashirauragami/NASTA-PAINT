@@ -683,7 +683,7 @@ final class MannequinTool {
                 cell.setGravity(Gravity.CENTER_HORIZONTAL);
                 int b = Math.round((i == sPose ? 3 : 1) * d);
                 cell.setPadding(b, b, b, b);
-                cell.setBackgroundColor(i == sPose ? 0xFFFF0000 : 0xFFCCCCCC);
+                cell.setBackgroundColor(i == sPose ? 0xFF3B82F6 : 0xFFCCCCCC);
                 ImageView iv = new ImageView(a);
                 iv.setScaleType(ImageView.ScaleType.FIT_XY);
                 try {

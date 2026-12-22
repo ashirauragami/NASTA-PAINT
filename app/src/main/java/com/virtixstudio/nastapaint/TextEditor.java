@@ -39,7 +39,7 @@ import java.util.Map;
 public class TextEditor {
 
     private static final int[] COLORS = {
-            0xFF000000, 0xFFFFFFFF, 0xFFE53935, 0xFFFB8C00, 0xFFFDD835, 0xFF43A047,
+            0xFF000000, 0xFFFFFFFF, 0xFF3B82F6, 0xFFFB8C00, 0xFFFDD835, 0xFF43A047,
             0xFF1E88E5, 0xFF8E24AA, 0xFFEC407A, 0xFF6D4C41, 0xFF607D8B, 0xFF00ACC1
     };
 

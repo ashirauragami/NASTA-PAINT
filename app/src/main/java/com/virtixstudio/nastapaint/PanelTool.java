@@ -151,7 +151,7 @@ final class PanelTool {
             float d = getResources().getDisplayMetrics().density;
             fp.setStyle(Paint.Style.STROKE);
             fp.setStrokeWidth(2f * d);
-            fp.setColor(ok ? 0xFFFFFFFF : 0xFFFF3B30);
+            fp.setColor(ok ? 0xFFFFFFFF : 0xFF3B82F6);
             c.drawLine(sx, sy, pxv, pyv, fp);
         }
     }

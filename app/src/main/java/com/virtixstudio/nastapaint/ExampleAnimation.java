@@ -215,7 +215,7 @@ final class ExampleAnimation {
         boolean gant = look == 1 || look == 2;
         float r = (gant ? .05f : .03f) * s;
         disc(c, p, e[0], e[1], r + .008f * s, INK);
-        disc(c, p, e[0], e[1], r, look == 1 ? 0xFFD64535 : look == 2 ? 0xFF2F6FD0 : SKIN);
+        disc(c, p, e[0], e[1], r, look == 1 ? 0xFF3B82F6 : look == 2 ? 0xFF2F6FD0 : SKIN);
     }
 
     private static void foot(Canvas c, Paint p, float x, float y, float s, int dir) {
@@ -228,14 +228,14 @@ final class ExampleAnimation {
         c.rotate(tilt, x, y);
         boolean ninja = look == 0 || look == 3;
         if (look == 0) {
-            line(c, p, x - dir * r, y - r * .3f, x - dir * r * 2.6f, y - r * .1f, r * .3f, 0xFFD64535);
+            line(c, p, x - dir * r, y - r * .3f, x - dir * r * 2.6f, y - r * .1f, r * .3f, 0xFF3B82F6);
         }
         disc(c, p, x, y, r * 1.13f, INK);
         disc(c, p, x, y, r, ninja ? (look == 0 ? 0xFF2B3252 : 0xFF6B6F76) : SKIN);
         if (ninja) {
             line(c, p, x + dir * r * .15f, y - r * .12f, x + dir * r * .75f, y - r * .12f, r * .42f, SKIN);
             line(c, p, x - dir * r * .8f, y - r * .55f, x + dir * r * .8f, y - r * .55f, r * .28f,
-                    look == 0 ? 0xFFD64535 : INK);
+                    look == 0 ? 0xFF3B82F6 : INK);
         } else {
             int hair = look == 5 ? 0xFF2E5AAC : look == 2 ? 0xFFB5652B : INK;
             for (int k = 0; k < 6; k++) {

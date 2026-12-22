@@ -327,7 +327,7 @@ public class ImageImporter {
             g.setColor(Color.WHITE);
             b.setTextColor(Color.BLACK);
         } else {
-            g.setColor(0xFF000000); g.setStroke(dp(2), 0xFFFF0000);
+            g.setColor(0xFF000000); g.setStroke(dp(2), 0xFF3B82F6);
             b.setTextColor(Color.WHITE);
         }
         b.setBackground(g);
@@ -586,7 +586,7 @@ public class ImageImporter {
             angle = 0f;
 
             linePaint.setStyle(Paint.Style.STROKE);
-            linePaint.setColor(0xFFFF0000);
+            linePaint.setColor(0xFF3B82F6);
             linePaint.setStrokeWidth(2f * density);
             fillPaint.setStyle(Paint.Style.FILL);
             fillPaint.setColor(Color.WHITE);
