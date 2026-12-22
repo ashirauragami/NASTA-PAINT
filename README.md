@@ -236,3 +236,6 @@ L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Ac
 - Modèles 3D : six personnages habillés intégrés
 
 - Modèles 3D : import d’un personnage depuis le téléphone
+
+## Termux
+Compiler avec le JDK 17 : le d8 de Termux plante avec javac 21.
