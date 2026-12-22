@@ -256,6 +256,7 @@ final class ExtraTools {
                 lp.setStrokeJoin(Paint.Join.ROUND);
                 lp.setStrokeWidth(liveWidth);
                 lp.setColor(liveColor);
+if (liveShader != null && dv.importViewMatrix() != null) { liveShader.setLocalMatrix(dv.importViewMatrix()); lp.setColor(0xFF000000); lp.setShader(liveShader); } else lp.setShader(null);
                 c.drawPath(liveTrace, lp);
             }
         };
@@ -263,6 +264,25 @@ final class ExtraTools {
         trameLive.setFocusable(false);
         par.addView(trameLive, par.indexOfChild(dv) + 1, new android.widget.FrameLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private static android.graphics.BitmapShader liveShader;
+
+    private static void prepareLive(DrawingView dv, int which, int color) {
+        liveShader = null;
+        int w = dv.getPageWidth(), h = dv.getPageHeight();
+        if (w <= 0 || h <= 0) return;
+        new Thread(() -> {
+            try {
+                int cell = Math.max(6, Math.min(w, h) / 120);
+                int[] px = new int[w * h];
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++) px[y * w + x] = tramePixel(which, color, x, y, cell, 0, h - 1);
+                Bitmap b = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
+                dv.post(() -> liveShader = new android.graphics.BitmapShader(b,
+                        android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP));
+            } catch (OutOfMemoryError ignored) { }
+        }).start();
     }
 
     private static void detachLive() {
@@ -640,6 +660,7 @@ final class ExtraTools {
         final boolean[] multi = {false};
         final java.util.ArrayList<float[]> pts = new java.util.ArrayList<>();
         final boolean[] drag = {false};
+        prepareLive(dv, which, color);
         dv.setOnTouchListener((v, e) -> {
             int act = e.getActionMasked();
             if (act == MotionEvent.ACTION_DOWN) {
