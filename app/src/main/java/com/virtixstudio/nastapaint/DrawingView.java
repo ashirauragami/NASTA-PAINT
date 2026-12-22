@@ -1294,6 +1294,11 @@ public class DrawingView extends View {
         return renderComposite();
     }
 
+    private boolean paper; private Paint grain, speck;
+    public void togglePaper() { paper = !paper; invalidate(); }
+    private Paint tile(boolean light) { java.util.Random r = new java.util.Random(7); int[] p = new int[65536]; for (int i = 0; i < p.length; i++) { int g = 255 - r.nextInt(22); p[i] = light ? (r.nextInt(3) == 0 ? (60 + r.nextInt(100)) << 24 | 0xFFFFFF : 0) : Color.rgb(g, g - 2, g - 7); } Paint q = new Paint(); q.setShader(new android.graphics.BitmapShader(Bitmap.createBitmap(p, 256, 256, Bitmap.Config.ARGB_8888), android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT)); if (!light) q.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.MULTIPLY)); return q; }
+    private void drawPaper(Canvas c) { if (!paper) return; if (grain == null) { grain = tile(false); speck = tile(true); } c.drawRect(0, 0, pageW, pageH, speck); c.drawRect(0, 0, pageW, pageH, grain); Paint l = new Paint(); l.setShader(new android.graphics.LinearGradient(0, 0, pageW, pageH, new int[]{0x00000000, 0x00000000, 0x22000000, 0x00000000, 0x18000000}, new float[]{0f, .46f, .5f, .54f, 1f}, android.graphics.Shader.TileMode.CLAMP)); c.drawRect(0, 0, pageW, pageH, l); }
+
     private Bitmap renderComposite() {
         Bitmap result = Bitmap.createBitmap(
                 pageW,
@@ -1328,6 +1333,7 @@ public class DrawingView extends View {
             }
         }
 
+        drawPaper(canvas);
         return result;
     }
 
@@ -1457,6 +1463,7 @@ public class DrawingView extends View {
             }
         }
 
+        drawPaper(canvas);
         canvas.restore();
         if (guides && pageW > 0 && pageH > 0) {
             guidePaint.setStyle(Paint.Style.STROKE);

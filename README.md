@@ -270,3 +270,5 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Favoris (appui long) : bulles, onomatopées, trames.
 - Studio 3D séparé (écran de création) : modélisation, animation, import .obj.
 - Texte : suit le zoom de la page pendant la saisie.
+
+- Mode papier v1 : grain, lumière et pli (menu en grille > Papier)
