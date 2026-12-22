@@ -253,3 +253,5 @@ Texte au-dessus du clavier, barres masquées, accents bleus (cases et texte).
 Rouges remplacés par du bleu dans toute l’interface.
 
 Bulles et onomatopées dans l’outil Texte.
+
+Sons dessinés, bulles double et anguleuse, voix forte.

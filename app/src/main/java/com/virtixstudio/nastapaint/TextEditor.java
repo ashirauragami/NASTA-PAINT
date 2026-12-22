@@ -1298,6 +1298,7 @@ public class TextEditor {
         Paint.FontMetrics fm = fill.getFontMetrics();
         float lineH = (fm.descent - fm.ascent) * 1.05f;
         float yy = y - fm.ascent;
+        if (t.bulle == 9) return dessinerSon(c, t, tf, px, x, y);
         dessinerBulle(c, t, lines, fill, px, x, y, wrapW, lineH);
         float maxW = 0f;
         for (String l : lines) {
@@ -1382,7 +1383,7 @@ public class TextEditor {
 
     private android.view.View rangeeManga(final Item it, final EditText ed) {
         LinearLayout r = new LinearLayout(activity);
-        String[] noms = {"Sans bulle", "Ovale", "Cri", "Pensée", "Narration", "Chuchoté", "BAM!", "BOOM", "CRAC", "SWOOSH", "ドドド", "ゴゴゴ"};
+        String[] noms = {"Sans bulle", "Ovale", "Cri", "Pensée", "Narration", "Chuchoté", "BAM!", "BOOM", "CRAC", "SWOOSH", "ドドド", "ゴゴゴ", "Double", "Anguleuse", "Voix forte", "ギギギ", "ダダ!", "チッ"};
         for (int i = 0; i < noms.length; i++) {
             final int n = i;
             final String nom = noms[i];
@@ -1390,17 +1391,17 @@ public class TextEditor {
             b.setText(nom);
             b.setAllCaps(false);
             b.setOnClickListener(v -> {
-                if (n < 6) {
-                    it.bulle = n;
+                if (n < 6 || n == 12 || n == 13) {
+                    it.bulle = n < 6 ? n : n - 6;
                 } else {
-                    it.bulle = 0;
+                    it.bulle = n == 14 ? 0 : 9;
                     it.bold = true;
                     it.italic = true;
                     it.color = Color.BLACK;
-                    it.border = 10;
+                    it.border = n == 14 ? 14 : 10;
                     it.borderColor = Color.WHITE;
-                    it.sizePct = 18;
-                    ed.setText(nom);
+                    if (n != 14) it.sizePct = 18;
+                    if (n != 14) ed.setText(nom);
                 }
                 if (live != null) live.invalidate();
             });
@@ -1454,6 +1455,19 @@ public class TextEditor {
                 f.op(q, android.graphics.Path.Op.UNION);
             }
         }
+        if (t.bulle == 6) {
+            f.reset();
+            f.addOval(new android.graphics.RectF(cx - rx * 1.1f, cy - ry * 1.3f, cx + rx * 0.7f, cy + ry * 0.6f), android.graphics.Path.Direction.CW);
+            android.graphics.Path q = new android.graphics.Path();
+            q.addOval(new android.graphics.RectF(cx - rx * 0.7f, cy - ry * 0.6f, cx + rx * 1.1f, cy + ry * 1.3f), android.graphics.Path.Direction.CW);
+            f.op(q, android.graphics.Path.Op.UNION);
+        } else if (t.bulle == 7) {
+            f.reset();
+            float[] k = {-1.2f, -0.7f, -0.4f, -1.25f, 0.7f, -1.1f, 1.25f, -0.3f, 1.05f, 0.9f, 0.1f, 1.25f, -0.9f, 1.05f};
+            f.moveTo(cx + k[0] * rx, cy + k[1] * ry);
+            for (int i = 2; i < k.length; i += 2) f.lineTo(cx + k[i] * rx, cy + k[i + 1] * ry);
+            f.close();
+        }
         Paint b = new Paint(Paint.ANTI_ALIAS_FLAG);
         b.setColor(Color.WHITE);
         c.drawPath(f, b);
@@ -1462,5 +1476,39 @@ public class TextEditor {
         b.setStrokeWidth(Math.max(2f, px * 0.08f));
         if (t.bulle == 5) b.setPathEffect(new android.graphics.DashPathEffect(new float[]{px * 0.4f, px * 0.3f}, 0));
         c.drawPath(f, b);
+    }
+
+    private float[] dessinerSon(Canvas c, Item t, Typeface tf, float px, float x, float y) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(Typeface.create(tf, Typeface.BOLD));
+        p.setTextSize(px);
+        java.util.Random h = new java.util.Random(t.text.hashCode());
+        android.graphics.Path tout = new android.graphics.Path();
+        float a = x;
+        for (int i = 0; i < t.text.length(); i++) {
+            String s = t.text.substring(i, i + 1);
+            android.graphics.Path g = new android.graphics.Path();
+            p.getTextPath(s, 0, 1, 0, 0, g);
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            float k = 0.85f + h.nextFloat() * 0.5f;
+            m.setScale(k * 0.9f, k * 1.2f);
+            m.postSkew(-0.25f, 0);
+            m.postRotate(h.nextFloat() * 24 - 12);
+            m.postTranslate(a, y + px + (h.nextFloat() - 0.5f) * px * 0.4f);
+            g.transform(m);
+            tout.addPath(g);
+            a += p.measureText(s) * k;
+        }
+        p.setPathEffect(new android.graphics.DiscretePathEffect(px * 0.08f, px * 0.025f));
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeJoin(Paint.Join.MITER);
+        p.setStrokeWidth(px * 0.18f);
+        p.setColor(Color.WHITE);
+        c.drawPath(tout, p);
+        p.setStyle(Paint.Style.FILL_AND_STROKE);
+        p.setStrokeWidth(px * 0.035f);
+        p.setColor(t.color);
+        c.drawPath(tout, p);
+        return new float[]{a - x, px * 1.5f};
     }
 }
