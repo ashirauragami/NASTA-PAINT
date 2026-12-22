@@ -239,3 +239,5 @@ L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Ac
 
 ## Termux
 Compiler avec le JDK 17 : le d8 de Termux plante avec javac 21.
+
+APK compilé : Download/NASTA-PAINT/NASTA-PAINT.apk (les anciens sont supprimés).

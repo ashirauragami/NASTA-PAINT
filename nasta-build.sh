@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -eo pipefail
+mkdir -p "$HOME/storage/downloads/NASTA-PAINT"
 export JAVA_HOME=$PREFIX/lib/jvm/java-17-openjdk
 [ -x "$JAVA_HOME/bin/javac" ] || { echo "JDK 17 absent"; exit 1; }
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -26,5 +27,11 @@ echo "[5/7] Ajout de classes.dex"
 echo "[6/7] Alignement (zipalign)"
 zipalign -f -p 4 $B/base.apk $B/aligned.apk
 echo "[7/7] Signature (apksigner)"
-apksigner sign --ks nasta.keystore --ks-pass pass:nastapaint --key-pass pass:nastapaint --ks-key-alias nasta --out $HOME/storage/downloads/NastaPaint-local.apk $B/aligned.apk
+apksigner sign --ks nasta.keystore --ks-pass pass:nastapaint --key-pass pass:nastapaint --ks-key-alias nasta --out "$HOME/storage/downloads/NASTA-PAINT/NASTA-PAINT.apk" $B/aligned.apk
 echo "OK -> Download/NastaPaint-local.apk"
+
+# nettoyage APK
+D="$HOME/storage/downloads"
+find "$D/" -maxdepth 1 -iname 'nasta*.apk' -delete
+find "$D/NASTA-PAINT/" -maxdepth 1 -name '*.apk' ! -name 'NASTA-PAINT.apk' -delete
+echo "APK : Download/NASTA-PAINT/NASTA-PAINT.apk"
