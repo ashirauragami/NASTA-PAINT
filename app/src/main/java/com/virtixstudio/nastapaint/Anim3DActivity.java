@@ -328,6 +328,7 @@ public class Anim3DActivity extends Activity {
         }
         hs.addView(gr);
         bottom.addView(hs);
+        bottom.addView(rangee(btn("Mouvements", () -> mouvements()), btn("− Ampleur", () -> ampleur(0.8f)), btn("+ Ampleur", () -> ampleur(1.25f))));
 
         sliders = new LinearLayout(this);
         sliders.setOrientation(LinearLayout.VERTICAL);
@@ -493,6 +494,60 @@ public class Anim3DActivity extends Activity {
         t.setBackground(g);
         t.setTextColor(on ? Ui.BG : Ui.TEXT);
         t.setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
+    }
+
+    private void mouvements() {
+        final String[] noms = {"Marche", "Course", "Saut", "Coup de poing", "Salut"};
+        new android.app.AlertDialog.Builder(this).setTitle("Mouvements").setItems(noms, (d, n) -> {
+            stop();
+            keys.clear();
+            if (n < 2) {
+                for (float[] w : WALK) {
+                    float[] p = w.clone();
+                    if (n == 1) {
+                        for (int i = 6; i < NP; i++) p[i] *= 1.6f;
+                        p[2] = 18;
+                        p[8] = p[11] = 90;
+                    }
+                    keys.add(p);
+                }
+            } else if (n == 2) {
+                keys.add(pose(-0.2f, 20, -40, 20, -40, 20, 45, 80));
+                keys.add(pose(0.3f, 0, 160, 10, 160, 10, 0, 5));
+                keys.add(pose(0.2f, 5, 110, 30, 110, 30, 30, 60));
+                keys.add(pose(-0.15f, 15, 30, 20, 30, 20, 35, 65));
+            } else if (n == 3) {
+                keys.add(pose(0, 0, 20, 100, -30, 110, 10, 15));
+                keys.add(pose(0, 12, 30, 110, 90, 0, 20, 20));
+            } else {
+                float[] a = pose(0, 0, 0, 10, 0, 40, 0, 0), b = pose(0, 0, 0, 10, 0, 85, 0, 0);
+                a[10] = b[10] = 150;
+                keys.add(a);
+                keys.add(b);
+            }
+            cur = 0;
+            refresh();
+        }).show();
+    }
+
+    private float[] pose(float h, float torse, float brasG, float coudeG, float brasD, float coudeD, float jambe, float genou) {
+        float[] p = new float[NP];
+        p[0] = h;
+        p[2] = torse;
+        p[6] = brasG;
+        p[8] = coudeG;
+        p[9] = brasD;
+        p[11] = coudeD;
+        p[12] = p[15] = jambe;
+        p[14] = p[17] = genou;
+        p[7] = p[10] = 8;
+        return p;
+    }
+
+    private void ampleur(float k) {
+        stop();
+        for (float[] p : keys) for (int i = 1; i < NP; i++) p[i] = Math.max(-170, Math.min(170, p[i] * k));
+        refresh();
     }
 
     private TextView btn(String label, final Runnable r) {

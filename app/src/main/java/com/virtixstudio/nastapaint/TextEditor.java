@@ -752,7 +752,17 @@ public class TextEditor {
                         final List<String> ls = new ArrayList<>(names);
                         ls.add("+ Importer une police");
                         new AlertDialog.Builder(activity).setTitle("Police")
-                                .setItems(ls.toArray(new String[0]), (d, k) -> {
+                                .setAdapter(new android.widget.ArrayAdapter<String>(activity, android.R.layout.simple_list_item_1, ls) {
+                        @Override
+                        public android.view.View getView(int apercuPolice, android.view.View old, android.view.ViewGroup parent) {
+                            TextView t = (TextView) super.getView(apercuPolice, old, parent);
+                            boolean police = apercuPolice < names.size();
+                            t.setTypeface(police ? face(names.get(apercuPolice)) : Typeface.DEFAULT);
+                            t.setText(police ? names.get(apercuPolice) + "   Héros ! BAM" : ls.get(apercuPolice));
+                            t.setTextSize(20);
+                            return t;
+                        }
+                    }, (d, k) -> {
                                     if (k >= names.size()) {
                                         textTool.openFontImport();
                                     } else {
