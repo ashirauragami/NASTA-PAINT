@@ -303,6 +303,18 @@ decorateManga(item, thumb, p, d);
     private int panelIdx;
     private android.app.Dialog panel;
 
+    private Bitmap grandeImage(Project p) {
+        String f = store.pageFile(p, 0).getPath();
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        android.graphics.BitmapFactory.decodeFile(f, o);
+        int s = 1;
+        while (Math.max(o.outWidth, o.outHeight) / s > 2048) s *= 2;
+        o.inJustDecodeBounds = false;
+        o.inSampleSize = s;
+        return android.graphics.BitmapFactory.decodeFile(f, o);
+    }
+
     private void showArtPanel(Project start) {
         if (shownList.isEmpty()) { openProject(start); return; }
         panelIdx = Math.max(0, shownList.indexOf(start));
@@ -313,7 +325,7 @@ decorateManga(item, thumb, p, d);
         box.setBackgroundColor(0xFF1A1A1A);
         final ImageView img = new ImageView(this);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        box.addView(img, new LinearLayout.LayoutParams(-1, (int) (260 * dd)));
+        box.addView(img, new LinearLayout.LayoutParams(-1, 0, 1f));
         final TextView head = new TextView(this);
         head.setTextColor(Color.WHITE);
         head.setTextSize(16);
@@ -325,7 +337,7 @@ decorateManga(item, thumb, p, d);
         sub.setGravity(android.view.Gravity.CENTER);
         sub.setPadding(0, 0, 0, (int) (10 * dd));
         box.addView(sub);
-        String[] names = {"Modifier", "Lecture", "Options"};
+        String[] names = {"Modifier", "Time-lapse", "☰"};
         LinearLayout row = new LinearLayout(this);
         for (int i = 0; i < 3; i++) {
             final int act = i;
@@ -348,7 +360,7 @@ decorateManga(item, thumb, p, d);
         box.addView(row);
         final Runnable show = () -> {
             Project cur = shownList.get(panelIdx);
-            loadThumbnail(cur, img);
+            img.setImageBitmap(grandeImage(cur));
             head.setText(cur.title);
             sub.setText((panelIdx + 1) + " / " + shownList.size());
         };
@@ -380,7 +392,9 @@ decorateManga(item, thumb, p, d);
         panel.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         panel.setContentView(box);
         panel.show();
-        panel.getWindow().setLayout(getResources().getDisplayMetrics().widthPixels * 92 / 100, -2);
+        panel.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF1A1A1A));
+        panel.getWindow().getDecorView().setPadding(0, 0, 0, 0);
+        panel.getWindow().setLayout(-1, -1);
     }
 
     private void openProject(Project p) {
