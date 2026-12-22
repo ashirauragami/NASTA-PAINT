@@ -67,7 +67,6 @@ public class NewCanvasActivity extends Activity {
         screen("Message", 370, 320);
         screen("Vertical", 690, 4096);
         head("Pour impression");
-        series();
         paper("Carte postale", 100f, 148f);
         paper("A4", 210f, 297f);
         paper("A5", 148f, 210f);
