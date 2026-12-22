@@ -255,3 +255,5 @@ Rouges remplacés par du bleu dans toute l’interface.
 Bulles et onomatopées dans l’outil Texte.
 
 Sons dessinés, bulles double et anguleuse, voix forte.
+
+Retour rapide : sauvegarde en arrière-plan.

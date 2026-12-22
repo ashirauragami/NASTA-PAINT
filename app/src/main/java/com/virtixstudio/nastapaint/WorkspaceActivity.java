@@ -1006,7 +1006,8 @@ public class WorkspaceActivity extends Activity {
 
     /** Seule sortie de l'espace de travail : bouton Retour du panneau latéral. */
     private void quitWorkspace() {
-        persist(true);
+        persist(false);
+        skipPersistOnce = true;
         super.onBackPressed();
     }
 
