@@ -172,6 +172,21 @@ final class PanelTool {
     private float sx, sy;
     private boolean multi;
 
+    private static final java.util.HashMap<Integer, Integer> avant = new java.util.HashMap<>();
+    private static void barres(Activity a, boolean montrer) {
+        for (int id : new int[]{R.id.bottomBar, R.id.barToggle, R.id.btnToggleBars, R.id.fillBar, R.id.pageBar}) {
+            android.view.View v = a.findViewById(id);
+            if (v == null) continue;
+            if (montrer) {
+                Integer e = avant.remove(id);
+                if (e != null) v.setVisibility(e);
+            } else {
+                if (!avant.containsKey(id)) avant.put(id, v.getVisibility());
+                v.setVisibility(android.view.View.GONE);
+            }
+        }
+    }
+
     static void start(Activity a, DrawingView dv) {
         if (dv.importPageW() <= 0 || dv.importPageH() <= 0) {
             Toast.makeText(a, "Page non prête.", Toast.LENGTH_SHORT).show();
@@ -182,11 +197,11 @@ final class PanelTool {
         }
         if (last != null && last.a == a && last.dv == dv && last.layer != null && dv.getLayers().contains(last.layer)) {
             current = last;
-            current.resume();
+            barres(a, false); current.resume();
             return;
         }
         current = new PanelTool(a, dv);
-        current.askFrame();
+        barres(a, false); current.askFrame();
     }
 
     private PanelTool(Activity a, DrawingView dv) {
@@ -713,6 +728,7 @@ final class PanelTool {
     }
 
     private void finish() {
+        barres(a, true);
         clearAsk();
         detachPreview();
         dv.setOnTouchListener(null);
