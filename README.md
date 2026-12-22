@@ -261,3 +261,12 @@ Retour rapide : sauvegarde en arrière-plan.
 Aperçu des polices. Mouvements 3D et réglage d’ampleur.
 
 Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
+
+## Modèles 3D
+- Cube, Tasse et Maison : modèles Blender dans `app/src/main/assets/models/` (matériaux lus via `usemtl r,g,b,brillance,dureté`).
+- « Vers calque » (écran Formes 3D) : la vue actuelle devient un calque « 3D » à fond transparent, pour dessiner par-dessus.
+- Studio Soleil : mode Hachures (croisées selon l'ombre).
+- Onomatopées filtrées (FR, EN, JP) et mannequins 3D (onglet Modèles).
+- Favoris (appui long) : bulles, onomatopées, trames.
+- Studio 3D séparé (écran de création) : modélisation, animation, import .obj.
+- Texte : suit le zoom de la page pendant la saisie.

@@ -49,6 +49,7 @@ final class BubbleTool {
             grid.addView(iv);
         }
         sv.addView(grid);
+        Favoris.grille(a, grid, "bulles");
         box[0] = new AlertDialog.Builder(a)
                 .setTitle("Bulles (300)")
                 .setView(Recherche.grille(a, grid, sv, "Chercher : nuage, cri, haut droite…"))

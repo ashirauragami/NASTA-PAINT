@@ -290,6 +290,7 @@ public class TextEditor {
             if (forwarding || e.getPointerCount() > 1 || a == MotionEvent.ACTION_POINTER_DOWN) {
                 forwarding = true;
                 drawing.dispatchTouchEvent(e);
+                for (int i = 0; i < getChildCount(); i++) getChildAt(i).invalidate();
                 if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
                     forwarding = false;
                 }

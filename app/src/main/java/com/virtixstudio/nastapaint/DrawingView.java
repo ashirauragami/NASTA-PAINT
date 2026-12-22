@@ -2220,6 +2220,21 @@ storePair(event, skipIndex);
         return out;
     }
 
+    /** Ajoute une image centrée et ajustée à la page sur un nouveau calque. */
+    public boolean addFittedLayer(String name, Bitmap src) {
+        if (pageW <= 0 || pageH <= 0 || src == null) {
+            return false;
+        }
+        Bitmap page = Bitmap.createBitmap(pageW, pageH, Bitmap.Config.ARGB_8888);
+        float e = Math.min(pageW / (float) src.getWidth(), pageH / (float) src.getHeight());
+        float w = src.getWidth() * e, h = src.getHeight() * e;
+        float x = (pageW - w) / 2f, y = (pageH - h) / 2f;
+        new android.graphics.Canvas(page).drawBitmap(src, null,
+                new android.graphics.RectF(x, y, x + w, y + h),
+                new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+        return addImageLayer(name, page);
+    }
+
     public boolean addImageLayer(String name, Bitmap content) {
         if (pageW <= 0 || pageH <= 0 || content == null || content.isRecycled()
                 || content.getWidth() != pageW || content.getHeight() != pageH

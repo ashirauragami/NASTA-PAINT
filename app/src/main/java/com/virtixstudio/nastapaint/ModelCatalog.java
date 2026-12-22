@@ -113,7 +113,10 @@ final class ModelCatalog {
             while ((ln = r.readLine()) != null) {
                 String[] w = ln.trim().split("\\s+");
                 if (w.length < 4) continue;
-                if (w[0].equals("v")) v.add(new float[]{Float.parseFloat(w[1]), Float.parseFloat(w[2]), Float.parseFloat(w[3])});
+                if (w[0].equals("usemtl")) {
+                    String[] c = w[1].split(",");
+                    if (c.length == 5) m.mat(Float.parseFloat(c[0]), Float.parseFloat(c[1]), Float.parseFloat(c[2]), Float.parseFloat(c[3]), Float.parseFloat(c[4]), 0);
+                } else if (w[0].equals("v")) v.add(new float[]{Float.parseFloat(w[1]), Float.parseFloat(w[2]), Float.parseFloat(w[3])});
                 else if (w[0].equals("vn")) vn.add(new float[]{Float.parseFloat(w[1]), Float.parseFloat(w[2]), Float.parseFloat(w[3])});
                 else if (w[0].equals("f")) {
                     for (int j = 2; j < w.length - 1; j++) face(m, v, vn, w[1], w[j], w[j + 1]);
@@ -210,10 +213,10 @@ final class ModelCatalog {
 
     static Mesh build(int code) {
         int t = code / 100, i = code % 100;
-        if (t == 2 && i == 0) return Model3DActivity.tasse();
-        if (t == 2 && i == 3) return Model3DActivity.cube();
+        if (t == 2 && i == 0) return obj("models/tasse.obj");
+        if (t == 2 && i == 3) return obj("models/cube.obj");
+        if ((t == 2 && i == 4) || (t == 6 && i == 3)) return obj("models/maison.obj");
         if (t == 7) return obj("models/" + objs[i]);
-        if ((t == 2 && i == 4) || (t == 6 && i == 3)) return house();
         if (t == 6 && (i == 1 || i >= 4)) return scene(i);
         Mesh m = new Mesh();
         switch (t * 10 + i) {

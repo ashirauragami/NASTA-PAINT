@@ -937,6 +937,12 @@ public class WorkspaceActivity extends Activity {
         addBackArrow();
         updateLayerCount();
         super.onResume();
+        if (Model3DActivity.pourCalque != null && drawingView != null) {
+            if (!drawingView.addFittedLayer("3D", Model3DActivity.pourCalque)) {
+                android.widget.Toast.makeText(this, "Calque 3D non ajouté", android.widget.Toast.LENGTH_SHORT).show();
+            }
+            Model3DActivity.pourCalque = null;
+        }
         if (!returningFromAnimation) {
             return;
         }
@@ -1621,7 +1627,7 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_filter, "Filtres", () ->
                 ExtraTools.showFilters(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_onoma, "Onomatopée", () ->
-                ExtraTools.showOnomatopees(this, importer));
+                OnomaTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
         sidePanel.addItem(R.drawable.ic_p_transform, "Modèles 3D", () -> new ModelHub(this).show());
         sidePanel.addItem(R.drawable.ic_p_bulle, "FX et japonais", () -> FxPanel.show(this, drawingView));

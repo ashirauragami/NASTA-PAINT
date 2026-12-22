@@ -22,6 +22,7 @@ public class CreateTypeActivity extends Activity {
         setContentView(R.layout.activity_create_type);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        Studio3DActivity.ajouterCarte(this, findViewById(R.id.cardAnimation));
 
         findViewById(R.id.cardManga).setOnClickListener(v ->
                 startActivity(new Intent(CreateTypeActivity.this, MangaModeActivity.class)));

@@ -398,8 +398,8 @@ if (liveShader != null && dv.importViewMatrix() != null) { liveShader.setLocalMa
         final AlertDialog[] dlg = new AlertDialog[1];
         final int[] cat = {0};
         final String[] q = {""};
-        final String[] cats = {"Tout", "Ombres", "Pois", "Lignes", "Hachures", "Grain", "Autres"};
-        final String[][] kw = {{}, {"ombre"}, {"pois"}, {"ligne"}, {"hachures"}, {"grain"}, {"damier", "ondes"}};
+        final String[] cats = {"Tout", "Ombres", "Pois", "Lignes", "Hachures", "Grain", "Autres", "★ Favoris"};
+        final String[][] kw = {{}, {"ombre"}, {"pois"}, {"ligne"}, {"hachures"}, {"grain"}, {"damier", "ondes"}, {""}};
         final Runnable[] refresh = new Runnable[1];
         final android.widget.TextView titre = new android.widget.TextView(a);
         titre.setTextColor(0xFFFFFFFF);
@@ -452,6 +452,11 @@ if (liveShader != null && dv.importViewMatrix() != null) { liveShader.setLocalMa
             }
         };
         list.setAdapter(ad);
+        list.setOnItemLongClickListener((p, v, pos, id) -> {
+            Favoris.basculer(a, "trames", (int) id);
+            android.widget.Toast.makeText(a, "Favoris mis à jour", 0).show();
+            return true;
+        });
         list.setOnItemClickListener((p, v, pos, id) -> {
             if (dlg[0] != null) {
                 dlg[0].dismiss();
@@ -475,7 +480,7 @@ if (liveShader != null && dv.importViewMatrix() != null) { liveShader.setLocalMa
                     ok = any;
                 }
                 if (ok) {
-                    vus.add(i);
+                    if (cat[0] != 7 || Favoris.est(a, "trames", i)) vus.add(i);
                 }
             }
             titre.setText("Trames (" + vus.size() + ")");

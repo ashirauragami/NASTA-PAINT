@@ -170,7 +170,7 @@ public class Model3DActivity extends Activity {
         public EGLConfig chooseConfig(javax.microedition.khronos.egl.EGL10 egl,
                 javax.microedition.khronos.egl.EGLDisplay dsp) {
             for (int ss : new int[]{4, 2, 0}) {
-                int[] at = {0x3024, 8, 0x3023, 8, 0x3022, 8, 0x3025, 16, 0x3040, 4,
+                int[] at = {0x3024, 8, 0x3023, 8, 0x3022, 8, 0x3021, 8, 0x3025, 16, 0x3040, 4,
                         0x3032, ss > 0 ? 1 : 0, 0x3031, ss, 0x3038};
                 EGLConfig[] cf = new EGLConfig[1];
                 int[] nc = new int[1];
@@ -183,7 +183,11 @@ public class Model3DActivity extends Activity {
     }
 
     /** Rendu OpenGL ES 2 : éclairage par pixel, matières, VBO en cache. */
+    static android.graphics.Bitmap pourCalque;
+
     static final class Rend implements GLSurfaceView.Renderer {
+        volatile java.util.function.Consumer<android.graphics.Bitmap> capture;
+        private int larg, haut;
         volatile float yaw = -25f, pitch = 18f, dist = 4.2f;
         volatile int want = 0;
         private int cur = -1, prog, aPos, aNor, uMvp, uRot, uColor, uMat, uEye, vbo, count;
@@ -239,12 +243,17 @@ public class Model3DActivity extends Activity {
 
         @Override
         public void onSurfaceChanged(GL10 g, int w, int h) {
+            larg = w; haut = h;
             GLES20.glViewport(0, 0, w, h);
             Matrix.perspectiveM(proj, 0, 40f, (float) w / Math.max(1, h), 0.1f, 50f);
         }
 
         @Override
         public void onDrawFrame(GL10 g) {
+            java.util.function.Consumer<android.graphics.Bitmap> cb = capture;
+            capture = null;
+            GLES20.glClearColor(0.043f, 0.043f, 0.047f, 1f);
+            if (cb != null) GLES20.glClearColor(0f, 0f, 0f, 0f);
             if (want != cur) {
                 Object[] en = cache.get(want);
                 if (en == null) {
@@ -294,6 +303,15 @@ public class Model3DActivity extends Activity {
                 GLES20.glUniform3f(uMat, seg[k][4], seg[k][5], seg[k][6]);
                 GLES20.glDrawArrays(GLES20.GL_TRIANGLES, st, fin - st);
             }
+            if (cb != null) {
+                ByteBuffer px = ByteBuffer.allocateDirect(larg * haut * 4);
+                GLES20.glReadPixels(0, 0, larg, haut, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, px);
+                android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(larg, haut, android.graphics.Bitmap.Config.ARGB_8888);
+                b.copyPixelsFromBuffer(px);
+                android.graphics.Matrix flip = new android.graphics.Matrix();
+                flip.setScale(1f, -1f);
+                cb.accept(android.graphics.Bitmap.createBitmap(b, 0, 0, larg, haut, flip, false));
+            }
         }
     }
 
@@ -308,6 +326,7 @@ public class Model3DActivity extends Activity {
         gl = new GLSurfaceView(this);
         gl.setEGLContextClientVersion(2);
         gl.setEGLConfigChooser(new Msaa());
+        gl.getHolder().setFormat(android.graphics.PixelFormat.RGBA_8888);
         gl.setRenderer(rd);
         gl.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
 
@@ -361,6 +380,20 @@ public class Model3DActivity extends Activity {
         hint.setTextSize(12);
         hint.setTextColor(Ui.DIM);
         hint.setPadding(0, 0, 0, dp(10));
+        TextView versCalque = new TextView(this);
+        versCalque.setText("Vers calque");
+        versCalque.setTextColor(Ui.TEXT);
+        versCalque.setGravity(android.view.Gravity.CENTER);
+        versCalque.setPadding(0, dp(12), 0, dp(12));
+        versCalque.setOnClickListener(v -> {
+            rd.capture = bmp -> runOnUiThread(() -> {
+                pourCalque = bmp;
+                finish();
+            });
+            gl.requestRender();
+        });
+        bottom.addView(versCalque);
+        if (getIntent().getBooleanExtra("studio", false)) versCalque.setVisibility(View.GONE);
         bottom.addView(hint);
         final LinearLayout tabRow = new LinearLayout(this);
         tabRow.setOrientation(LinearLayout.HORIZONTAL);
