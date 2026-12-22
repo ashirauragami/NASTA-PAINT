@@ -73,6 +73,7 @@
             <activity
             android:name=".Anim3DActivity"
             android:exported="false" />
+        <activity android:name=".ImportModelActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 
 </manifest>

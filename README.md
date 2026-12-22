@@ -234,3 +234,5 @@ L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Ac
 - Trame : la vraie trame s’affiche en direct pendant le glissé
 
 - Modèles 3D : six personnages habillés intégrés
+
+- Modèles 3D : import d’un personnage depuis le téléphone
