@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -eo pipefail
+export JAVA_HOME=$PREFIX/lib/jvm/java-17-openjdk
+[ -x "$JAVA_HOME/bin/javac" ] || { echo "JDK 17 absent"; exit 1; }
+export PATH="$JAVA_HOME/bin:$PATH"
 cd "$(dirname "$0")/app"
 M=src/main; B=$HOME/nasta-build
 AJ=$ANDROID_HOME/platforms/android-34/android.jar; [ -f "$AJ" ] || AJ=$(ls -d $ANDROID_HOME/platforms/android-* | sort -V | tail -1)/android.jar; echo "android.jar: $AJ"
