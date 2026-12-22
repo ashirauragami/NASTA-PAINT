@@ -228,3 +228,5 @@ L'APK signé sort dans `Download/NastaPaint-local.apk` (même clé que GitHub Ac
 - Modèles 3D : visionneur WebView + Three.js (glTF, GLB, FBX, OBJ, DAE, STL, PLY), téléchargement depuis Poly Haven (ModelBrowser), copie dans Download/NASTA-PAINT/Modeles ; polices copiées dans Download/NASTA-PAINT/Polices ; ancien rendu procédural conservé sous « Formes 3D »
 
 - Correctif : le bouton Retour du panneau latéral quitte bien l’atelier
+
+- Série : création de 2 à 100 pages, export ZIP (PNG, JPG, WebP) ou PDF avec pages numérotées

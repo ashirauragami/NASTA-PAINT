@@ -67,6 +67,7 @@ public class NewCanvasActivity extends Activity {
         screen("Message", 370, 320);
         screen("Vertical", 690, 4096);
         head("Pour impression");
+        series();
         paper("Carte postale", 100f, 148f);
         paper("A4", 210f, 297f);
         paper("A5", 148f, 210f);
@@ -134,6 +135,32 @@ public class NewCanvasActivity extends Activity {
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2);
         hp.topMargin = p(16);
         list.addView(t, hp);
+    }
+
+    private void series() {
+        TextView t = tv("Série (plusieurs pages)  ›", 16, Ui.TEXT);
+        t.setPadding(0, p(12), 0, p(12));
+        t.setOnClickListener(v -> {
+            EditText e = field("Nombre de pages (2 à 100)");
+            e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+            e.setText("47");
+            new android.app.AlertDialog.Builder(this).setTitle("Nouvelle série").setView(e)
+                .setPositiveButton("Créer", (d, w) -> {
+                    try {
+                        int pages = Math.max(2, Math.min(100, Integer.parseInt(e.getText().toString())));
+                        int n = 1;
+                        while (store.nameExists(Project.TYPE_MANGA_ONESHOT, "Série " + n)) n++;
+                        Project pr = store.create(Project.TYPE_MANGA_ONESHOT, "Série " + n, pages,
+                                px(257f, 200), px(364f, 200), "B4");
+                        startActivity(new Intent(this, WorkspaceActivity.class)
+                                .putExtra(WorkspaceActivity.EXTRA_KEY, pr.key()));
+                        finish();
+                    } catch (IOException | NumberFormatException x) {
+                        Toast.makeText(this, R.string.err_create, Toast.LENGTH_LONG).show();
+                    }
+                }).show();
+        });
+        list.addView(t);
     }
 
     private void link(final String s, final Class<?> c) {
