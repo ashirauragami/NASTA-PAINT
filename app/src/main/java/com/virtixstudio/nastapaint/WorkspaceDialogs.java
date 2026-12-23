@@ -238,6 +238,16 @@ public class WorkspaceDialogs {
             view.clearLayer(view.getSelectedLayerIndex());
             refresh[0].run();
         })), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "🔐", x -> {
+            DrawingLayer sl = view.getSelectedLayer();
+            if (sl == null) { return; }
+            view.setLayerLocked(view.getSelectedLayerIndex(), !sl.locked);
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "✐", x -> {
+            view.toggleSketch();
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
         tools.addView(lyTool(a, "✎", x -> {
             final int idx = view.getSelectedLayerIndex();
             DrawingLayer sl = view.getSelectedLayer();
@@ -342,7 +352,7 @@ public class WorkspaceDialogs {
                 th.setImageBitmap(l.bitmap);
                 row.addView(th, new LinearLayout.LayoutParams(Math.round(48 * d), Math.round(48 * d)));
                 TextView t = new TextView(a);
-                t.setText(l.name + "\n" + (l.opacity * 100 / 255) + "%  " + l.blendName());
+                t.setText(l.name + (l.locked ? " 🔐" : "") + (l.sketch ? " ✐" : "") + "\n" + (l.opacity * 100 / 255) + "%  " + l.blendName());
                 t.setTextColor(0xFF111111);
                 t.setTextSize(13f);
                 LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, WC, 1f);

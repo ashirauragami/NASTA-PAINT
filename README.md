@@ -296,3 +296,4 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Barre du bas : icônes réduites, numéro du calque sélectionné affiché sur l'icône des calques.
 - Panneau calques façon ibis : feuille du bas (liste miniatures + œil, actions à droite, verrou alpha, mode de fusion, opacité -/+).
 - Panneau calques : colonne d'actions défilable (import image, monter/descendre, effacer, renommer, supprimer).
+- Panneau calques : verrou du calque et calque de croquis (repères 🔐 ✐ sur la ligne).
