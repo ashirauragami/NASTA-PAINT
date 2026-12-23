@@ -443,8 +443,8 @@ final class MannequinTool {
 
         float[] H = mul(T2, mul(rx(q[6] * DEG), mul(ry(q[7] * DEG), rz(q[8] * DEG))));
         float[] nb = add(S, mv(T2, 0, .1f, 0));
-        float[] hc = add(nb, mv(H, 0, .52f * hs, 0));
-        L.add(cap(add(S, mv(T2, 0, -.02f, 0)), add(nb, mv(H, 0, .2f, 0)), .19f, .15f, 0));
+        float[] hc = add(nb, mv(H, 0, .80f * hs, 0));
+        L.add(cap(add(S, mv(T2, 0, -.02f, 0)), add(nb, mv(H, 0, .45f * hs, 0)), .25f, .18f, 0));
         L.add(ell(hc, mv(H, .38f * hs, 0, 0), mv(H, 0, .5f * hs, 0), mv(H, 0, 0, .45f * hs), 0));
         L.add(cap(add(hc, mv(H, 0, -.06f * hs, .06f * hs)),
                 add(hc, mv(H, 0, -.40f * hs, .20f * hs)), .33f * hs, .14f * hs, 0));
