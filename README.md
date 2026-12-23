@@ -294,3 +294,4 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 
 - Panneau pinceaux façon ibis : colonne de catégories à gauche (Tout, Simple, Croquis, BD, Encre, Aérographe, Aquarelle, Formes).
 - Barre du bas : icônes réduites, numéro du calque sélectionné affiché sur l'icône des calques.
+- Panneau calques façon ibis : feuille du bas (liste miniatures + œil, actions à droite, verrou alpha, mode de fusion, opacité -/+).

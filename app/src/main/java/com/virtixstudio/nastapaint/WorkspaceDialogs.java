@@ -156,7 +156,219 @@ public class WorkspaceDialogs {
         return row;
     }
 
+    private static TextView lyTool(Activity a, String txt, View.OnClickListener l) {
+        TextView t = new TextView(a);
+        t.setText(txt);
+        t.setTextSize(20f);
+        t.setTextColor(0xFFFFFFFF);
+        t.setGravity(android.view.Gravity.CENTER);
+        t.setOnClickListener(l);
+        return t;
+    }
+
     public static void showLayers(final Activity a, final DrawingView view) {
+        final float d = a.getResources().getDisplayMetrics().density;
+        final int MP = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+        final int WC = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+        final android.app.AlertDialog[] dlg = new android.app.AlertDialog[1];
+        final Runnable[] refresh = new Runnable[1];
+
+        final LinearLayout root = new LinearLayout(a);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pd = Math.round(10 * d);
+        root.setPadding(pd, pd, pd, pd);
+        android.graphics.drawable.GradientDrawable rb = new android.graphics.drawable.GradientDrawable();
+        rb.setColor(0xFF55555A);
+        rb.setCornerRadius(16 * d);
+        root.setBackground(rb);
+
+        TextView head = new TextView(a);
+        head.setText("Calque");
+        head.setTextColor(0xFFFFFFFF);
+        head.setTextSize(16f);
+        head.setTypeface(null, android.graphics.Typeface.BOLD);
+        head.setPadding(0, 0, 0, Math.round(6 * d));
+        root.addView(head);
+
+        final LinearLayout list = new LinearLayout(a);
+        list.setOrientation(LinearLayout.VERTICAL);
+        android.widget.ScrollView sv = new android.widget.ScrollView(a);
+        sv.setBackgroundColor(0xFFDADADA);
+        sv.addView(list);
+
+        final TextView blendBtn = new TextView(a);
+        final TextView lockBtn = new TextView(a);
+        final TextView pct = new TextView(a);
+        final android.widget.SeekBar seek = new android.widget.SeekBar(a);
+        seek.setMax(100);
+
+        int tw = Math.round(46 * d);
+        LinearLayout tools = new LinearLayout(a);
+        tools.setOrientation(LinearLayout.VERTICAL);
+        tools.setBackgroundColor(0xFF000000);
+        tools.addView(lyTool(a, "＋", x -> {
+            view.addLayer("Calque " + (view.getLayers().size() + 1));
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "⧉", x -> {
+            view.duplicateLayer(view.getSelectedLayerIndex());
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "⤓", x -> {
+            view.mergeLayerDown(view.getSelectedLayerIndex());
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "✎", x -> {
+            final int idx = view.getSelectedLayerIndex();
+            DrawingLayer sl = view.getSelectedLayer();
+            if (sl == null) { return; }
+            final android.widget.EditText et = new android.widget.EditText(a);
+            et.setText(sl.name);
+            new android.app.AlertDialog.Builder(a).setTitle("Renommer").setView(et)
+                    .setPositiveButton("OK", (p, q) -> {
+                        view.renameLayer(idx, et.getText().toString());
+                        refresh[0].run();
+                    }).setNegativeButton("Annuler", null).show();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "🗑", x -> confirm(a, "Supprimer ce calque ?", "Supprimer", () -> {
+            view.deleteLayer(view.getSelectedLayerIndex());
+            refresh[0].run();
+        })), new LinearLayout.LayoutParams(tw, tw));
+
+        LinearLayout mid = new LinearLayout(a);
+        mid.setOrientation(LinearLayout.HORIZONTAL);
+        mid.addView(sv, new LinearLayout.LayoutParams(0, MP, 1f));
+        mid.addView(tools, new LinearLayout.LayoutParams(tw, MP));
+        root.addView(mid, new LinearLayout.LayoutParams(MP, 0, 1f));
+
+        LinearLayout opts = new LinearLayout(a);
+        opts.setOrientation(LinearLayout.HORIZONTAL);
+        opts.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        opts.setBackgroundColor(0xFF000000);
+        opts.setPadding(Math.round(8 * d), Math.round(4 * d), Math.round(8 * d), Math.round(4 * d));
+        lockBtn.setText("🔒 α");
+        lockBtn.setTextSize(18f);
+        lockBtn.setTextColor(0xFFFFFFFF);
+        lockBtn.setPadding(Math.round(14 * d), Math.round(8 * d), Math.round(14 * d), Math.round(8 * d));
+        lockBtn.setOnClickListener(x -> {
+            DrawingLayer sl = view.getSelectedLayer();
+            if (sl == null) { return; }
+            view.setLayerAlphaLocked(view.getSelectedLayerIndex(), !sl.alphaLocked);
+            refresh[0].run();
+        });
+        opts.addView(lockBtn);
+        blendBtn.setTextSize(15f);
+        blendBtn.setTextColor(0xFF000000);
+        blendBtn.setBackgroundColor(0xFFFFFFFF);
+        blendBtn.setPadding(Math.round(12 * d), Math.round(8 * d), Math.round(12 * d), Math.round(8 * d));
+        blendBtn.setOnClickListener(x -> new android.app.AlertDialog.Builder(a).setTitle("Mode de fusion")
+                .setItems(DrawingLayer.BLEND_NAMES, (p, which) -> {
+                    view.setLayerBlendMode(view.getSelectedLayerIndex(), which);
+                    refresh[0].run();
+                }).show());
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, WC, 1f);
+        blp.setMargins(Math.round(8 * d), 0, 0, 0);
+        opts.addView(blendBtn, blp);
+        root.addView(opts, new LinearLayout.LayoutParams(MP, WC));
+
+        LinearLayout op = new LinearLayout(a);
+        op.setOrientation(LinearLayout.HORIZONTAL);
+        op.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        op.setPadding(0, Math.round(6 * d), 0, 0);
+        pct.setTextColor(0xFFFFFFFF);
+        pct.setTextSize(13f);
+        pct.setMinWidth(Math.round(48 * d));
+        op.addView(pct);
+        op.addView(lyTool(a, "−", x -> {
+            seek.setProgress(Math.max(0, seek.getProgress() - 5));
+            view.setLayerOpacity(view.getSelectedLayerIndex(), seek.getProgress() * 255 / 100);
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        op.addView(seek, new LinearLayout.LayoutParams(0, WC, 1f));
+        op.addView(lyTool(a, "+", x -> {
+            seek.setProgress(Math.min(100, seek.getProgress() + 5));
+            view.setLayerOpacity(view.getSelectedLayerIndex(), seek.getProgress() * 255 / 100);
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        root.addView(op, new LinearLayout.LayoutParams(MP, WC));
+        seek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar b, int p, boolean user) {
+                if (!user) { return; }
+                view.setLayerOpacity(view.getSelectedLayerIndex(), p * 255 / 100);
+                pct.setText(p + "%");
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar b) { }
+            @Override public void onStopTrackingTouch(android.widget.SeekBar b) { refresh[0].run(); }
+        });
+
+        refresh[0] = () -> {
+            list.removeAllViews();
+            final java.util.List<DrawingLayer> ls = view.getLayers();
+            final int selIdx = view.getSelectedLayerIndex();
+            for (int k = ls.size() - 1; k >= 0; k--) {
+                final int idx = k;
+                final DrawingLayer l = ls.get(k);
+                LinearLayout row = new LinearLayout(a);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                row.setPadding(Math.round(6 * d), Math.round(6 * d), Math.round(6 * d), Math.round(6 * d));
+                row.setBackgroundColor(k == selIdx ? 0xFFC9D8F0 : 0xFFEDEDED);
+                android.widget.ImageView th = new android.widget.ImageView(a);
+                th.setBackgroundColor(0xFFFFFFFF);
+                th.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+                th.setImageBitmap(l.bitmap);
+                row.addView(th, new LinearLayout.LayoutParams(Math.round(48 * d), Math.round(48 * d)));
+                TextView t = new TextView(a);
+                t.setText(l.name + "\n" + (l.opacity * 100 / 255) + "%  " + l.blendName());
+                t.setTextColor(0xFF111111);
+                t.setTextSize(13f);
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, WC, 1f);
+                tlp.setMargins(Math.round(8 * d), 0, 0, 0);
+                row.addView(t, tlp);
+                TextView eye = new TextView(a);
+                eye.setText(l.visible ? "👁" : "✕");
+                eye.setTextSize(20f);
+                eye.setTextColor(0xFF333333);
+                eye.setPadding(Math.round(10 * d), Math.round(6 * d), Math.round(10 * d), Math.round(6 * d));
+                eye.setOnClickListener(x -> {
+                    view.setLayerVisibility(idx, !l.visible);
+                    refresh[0].run();
+                });
+                row.addView(eye);
+                row.setOnClickListener(x -> {
+                    view.selectLayer(idx);
+                    refresh[0].run();
+                });
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(MP, WC);
+                rlp.setMargins(0, 0, 0, Math.round(1 * d));
+                list.addView(row, rlp);
+            }
+            DrawingLayer sl = view.getSelectedLayer();
+            if (sl != null) {
+                blendBtn.setText(sl.blendName() + "  ⌃");
+                lockBtn.setTextColor(sl.alphaLocked ? 0xFF4DA3FF : 0xFFFFFFFF);
+                seek.setProgress(sl.opacity * 100 / 255);
+                pct.setText((sl.opacity * 100 / 255) + "%");
+            }
+        };
+        refresh[0].run();
+
+        dlg[0] = new android.app.AlertDialog.Builder(a).setView(root).create();
+        dlg[0].show();
+        android.view.Window w = dlg[0].getWindow();
+        if (w != null) {
+            w.setGravity(android.view.Gravity.BOTTOM);
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            w.setLayout((int) (a.getResources().getDisplayMetrics().widthPixels * 0.96f),
+                    (int) (a.getResources().getDisplayMetrics().heightPixels * 0.6f));
+            android.view.WindowManager.LayoutParams lp = w.getAttributes();
+            lp.y = Math.round(56 * d);
+            w.setAttributes(lp);
+        }
+    }
+
+    public static void showLayersOld(final Activity a, final DrawingView view) {
         final LinearLayout root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(a, 12), dp(a, 8), dp(a, 12), 0);
