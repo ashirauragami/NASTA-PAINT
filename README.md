@@ -293,4 +293,4 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Accueil refait d'après la capture de référence (756 x 1344), à l'échelle de l'écran ; polices Poppins en option dans assets/fonts.
 
 - Panneau pinceaux façon ibis : colonne de catégories à gauche (Tout, Simple, Croquis, BD, Encre, Aérographe, Aquarelle, Formes).
-- Barre du bas : bouton annuler (←) ajouté à droite, comme ibis.
+- Barre du bas : icônes réduites, numéro du calque sélectionné affiché sur l'icône des calques.

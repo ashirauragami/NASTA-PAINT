@@ -583,9 +583,13 @@ public class WorkspaceActivity extends Activity {
         findViewById(R.id.btnSwap).setOnClickListener(v -> selectTool(currentTool == T_ERASER ? T_PEN : T_ERASER));
         findViewById(R.id.btnBrush).setOnClickListener(v -> WorkspaceDialogs.showBrushes(this, drawingView));
         findViewById(R.id.btnLayers).setOnClickListener(v -> WorkspaceDialogs.showLayers(this, drawingView));
-        ImageButton btnBarUndo = findViewById(R.id.btnBarUndo);
-        btnBarUndo.setColorFilter(ICON_LIGHT);
-        btnBarUndo.setOnClickListener(v -> btnUndo.performClick());
+        final View lyBtn = findViewById(R.id.btnLayers);
+        lyBtn.post(new Runnable() {
+            @Override public void run() {
+                updateLayerBadge();
+                lyBtn.postDelayed(this, 400);
+            }
+        });
 
         btnPrev.setOnClickListener(v -> goToPage(currentPage - 1));
         btnNext.setOnClickListener(v -> goToPage(currentPage + 1));
@@ -812,6 +816,31 @@ public class WorkspaceActivity extends Activity {
         }
     }
 
+
+    private int lastLayerBadge = -1;
+
+    private void updateLayerBadge() {
+        int n = drawingView.getSelectedLayerIndex() + 1;
+        if (n == lastLayerBadge) { return; }
+        lastLayerBadge = n;
+        ImageButton b = findViewById(R.id.btnLayers);
+        int sz = 96;
+        android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(bmp);
+        android.graphics.drawable.Drawable ic = getResources().getDrawable(R.drawable.ic_layers, null).mutate();
+        ic.setBounds(0, 0, sz, sz);
+        ic.setColorFilter(ICON_LIGHT, android.graphics.PorterDuff.Mode.SRC_IN);
+        ic.draw(c);
+        android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFFFFFFFF);
+        c.drawCircle(sz * 0.7f, sz * 0.7f, sz * 0.26f, p);
+        p.setColor(0xFF000000);
+        p.setTextSize(sz * 0.3f);
+        p.setTextAlign(android.graphics.Paint.Align.CENTER);
+        c.drawText(String.valueOf(n), sz * 0.7f, sz * 0.81f, p);
+        b.setColorFilter(null);
+        b.setImageBitmap(bmp);
+    }
 
     private void updateHistoryButtons() {
         boolean u = drawingView.canUndo();
