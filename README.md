@@ -297,3 +297,5 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Panneau calques façon ibis : feuille du bas (liste miniatures + œil, actions à droite, verrou alpha, mode de fusion, opacité -/+).
 - Panneau calques : colonne d'actions défilable (import image, monter/descendre, effacer, renommer, supprimer).
 - Panneau calques : verrou du calque et calque de croquis (repères 🔐 ✐ sur la ligne).
+- Panneau calques : retournement H/V du calque (non annulable) et sélecteur Fond (blanc / gris / sombre ; export transparent si gris).
+- Reste à faire (ibis) : écrêtage (clipping), calque de sélection, FX par calque, calque photo.

@@ -238,6 +238,14 @@ public class WorkspaceDialogs {
             view.clearLayer(view.getSelectedLayerIndex());
             refresh[0].run();
         })), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "⇆", x -> {
+            view.flipLayer(view.getSelectedLayerIndex(), true);
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "⇅", x -> {
+            view.flipLayer(view.getSelectedLayerIndex(), false);
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
         tools.addView(lyTool(a, "🔐", x -> {
             DrawingLayer sl = view.getSelectedLayer();
             if (sl == null) { return; }
@@ -302,6 +310,41 @@ public class WorkspaceDialogs {
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, WC, 1f);
         blp.setMargins(Math.round(8 * d), 0, 0, 0);
         opts.addView(blendBtn, blp);
+        LinearLayout fond = new LinearLayout(a);
+        fond.setOrientation(LinearLayout.HORIZONTAL);
+        fond.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        fond.setBackgroundColor(0xFFDADADA);
+        fond.setPadding(Math.round(8 * d), Math.round(4 * d), Math.round(8 * d), Math.round(4 * d));
+        TextView ft = new TextView(a);
+        ft.setText("Fond");
+        ft.setTextColor(0xFF111111);
+        fond.addView(ft, new LinearLayout.LayoutParams(0, WC, 1f));
+        final int[] cols = {0xFFFFFFFF, 0xFFBBBBBB, 0xFF404040};
+        final View[] sw = new View[3];
+        final Runnable[] paintSw = new Runnable[1];
+        for (int mm = 0; mm < 3; mm++) {
+            final int m2 = mm;
+            View sv2 = new View(a);
+            sw[mm] = sv2;
+            sv2.setOnClickListener(x -> {
+                view.setPaperMode(m2);
+                paintSw[0].run();
+            });
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(Math.round(34 * d), Math.round(34 * d));
+            slp.setMargins(Math.round(4 * d), 0, 0, 0);
+            fond.addView(sv2, slp);
+        }
+        paintSw[0] = () -> {
+            for (int k2 = 0; k2 < 3; k2++) {
+                boolean on = view.getPaperMode() == k2;
+                android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                g.setColor(cols[k2]);
+                g.setStroke(Math.round((on ? 3 : 1) * d), on ? 0xFF3A7BD5 : 0xFF777777);
+                sw[k2].setBackground(g);
+            }
+        };
+        paintSw[0].run();
+        root.addView(fond, new LinearLayout.LayoutParams(MP, WC));
         root.addView(opts, new LinearLayout.LayoutParams(MP, WC));
 
         LinearLayout op = new LinearLayout(a);

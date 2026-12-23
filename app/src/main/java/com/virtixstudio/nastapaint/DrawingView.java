@@ -445,6 +445,7 @@ public class DrawingView extends View {
 
     private final Paint bitmapPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint paperPaint = new Paint();
+    private int paperMode = 0;
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final PorterDuffXfermode clearMode =
             new PorterDuffXfermode(PorterDuff.Mode.CLEAR);
@@ -1307,7 +1308,7 @@ public class DrawingView extends View {
         );
 
         Canvas canvas = new Canvas(result);
-        canvas.drawColor(Color.WHITE);
+        if (paperMode == 0) { canvas.drawColor(Color.WHITE); } else if (paperMode == 2) { canvas.drawColor(0xFF404040); }
 
         Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
 
@@ -2924,6 +2925,41 @@ storePair(event, skipIndex);
     }
 
     /** Efface tout le contenu d'un calque (non annulable). */
+    public void setPaperMode(int m) {
+        paperMode = m;
+        paperPaint.setColor(m == 0 ? Color.WHITE : (m == 1 ? Color.TRANSPARENT : 0xFF404040));
+        invalidate();
+    }
+
+    public int getPaperMode() {
+        return paperMode;
+    }
+
+    public boolean flipLayer(int index, boolean horizontal) {
+        if (!validLayer(index) || current != null) {
+            return false;
+        }
+        DrawingLayer layer = layers.get(index);
+        if (layer.locked || !layer.isValid()) {
+            return false;
+        }
+        dropStrokesOf(layer.id);
+        android.graphics.Matrix mx = new android.graphics.Matrix();
+        if (horizontal) {
+            mx.setScale(-1f, 1f, layer.bitmap.getWidth() / 2f, 0f);
+        } else {
+            mx.setScale(1f, -1f, 0f, layer.bitmap.getHeight() / 2f);
+        }
+        Bitmap src = layer.bitmap.copy(Bitmap.Config.ARGB_8888, false);
+        layer.bitmap.eraseColor(Color.TRANSPARENT);
+        new Canvas(layer.bitmap).drawBitmap(src, mx, null);
+        src.recycle();
+        pendingLog.add(simpleEvent("layer_flip"));
+        markChanged();
+        invalidate();
+        return true;
+    }
+
     public boolean clearLayer(int index) {
         if (!validLayer(index) || current != null) {
             return false;
