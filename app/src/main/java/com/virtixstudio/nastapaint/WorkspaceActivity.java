@@ -997,6 +997,7 @@ public class WorkspaceActivity extends Activity {
             return;
         }
         if (sidePanel != null && sidePanel.isOpen()) {
+            quitWorkspace();
             return;
         }
         if (importer != null && importer.isActive()) {

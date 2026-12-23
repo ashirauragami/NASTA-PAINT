@@ -57,7 +57,9 @@ public class SidePanel {
         panel.setTranslationX(-panelWidth);
         grid = new android.widget.GridLayout(activity);
         grid.setColumnCount(3);
-        panel.addView(grid, new LinearLayout.LayoutParams(WRAP, WRAP));
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
+        scroll.addView(grid);
+        panel.addView(scroll, new LinearLayout.LayoutParams(WRAP, WRAP));
         overlay.addView(panel, new FrameLayout.LayoutParams(
                 panelWidth, (int) (screenH * 0.48f), Gravity.START | Gravity.CENTER_VERTICAL));
 

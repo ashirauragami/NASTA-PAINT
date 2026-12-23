@@ -272,3 +272,5 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Texte : suit le zoom de la page pendant la saisie.
 
 - Mode papier v1 : grain, lumière et pli (menu en grille > Papier)
+
+- Panneau latéral défilant ; Retour deux fois pour quitter l’atelier.
