@@ -291,3 +291,5 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Histoire reliée au manga : titres « ## Page N » dans le texte, bouton « + Page », bouton « Projet » pour lier l'histoire à un projet.
 - Atelier : bouton « Scénario » (en haut à gauche) qui affiche le texte de la page ouverte, avec « Modifier » pour ouvrir l'histoire à cette page.
 - Accueil refait d'après la capture de référence (756 x 1344), à l'échelle de l'écran ; polices Poppins en option dans assets/fonts.
+
+- Panneau pinceaux façon ibis : colonne de catégories à gauche (Tout, Simple, Croquis, BD, Encre, Aérographe, Aquarelle, Formes).

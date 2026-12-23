@@ -40,6 +40,7 @@ final class BrushPicker {
             if (ord[q] == view.getBrush()) { selTmp = q + 1; }
         }
         final int sel = selTmp;
+        final int[][] shown = { catList(all, ord, 0) };
 
         GridView grid = new GridView(a);
         grid.setNumColumns(1);
@@ -52,7 +53,7 @@ final class BrushPicker {
         grid.setAdapter(new BaseAdapter() {
             @Override
             public int getCount() {
-                return all.size() + 1;
+                return shown[0].length;
             }
 
             @Override
@@ -92,18 +93,19 @@ final class BrushPicker {
                     name = (TextView) cell.getChildAt(1);
                 }
 
-                Bitmap bmp = cache.get(i);
+                final int p = shown[0][i];
+                Bitmap bmp = cache.get(p);
                 if (bmp == null) {
-                    bmp = render(i == 0 ? null : all.get(ord[i - 1]), pw, ph);
-                    cache.put(i, bmp);
+                    bmp = render(p == 0 ? null : all.get(ord[p - 1]), pw, ph);
+                    cache.put(p, bmp);
                 }
                 img.setImageBitmap(bmp);
                 img.setRotation(gommeOn ? 180f : 0f);
-                name.setText(i == 0 ? "Stylo lisse (classique)" : all.get(ord[i - 1]).name);
+                name.setText(p == 0 ? "Stylo lisse (classique)" : all.get(ord[p - 1]).name);
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setCornerRadius(10 * d);
-                bg.setColor(i == sel ? 0x22FFFFFF : 0);
-                bg.setStroke(i == sel ? Math.round(2 * d) : 0, 0xFF4DA3FF);
+                bg.setColor(p == sel ? 0x22FFFFFF : 0);
+                bg.setStroke(p == sel ? Math.round(2 * d) : 0, 0xFF4DA3FF);
                 cell.setBackground(bg);
                 cell.setPadding(Math.round(6 * d), Math.round(4 * d), Math.round(6 * d), Math.round(4 * d));
                 return cell;
@@ -111,7 +113,8 @@ final class BrushPicker {
         });
 
         grid.setOnItemClickListener((p, v, pos, id) -> {
-            view.setBrush(pos == 0 ? -1 : ord[pos - 1]);
+            int pp = shown[0][pos];
+            view.setBrush(pp == 0 ? -1 : ord[pp - 1]);
             if (dlg[0] != null) {
                 dlg[0].dismiss();
             }
@@ -136,7 +139,37 @@ final class BrushPicker {
         cur.setImageBitmap(render(sel == 0 ? null : all.get(ord[sel - 1]), pw, ph));
         cur.setRotation(gommeOn ? 180f : 0f);
         root.addView(cur, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(56 * d)));
-        root.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        LinearLayout body = new LinearLayout(a);
+        body.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout side = new LinearLayout(a);
+        side.setOrientation(LinearLayout.VERTICAL);
+        side.setBackgroundColor(0xFF000000);
+        final BaseAdapter ad = (BaseAdapter) grid.getAdapter();
+        final TextView[] tabs = new TextView[CATS.length];
+        for (int c = 0; c < CATS.length; c++) {
+            final int ci = c;
+            TextView t = new TextView(a);
+            t.setText(CAT_ICONS[c] + "\n" + CATS[c]);
+            t.setGravity(Gravity.CENTER);
+            t.setTextSize(10f);
+            t.setPadding(0, Math.round(12 * d), 0, Math.round(12 * d));
+            t.setTextColor(c == 0 ? 0xFF4DA3FF : 0xFFFFFFFF);
+            t.setOnClickListener(v -> {
+                shown[0] = catList(all, ord, ci);
+                ad.notifyDataSetChanged();
+                grid.setSelection(0);
+                for (int k = 0; k < tabs.length; k++) {
+                    tabs[k].setTextColor(k == ci ? 0xFF4DA3FF : 0xFFFFFFFF);
+                }
+            });
+            tabs[c] = t;
+            side.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        android.widget.ScrollView sv = new android.widget.ScrollView(a);
+        sv.addView(side);
+        body.addView(sv, new LinearLayout.LayoutParams(Math.round(72 * d), ViewGroup.LayoutParams.MATCH_PARENT));
+        body.addView(grid, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        root.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(sliderRow(a, view, true));
         root.addView(sliderRow(a, view, false));
         dlg[0] = new AlertDialog.Builder(a).setView(root).create();
@@ -153,6 +186,51 @@ final class BrushPicker {
         }
         grid.post(() -> grid.setSelection(sel));
         root.post(() -> { root.setTranslationY(root.getHeight()); root.animate().translationY(0).setDuration(220).start(); });
+    }
+
+    private static final String[] CATS = {"Tout", "Simple", "Croquis", "BD", "Encre", "Aérographe", "Aquarelle", "Formes"};
+    private static final String[] CAT_ICONS = {"▦", "✎", "✏", "▤", "✒", "☁", "💧", "★"};
+    private static final String[][] CAT_KEYS = {
+        null,
+        {"stylo", "feutre", "marqueur", "gel"},
+        {"crayon", "fusain", "pastel", "craie"},
+        {"g-pen", "maru", "mapping", "contour", "cheveux"},
+        {"encre", "plume", "calligraphie"},
+        {"aérographe", "spray", "poussière"},
+        {"aquarelle", "lavis", "pinceau", "huile", "acrylique"}
+    };
+
+    private static boolean match(String nm, int c) {
+        for (String k : CAT_KEYS[c]) {
+            if (nm.contains(k)) { return true; }
+        }
+        return false;
+    }
+
+    private static int[] catList(List<Brush> all, int[] ord, int cat) {
+        int n = ord.length + 1;
+        int[] tmp = new int[n];
+        int k = 0;
+        for (int q = 0; q < n; q++) {
+            boolean ok;
+            if (cat == 0) {
+                ok = true;
+            } else if (q == 0) {
+                ok = cat == 1;
+            } else {
+                String nm = all.get(ord[q - 1]).name.toLowerCase();
+                if (cat == CATS.length - 1) {
+                    ok = true;
+                    for (int c = 1; c < CATS.length - 1 && ok; c++) {
+                        if (match(nm, c)) { ok = false; }
+                    }
+                } else {
+                    ok = match(nm, cat);
+                }
+            }
+            if (ok) { tmp[k++] = q; }
+        }
+        return java.util.Arrays.copyOf(tmp, k);
     }
 
     private static View sliderRow(final Activity a, final DrawingView view, final boolean size) {
