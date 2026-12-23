@@ -284,3 +284,10 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Mode papier v1 : grain, lumière et pli (menu en grille > Papier)
 
 - Panneau latéral défilant ; Retour deux fois pour quitter l’atelier.
+
+- Menu d'outils : étiquettes visibles (Remplir, Lasso, Texte, etc.), « Texte » étiqueté, outils rangés sur 2 colonnes avec défilement.
+- Pinceaux pixel art à grille fixe : « Pixel · 1 px », 2 px, 4 px, 8 px (en fin de liste).
+- Histoires : écran d'écriture (liste, éditeur plein écran, compteur de mots, partage), un fichier texte par histoire.
+- Histoire reliée au manga : titres « ## Page N » dans le texte, bouton « + Page », bouton « Projet » pour lier l'histoire à un projet.
+- Atelier : bouton « Scénario » (en haut à gauche) qui affiche le texte de la page ouverte, avec « Modifier » pour ouvrir l'histoire à cette page.
+- Accueil refait d'après la capture de référence (756 x 1344), à l'échelle de l'écran ; polices Poppins en option dans assets/fonts.
