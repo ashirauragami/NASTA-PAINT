@@ -333,6 +333,8 @@ final class MannequinTool {
         boolean cap;
         int grp; // 0 corps, 1 pied, 2 bras, 3 visage
         float[] c, e, ax;
+        int seg; // morceau du corps : un seul contour par morceau
+        float[][] pts; // trait anatomique (c = point de référence pour le cacher de dos)
         float r0, r1;
         float z, x0, y0, x1, y1, A, B, D, R0, R1;
     }
@@ -356,6 +358,25 @@ final class MannequinTool {
         return p;
     }
 
+    private static void seg(List<Prim> L, int from, int id) {
+        for (int i = from; i < L.size(); i++) {
+            L.get(i).seg = id;
+        }
+    }
+
+    /** Trait passant par les points (x,y,z) du repère m centré en o. */
+    private static void trait(List<Prim> L, int seg, float[] o, float[] m, float[] ref,
+                              float... xyz) {
+        Prim p = new Prim();
+        p.seg = seg;
+        p.c = ref;
+        p.pts = new float[xyz.length / 3][];
+        for (int i = 0; i < p.pts.length; i++) {
+            p.pts[i] = add(o, mv(m, xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2]));
+        }
+        L.add(p);
+    }
+
     private static List<Prim> build(float[] q) {
         List<Prim> L = new ArrayList<>();
         float[] P = mul(ry(q[0] * DEG), mul(rx(q[1] * DEG), rz(q[2] * DEG)));
@@ -373,19 +394,69 @@ final class MannequinTool {
                 mv(T1, .58f, 0, 0), mv(T1, 0, .40f, 0), mv(T1, 0, 0, .36f), 0));
         L.add(cap(add(root, mv(T1, 0, .38f, 0)), add(waist, mv(T2, 0, -.06f, 0)),
                 .44f, .45f, 0));
+        // Dorsaux (torse en V)
+        if (ck == 0f) {
+            float[] haut = add(waist, mv(T2, 0, .86f, 0));
+            for (int s = -1; s <= 1; s += 2) {
+                L.add(cap(add(haut, mv(T2, s * .50f, .08f, -.06f)),
+                        add(waist, mv(T2, s * .24f, .10f, -.04f)), .30f, .18f, 0));
+            }
+        }
+        // Fessiers
+        for (int s = -1; s <= 1; s += 2) {
+            L.add(ell(add(root, mv(T1, s * .27f, -.02f, -.17f)),
+                    mv(T1, .31f, 0, 0), mv(T1, 0, .34f, 0), mv(T1, 0, 0, .27f), 0));
+        }
         // Cage thoracique en oeuf : etroite en bas, large aux epaules
         L.add(ell(add(waist, mv(T2, 0, .28f, 0)),
                 mv(T2, .55f, 0, 0), mv(T2, 0, .40f, 0), mv(T2, 0, 0, .41f), 0));
         L.add(ell(add(waist, mv(T2, 0, .86f, 0)),
                 mv(T2, .70f, 0, 0), mv(T2, 0, .42f, 0), mv(T2, 0, 0, .44f), 0));
 
+        if (ck == 0f) {
+            float[] chest = add(waist, mv(T2, 0, .86f, 0));
+            float[] belly = add(root, mv(T1, 0, .70f, 0));
+            for (int s = -1; s <= 1; s += 2) {
+                // pectoraux, clavicules, obliques, omoplates
+                trait(L, 0, chest, T2, chest, s * .03f, .26f, .46f, s * .03f, -.14f, .48f,
+                        s * .16f, -.23f, .49f, s * .36f, -.21f, .44f, s * .54f, -.08f, .34f,
+                        s * .64f, .12f, .24f);
+                trait(L, 0, S, T2, chest, s * .07f, -.10f, .36f, s * .32f, -.07f, .38f,
+                        s * .62f, -.02f, .24f);
+                trait(L, 0, belly, T1, belly, s * .36f, .30f, .28f, s * .31f, .02f, .34f,
+                        s * .24f, -.24f, .36f, s * .08f, -.46f, .38f);
+                trait(L, 0, chest, T2, chest, s * .14f, .16f, -.45f, s * .44f, .02f, -.40f,
+                        s * .24f, -.24f, -.44f);
+            }
+            // ligne blanche, abdominaux, nombril, colonne, pli des fesses
+            trait(L, 0, belly, T1, belly, 0, .60f, .45f, 0, .34f, .46f, 0, .06f, .46f);
+            for (int k = 0; k < 3; k++) {
+                float y = .46f - k * .21f;
+                trait(L, 0, belly, T1, belly, -.21f, y, .42f, -.04f, y + .035f, .47f);
+                trait(L, 0, belly, T1, belly, .04f, y + .035f, .47f, .21f, y, .42f);
+            }
+            trait(L, 0, belly, T1, belly, 0, -.12f, .47f, 0, -.17f, .47f);
+            trait(L, 0, chest, T2, chest, 0, .30f, -.46f, 0, -.10f, -.47f, 0, -.60f, -.42f);
+            trait(L, 0, root, T1, root, 0, .26f, -.42f, 0, -.04f, -.46f, 0, -.28f, -.40f);
+        }
+        int torse = L.size();
+
         float[] H = mul(T2, mul(rx(q[6] * DEG), mul(ry(q[7] * DEG), rz(q[8] * DEG))));
         float[] nb = add(S, mv(T2, 0, .1f, 0));
         float[] hc = add(nb, mv(H, 0, .52f * hs, 0));
         L.add(cap(add(S, mv(T2, 0, -.02f, 0)), add(nb, mv(H, 0, .2f, 0)), .19f, .15f, 0));
         L.add(ell(hc, mv(H, .38f * hs, 0, 0), mv(H, 0, .5f * hs, 0), mv(H, 0, 0, .45f * hs), 0));
+        L.add(cap(add(hc, mv(H, 0, -.06f * hs, .06f * hs)),
+                add(hc, mv(H, 0, -.40f * hs, .20f * hs)), .33f * hs, .14f * hs, 0));
         L.add(ell(add(hc, mv(H, 0, -.08f * hs, .46f * hs)),
                 mv(H, .07f, 0, 0), mv(H, 0, .1f, 0), mv(H, 0, 0, .07f), 3));
+        seg(L, torse + 1, 1); // tête (le cou reste avec le tronc)
+        // repères du visage
+        trait(L, 1, hc, H, hc, 0, .48f * hs, .14f * hs, 0, .30f * hs, .37f * hs,
+                0, .02f * hs, .46f * hs, 0, -.27f * hs, .39f * hs, 0, -.47f * hs, .16f * hs);
+        trait(L, 1, hc, H, hc, -.37f * hs, -.02f * hs, .10f * hs, -.24f * hs, -.04f * hs,
+                .36f * hs, 0, -.05f * hs, .46f * hs, .24f * hs, -.04f * hs, .36f * hs,
+                .37f * hs, -.02f * hs, .10f * hs);
 
         for (int s = 1; s >= -1; s -= 2) {
             int b = s > 0 ? 9 : 13;
@@ -396,16 +467,34 @@ final class MannequinTool {
             float[] Mf = mul(Mu, rx(-q[b + 3] * DEG));
             float[] wr = add(el, mv(Mf, 0, -1.2f * lm, 0));
 
+            int bras = 10 + (s > 0 ? 0 : 20);
+            int debut = L.size();
             // Trapeze, epaule (deltoide), bras, biceps, coude, avant-bras, poignet
-            L.add(cap(add(S, mv(T2, 0, .18f, 0)), add(sh, mv(T2, s * .02f, .08f, 0)),
-                    .18f, .14f, 0));
-            L.add(ell(sh, mv(Mu, .30f, 0, 0), mv(Mu, 0, .32f, 0), mv(Mu, 0, 0, .30f), 2));
-            L.add(cap(sh, el, .22f, .155f, 2));
+            L.add(cap(add(S, mv(T2, s * .08f, .30f, -.04f)), add(sh, mv(T2, -s * .12f, .10f, -.02f)),
+                    .12f, .19f, 0));
+            L.add(ell(sh, mv(Mu, .37f, 0, 0), mv(Mu, 0, .42f, 0), mv(Mu, 0, 0, .36f), 2));
+            L.add(cap(sh, el, .25f, .16f, 2));
             L.add(ell(add(sh, mv(Mu, 0, -.62f, 0)),
-                    mv(Mu, .16f, 0, 0), mv(Mu, 0, .40f, 0), mv(Mu, 0, 0, .15f), 2));
+                    mv(Mu, .23f, 0, 0), mv(Mu, 0, .46f, 0), mv(Mu, 0, 0, .25f), 2));
             L.add(cap(el, el, .155f, .155f, 2));
-            L.add(cap(el, wr, .165f, .105f, 2));
+            seg(L, debut + 1, bras); // le trapèze reste avec le tronc
+            debut = L.size();
+            L.add(cap(el, wr, .18f, .105f, 2));
             L.add(cap(wr, wr, .10f, .10f, 2));
+            if (ck == 0f) {
+                L.add(ell(add(el, mv(Mf, 0, -.34f, 0)),
+                        mv(Mf, .23f, 0, 0), mv(Mf, 0, .43f, 0), mv(Mf, 0, 0, .20f), 2));
+            }
+            seg(L, debut, bras + 1);
+            if (ck == 0f) {
+                float[] mb = add(sh, mv(Mu, 0, -.62f, 0));
+                trait(L, bras, sh, Mu, sh, -.26f, -.10f, .17f, -.04f, -.42f, .26f,
+                        .20f, -.20f, .24f);
+                trait(L, bras, mb, Mu, mb, -.12f, .10f, .15f, 0, -.34f, .19f, .12f, .06f, .15f);
+                trait(L, bras + 1, el, Mf, add(el, mv(Mf, 0, -.3f, 0)),
+                        s * .10f, -.08f, .14f, 0, -.50f, .17f, -s * .06f, -.88f, .10f);
+            }
+            debut = L.size();
 
             // Main : paume aplatie, 4 doigts de 3 phalanges, pouce de 2
             float[] down = mv(Mf, 0, -1, 0);
@@ -414,11 +503,13 @@ final class MannequinTool {
             float[] inw = sc(sidev, -s);
             L.add(ell(add(wr, mv(Mf, 0, -.40f, 0)),
                     mv(Mf, .17f, 0, 0), mv(Mf, 0, .21f, 0), mv(Mf, 0, 0, .075f), 2));
+            seg(L, debut, bras + 2);
             float[] fl = {.135f, .095f, .075f};
             float[] fr = {.045f, .038f, .032f, .026f};
             float[] fc = {.16f, .30f, .44f};
             for (int f = 0; f < 4; f++) {
                 float[] pt = add(wr, mv(Mf, -.12f + f * .08f, -.60f, .01f));
+                int doigt = L.size();
                 for (int k = 0; k < 3; k++) {
                     float[] d = add(down, sc(inw, fc[k]));
                     float n = (float) Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
@@ -427,14 +518,17 @@ final class MannequinTool {
                     L.add(cap(pt, p2, fr[k], fr[k + 1], 2));
                     pt = p2;
                 }
+                seg(L, doigt, bras + 3 + f);
             }
             float[] tb = add(add(wr, mv(Mf, s * .02f, -.26f, 0)), sc(fwd, .06f));
             float[] td = add(add(down, sc(fwd, .85f)), sc(inw, .20f));
             float n = (float) Math.sqrt(td[0] * td[0] + td[1] * td[1] + td[2] * td[2]);
             td = sc(td, 1f / Math.max(n, 1e-4f));
             float[] tm = add(tb, sc(td, .12f));
+            int pouce = L.size();
             L.add(cap(tb, tm, .042f, .036f, 2));
             L.add(cap(tm, add(tm, sc(add(td, sc(fwd, .35f)), .09f)), .036f, .030f, 2));
+            seg(L, pouce, bras + 7);
         }
 
         for (int s = 1; s >= -1; s -= 2) {
@@ -460,14 +554,34 @@ final class MannequinTool {
             float[] side = mv(ry(yaw), 1, 0, 0);
             float[] upv = cross(fd, side);
             // Cuisse, quadriceps, genou, tibia, mollet, cheville
-            L.add(cap(hip, kn, .36f, .245f, 0));
+            int jambe = 50 + (s > 0 ? 0 : 10);
+            int debut = L.size();
+            L.add(cap(hip, kn, .41f, .23f, 0));
             L.add(ell(add(add(hip, mv(Mt, 0, -.60f, 0)), mv(Mt, 0, 0, .04f)),
-                    mv(Mt, .20f, 0, 0), mv(Mt, 0, .46f, 0), mv(Mt, 0, 0, .19f), 0));
+                    mv(Mt, .36f, 0, 0), mv(Mt, 0, .72f, 0), mv(Mt, 0, 0, .34f), 0));
             L.add(cap(kn, kn, .20f, .20f, 0));
-            L.add(cap(kn, an, .21f, .125f, 0));
+            seg(L, debut, jambe);
+            debut = L.size();
+            L.add(cap(kn, an, .22f, .115f, 0));
             L.add(ell(add(add(kn, mv(Ms, 0, -.45f, 0)), mv(Ms, 0, 0, -.06f)),
-                    mv(Ms, .155f, 0, 0), mv(Ms, 0, .40f, 0), mv(Ms, 0, 0, .15f), 0));
+                    mv(Ms, .27f, 0, 0), mv(Ms, 0, .52f, 0), mv(Ms, 0, 0, .25f), 0));
             L.add(cap(an, an, .12f, .12f, 0));
+            seg(L, debut, jambe + 1);
+            if (ck == 0f) {
+                float[] mc = add(hip, mv(Mt, 0, -.9f, 0));
+                trait(L, jambe, hip, Mt, mc, s * .24f, -.20f, .24f, s * .02f, -1.05f, .28f,
+                        -s * .12f, -1.75f, .21f);
+                trait(L, jambe, hip, Mt, mc, -s * .28f, -.30f, .20f, -s * .12f, -.90f, .27f,
+                        -s * .15f, -1.55f, .22f);
+                trait(L, jambe + 1, kn, Ms, kn, -.11f, .08f, .19f, -.08f, -.14f, .20f,
+                        .08f, -.14f, .20f, .11f, .08f, .19f);
+                float[] mt = add(kn, mv(Ms, 0, -.8f, 0));
+                trait(L, jambe + 1, kn, Ms, mt, s * .04f, -.25f, .21f, 0, -.90f, .18f,
+                        -s * .02f, -1.45f, .14f);
+                trait(L, jambe + 1, kn, Ms, mt, -.14f, -.30f, -.17f, 0, -.80f, -.20f,
+                        .14f, -.30f, -.17f);
+            }
+            debut = L.size();
             // Pied : talon, cou-de-pied, orteils
             L.add(ell(add(add(an, sc(fd, -.10f)), new float[]{0, -.13f, 0}),
                     sc(fd, .24f), sc(upv, .15f), sc(side, .15f), 1));
@@ -479,6 +593,7 @@ final class MannequinTool {
                     .125f, .095f, 1));
             L.add(ell(add(add(an, sc(fd, .74f)), new float[]{0, -.20f, 0}),
                     sc(fd, .10f), sc(upv, .085f), sc(side, .10f), 1));
+            seg(L, debut, jambe + 2);
         }
         return L;
     }
@@ -511,7 +626,7 @@ final class MannequinTool {
         int gm = Math.round(q[27]);
         float minY = 1e9f;
         for (Prim p : L) {
-            if (p.grp == 3) {
+            if (p.grp == 3 || p.pts != null) {
                 continue;
             }
             if (gm == 1 && p.grp != 1) {
@@ -537,6 +652,9 @@ final class MannequinTool {
         final float D = 28f;
         float bx0 = 1e9f, bx1 = -1e9f, by0 = 1e9f, by1 = -1e9f;
         for (Prim p : L) {
+            if (p.pts != null) {
+                continue;
+            }
             if (p.cap) {
                 float[] a = mv(C, p.c[0], p.c[1] + sh - 4f, p.c[2]);
                 float[] b = mv(C, p.e[0], p.e[1] + sh - 4f, p.e[2]);
@@ -581,43 +699,123 @@ final class MannequinTool {
         float tx = w / 2f + offX / 100f * w - (bx0 + bx1) / 2f * S;
         float ty = h / 2f + offY / 100f * h + (by0 + by1) / 2f * S;
 
-        Collections.sort(L, (m, n) -> Float.compare(m.z, n.z));
+        // Regroupement par morceau, du plus loin au plus proche
+        java.util.TreeMap<Integer, List<Prim>> segs = new java.util.TreeMap<>();
+        for (Prim p : L) {
+            List<Prim> g = segs.get(p.seg);
+            if (g == null) {
+                g = new ArrayList<>();
+                segs.put(p.seg, g);
+            }
+            g.add(p);
+        }
+        List<List<Prim>> ordre = new ArrayList<>(segs.values());
+        Collections.sort(ordre, (m, n) -> Float.compare(profondeur(m), profondeur(n)));
+
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
         line.setColor(0xFF1E1E22);
-        float ow = Math.max(1.2f, S * 0.05f);
-        RectF rc = new RectF();
+        Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pen.setColor(0xFF45454C);
+        pen.setStyle(Paint.Style.STROKE);
+        pen.setStrokeCap(Paint.Cap.ROUND);
+        pen.setStrokeJoin(Paint.Join.ROUND);
+        float ow = Math.max(1f, S * 0.028f);
+        pen.setStrokeWidth(ow * 0.8f);
 
-        for (Prim p : L) {
-            float t = Math.max(0f, Math.min(1f, (p.z + 3.5f) / 7f));
-            int g = (int) (120 + 100 * t);
-            if (p.grp == 3) {
-                g -= 55;
+        for (List<Prim> g : ordre) {
+            // contour, puis ombre, puis lumière décalée vers le haut à gauche
+            for (Prim p : g) {
+                if (p.pts == null) {
+                    forme(cv, line, p, tx, ty, S, 1f, 0f, ow);
+                }
             }
-            fill.setColor(0xFF000000 | (g << 16) | (g << 8) | Math.min(255, g + 10));
-            if (p.cap) {
-                float ax0 = tx + p.x0 * S, ay0 = ty - p.y0 * S;
-                float ax1 = tx + p.x1 * S, ay1 = ty - p.y1 * S;
-                capShape(cv, line, ax0, ay0, ax1, ay1, p.R0 * S + ow, p.R1 * S + ow);
-                capShape(cv, fill, ax0, ay0, ax1, ay1, p.R0 * S, p.R1 * S);
-            } else {
-                float sx = tx + p.x0 * S, sy = ty - p.y0 * S;
-                float A = p.A * S * S, B = -p.B * S * S, Dd = p.D * S * S;
-                double mean = (A + Dd) / 2.0, diff = (A - Dd) / 2.0;
-                double rad = Math.sqrt(diff * diff + B * B);
-                float r1 = (float) Math.sqrt(Math.max(mean + rad, 0.25));
-                float r2 = (float) Math.sqrt(Math.max(mean - rad, 0.25));
-                float ang = (float) Math.toDegrees(0.5 * Math.atan2(2.0 * B, A - Dd));
-                cv.save();
-                cv.translate(sx, sy);
-                cv.rotate(ang);
-                rc.set(-r1 - ow, -r2 - ow, r1 + ow, r2 + ow);
-                cv.drawOval(rc, line);
-                rc.set(-r1, -r2, r1, r2);
-                cv.drawOval(rc, fill);
-                cv.restore();
+            fill.setColor(0xFFC9D3E3);
+            for (Prim p : g) {
+                if (p.pts == null) {
+                    forme(cv, fill, p, tx, ty, S, 1f, 0f, 0f);
+                }
+            }
+            fill.setColor(0xFFF8F8FA);
+            for (Prim p : g) {
+                if (p.pts == null && p.grp != 3) {
+                    forme(cv, fill, p, tx, ty, S, .78f, .18f, 0f);
+                }
+            }
+            for (Prim p : g) {
+                if (p.pts != null) {
+                    tracer(cv, pen, p, C, sh, D, tx, ty, S);
+                }
             }
         }
+    }
+
+    private static float profondeur(List<Prim> g) {
+        float z = 0;
+        int n = 0;
+        for (Prim p : g) {
+            if (p.pts == null) {
+                z += p.z;
+                n++;
+            }
+        }
+        return n == 0 ? 0 : z / n;
+    }
+
+    /** Dessine un volume, réduit de k et décalé de dec (en rayons) vers la lumière. */
+    private static void forme(Canvas cv, Paint paint, Prim p, float tx, float ty, float S,
+                              float k, float dec, float bord) {
+        if (p.cap) {
+            float m = (p.R0 + p.R1) / 2f * S * dec;
+            capShape(cv, paint, tx + p.x0 * S - m, ty - p.y0 * S - m,
+                    tx + p.x1 * S - m, ty - p.y1 * S - m,
+                    p.R0 * S * k + bord, p.R1 * S * k + bord);
+            return;
+        }
+        float A = p.A * S * S, B = -p.B * S * S, Dd = p.D * S * S;
+        double mean = (A + Dd) / 2.0, diff = (A - Dd) / 2.0;
+        double rad = Math.sqrt(diff * diff + B * B);
+        float r1 = (float) Math.sqrt(Math.max(mean + rad, 0.25));
+        float r2 = (float) Math.sqrt(Math.max(mean - rad, 0.25));
+        float m = (r1 + r2) / 2f * dec;
+        cv.save();
+        cv.translate(tx + p.x0 * S - m, ty - p.y0 * S - m);
+        cv.rotate((float) Math.toDegrees(0.5 * Math.atan2(2.0 * B, A - Dd)));
+        cv.drawOval(new RectF(-r1 * k - bord, -r2 * k - bord, r1 * k + bord, r2 * k + bord), paint);
+        cv.restore();
+    }
+
+    /** Trait anatomique lissé ; les parties tournées vers l'arrière sont cachées. */
+    private static void tracer(Canvas cv, Paint pen, Prim p, float[] C, float sh, float D,
+                               float tx, float ty, float S) {
+        float ref = mv(C, p.c[0], p.c[1] + sh - 4f, p.c[2])[2];
+        Path pa = new Path();
+        boolean ouvert = false;
+        float px = 0, py = 0;
+        for (float[] v : p.pts) {
+            float[] a = mv(C, v[0], v[1] + sh - 4f, v[2]);
+            if (a[2] <= ref + .06f) {
+                if (ouvert) {
+                    pa.lineTo(px, py);
+                }
+                ouvert = false;
+                continue;
+            }
+            float f = D / (D - a[2]);
+            float x = tx + a[0] * f * S, y = ty - a[1] * f * S;
+            if (ouvert) {
+                pa.quadTo(px, py, (px + x) / 2f, (py + y) / 2f);
+            } else {
+                pa.moveTo(x, y);
+                ouvert = true;
+            }
+            px = x;
+            py = y;
+        }
+        if (ouvert) {
+            pa.lineTo(px, py);
+        }
+        cv.drawPath(pa, pen);
     }
 
     // ---------------- Fenêtre ----------------
