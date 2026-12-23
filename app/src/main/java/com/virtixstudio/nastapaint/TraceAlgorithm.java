@@ -26,11 +26,11 @@ final class TraceAlgorithm {
         }
         int s = Math.max(1, Math.min(10, strength));
         if (m == Mode.FINISHED) {
-            out.addAll(tag(AutoTracer.fills(src, pw, ph, 14 + s), "Aplats"));
+            out.addAll(tag(AutoTracer.fills(StyleFx.apply(src), pw, ph, 14 + s), "Aplats"));
         }
         if (m == Mode.MANGA || m == Mode.FINISHED) {
-            out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, Math.max(3, 12 - s), 14f * s), "Ombres"));
-            out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f, Math.max(3, 10 - s), 7f * s), "Ombres"));
+            out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f * StyleFx.lw(m), Math.max(3, Math.round((12 - s) * StyleFx.hs(m))), 14f * s * StyleFx.ht(m)), "Ombres"));
+            out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.5f * StyleFx.lw(m), Math.max(3, Math.round((10 - s) * StyleFx.hs(m))), 7f * s * StyleFx.ht(m)), "Ombres"));
         }
         if (m == Mode.SKETCH) {
             out.addAll(tag(hatch(src, pw, ph, lineColor, lineWidth * 0.35f, Math.max(4, 14 - s), 5f * s), "Hachures"));

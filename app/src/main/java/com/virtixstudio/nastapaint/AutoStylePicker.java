@@ -114,7 +114,7 @@ final class AutoStylePicker {
         new AlertDialog.Builder(a)
                 .setTitle("Style du dessin auto")
                 .setView(root)
-                .setPositiveButton("Lancer", (dlg, w) -> l.onStyle(modes[sel[0]], seek.getProgress() + 1))
+                .setPositiveButton("Lancer", (dlg, w) -> { final TraceAlgorithm.Mode mm = modes[sel[0]]; final int ff = seek.getProgress() + 1; if (mm == TraceAlgorithm.Mode.FINISHED) { StyleFx.pick(a, () -> l.onStyle(mm, ff)); } else { l.onStyle(mm, ff); } })
                 .setNeutralButton("Modes classiques", (dlg, w) -> l.onClassic())
                 .setNegativeButton("Annuler", null)
                 .show();
