@@ -301,3 +301,4 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Reste à faire : écrêtage (clipping), calque de sélection, FX par calque, calque photo.
 - Écran 3D : éclairage réglable (direction, intensité, ambiance) par curseurs.
 - Écran 3D : cadrage serré sur le modèle et fond au choix (transparent / blanc / gris foncé) pour l'image envoyée au calque.
+- Modèles 3D ajoutés : maison simple, maison à étage, immeuble, gratte-ciel, tour d horloge, ville.
