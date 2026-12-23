@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1a1a;color:#ddd;font:14px sans-serif}
+#bar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;background:#111;border-bottom:1px solid #333;z-index:2}
+#bar b{flex:1;line-height:44px;padding-left:12px;font-weight:600}
+button{background:#111;color:#ddd;border:0;border-left:1px solid #333;padding:0 14px;font:inherit;border-radius:0}
+button:active,button.on{background:#2d2d2d}
+#liste{position:absolute;top:45px;left:0;right:0;height:36px;display:flex;overflow-x:auto;background:#161616;border-bottom:1px solid #333;z-index:2}
+#liste button{white-space:nowrap;border-left:0;border-right:1px solid #333}
+#c{position:absolute;top:82px;left:0;width:100%;height:calc(100% - 82px);touch-action:none}
+#info{position:absolute;left:12px;bottom:10px;color:#999;z-index:2;pointer-events:none}
+</style></head><body>
+<div id="bar"><b>Modèles 3D</b><button id="bw">Filaire</button><button id="bf">Fond</button><button id="bd">Télécharger</button><button id="bx">Fermer</button></div>
+<div id="liste"></div><canvas id="c"></canvas><div id="info"></div>
+<script src="lib/three.min.js"></script>
+<script src="lib/fflate.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/OBJLoader.js"></script>
+<script src="lib/FBXLoader.js"></script>
+<script src="lib/ColladaLoader.js"></script>
+<script src="lib/STLLoader.js"></script>
+<script src="lib/PLYLoader.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var c=$('c'),renderer,scene,camera,grid,root=null,wire=false,dark=true;
+var rx=0.4,ry=0.6,dist=3,size=1,target=new THREE.Vector3();
+function info(t){$('info').textContent=t}
+function init(){
+ renderer=new THREE.WebGLRenderer({canvas:c,antialias:true});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1a1a);
+ camera=new THREE.PerspectiveCamera(45,1,0.01,1000);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x444455,1));
+ var d=new THREE.DirectionalLight(0xffffff,0.8);d.position.set(3,5,4);scene.add(d);
+ grid=new THREE.GridHelper(10,20,0x666666,0x333333);scene.add(grid);
+ resize();loop();
+}
+function resize(){var w=c.clientWidth,h=c.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+window.onresize=resize;
+function loop(){
+ requestAnimationFrame(loop);
+ dist=Math.max(size*0.2,Math.min(size*20,dist));
+ camera.position.set(target.x+dist*Math.cos(rx)*Math.sin(ry),target.y+dist*Math.sin(rx),target.z+dist*Math.cos(rx)*Math.cos(ry));
+ camera.lookAt(target);renderer.render(scene,camera);
+}
+var P={},last=0;
+function pinch(){var k=Object.keys(P);if(k.length<2)return 0;var a=P[k[0]],b=P[k[1]];return Math.hypot(a[0]-b[0],a[1]-b[1])||1}
+c.onpointerdown=function(e){c.setPointerCapture(e.pointerId);P[e.pointerId]=[e.clientX,e.clientY];last=pinch()};
+c.onpointermove=function(e){var p=P[e.pointerId];if(!p)return;var n=Object.keys(P).length;
+ if(n==1){ry-=(e.clientX-p[0])*0.01;rx+=(e.clientY-p[1])*0.01;rx=Math.max(-1.5,Math.min(1.5,rx))}
+ P[e.pointerId]=[e.clientX,e.clientY];
+ if(n==2){var d=pinch();if(last)dist*=last/d;last=d}};
+c.onpointerup=c.onpointercancel=function(e){delete P[e.pointerId];last=0};
+c.onwheel=function(e){e.preventDefault();dist*=e.deltaY>0?1.1:0.9};
+function prepare(o){o.traverse(function(m){if(!m.isMesh)return;
+ if(m.geometry&&!m.geometry.attributes.normal)m.geometry.computeVertexNormals();
+ var a=Array.isArray(m.material)?m.material:[m.material];
+ a.forEach(function(x){if(x){x.wireframe=wire}})})}
+function fit(){
+ var b=new THREE.Box3().setFromObject(root),s=new THREE.Vector3();
+ b.getSize(s);b.getCenter(target);size=Math.max(s.x,s.y,s.z)||1;dist=size*1.8;
+ camera.near=size/100;camera.far=size*100;camera.updateProjectionMatrix();
+ grid.scale.setScalar(size/5);grid.position.y=b.min.y;
+}
+function charge(m,btn){
+ var e=m.path.split('.').pop().toLowerCase();
+ document.querySelectorAll('#liste button').forEach(function(x){x.classList.remove('on')});
+ if(btn)btn.classList.add('on');
+ info('Chargement…');
+ var ok=function(o){if(root)scene.remove(root);root=o;scene.add(o);prepare(o);fit();info(m.name)};
+ var ko=function(){info('Erreur : '+m.name)};
+ try{
+  if(e=='glb'||e=='gltf')new THREE.GLTFLoader().load(m.path,function(g){ok(g.scene)},undefined,ko);
+  else if(e=='obj')new THREE.OBJLoader().load(m.path,ok,undefined,ko);
+  else if(e=='fbx')new THREE.FBXLoader().load(m.path,ok,undefined,ko);
+  else if(e=='dae')new THREE.ColladaLoader().load(m.path,function(d){ok(d.scene)},undefined,ko);
+  else if(e=='stl'||e=='ply'){var L=e=='stl'?THREE.STLLoader:THREE.PLYLoader;
+   new L().load(m.path,function(g){ok(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xbbbbbb,roughness:0.8})))},undefined,ko)}
+  else ko();
+ }catch(x){ko()}
+}
+function refresh(){
+ var l=[];try{l=JSON.parse(NASTA.list())}catch(x){}
+ var d=$('liste');d.innerHTML='';
+ if(!l.length){info('Aucun modèle : appuie sur Télécharger');return}
+ l.forEach(function(m){var b=document.createElement('button');b.textContent=m.name;b.onclick=function(){charge(m,b)};d.appendChild(b)});
+ if(!root)d.firstChild.click();
+}
+$('bw').onclick=function(){wire=!wire;this.classList.toggle('on',wire);if(root)prepare(root)};
+$('bf').onclick=function(){dark=!dark;scene.background=new THREE.Color(dark?0x1a1a1a:0xe6e6e6)};
+$('bd').onclick=function(){NASTA.download()};
+$('bx').onclick=function(){NASTA.close()};
+init();refresh();
+</script></body></html>

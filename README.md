@@ -114,7 +114,7 @@ cat >> README.md <<'EOF'
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
 
 - Écran de création unique : animation, illustration, manga, série, dossier (fusion de NewCanvasActivity et CreateTypeActivity)
-- Écran de création unique : ajouter Série et Dossier à la liste de NewCanvasActivity, brancher Animation en direct, supprimer CreateTypeActivity
+- Écran de création unique : ajouter Dossier à la liste de NewCanvasActivity (Animation branchée en direct, CreateTypeActivity supprimée, Série déjà présente)
 - Vérifier le build de la barre du bas de la galerie (globe, +, lecture, trois points, crayon)
 - Galerie : affichage en grand, vue détails façon explorateur (lignes triables, panneau d'informations), grille en option, sans les trois barres en haut à droite
 - Thème clair et sombre : alpha sur l'accueil seulement, à étendre aux autres écrans
@@ -302,3 +302,9 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Écran 3D : éclairage réglable (direction, intensité, ambiance) par curseurs.
 - Écran 3D : cadrage serré sur le modèle et fond au choix (transparent / blanc / gris foncé) pour l'image envoyée au calque.
 - Modèles 3D ajoutés : maison simple, maison à étage, immeuble, gratte-ciel, tour d horloge, ville.
+- Reste à faire (ibis) : écrêtage (clipping), calque de sélection, FX par calque, calque photo.
+
+## Viewer 3D
+
+Le hub de modeles (ModelHub) charge `assets/viewer/index.html` : page three.js (GLTF, OBJ, FBX, DAE, STL, PLY) avec rotation au doigt, zoom a deux doigts, mode filaire, fond clair/sombre. Elle utilise `NASTA.list()`, `NASTA.download()`, `NASTA.close()` et `refresh()`.
+- 2026-12-26 : écran de dessin : barre du bas sans fond noir (icônes seules), icônes taille/opacité retirées, emojis retirés de la fenêtre des calques

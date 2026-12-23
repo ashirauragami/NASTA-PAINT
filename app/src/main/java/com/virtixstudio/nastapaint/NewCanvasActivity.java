@@ -53,7 +53,7 @@ public class NewCanvasActivity extends Activity {
         NastaArchive.addRows(this, list, Ui.TEXT);
         PsdImporter.addRow(this, list, Ui.TEXT);
         link("Manga", MangaModeActivity.class);
-        link("Animation", CreateTypeActivity.class);
+        linkAnim();
         head("Illustration");
         custom();
         screen("HD (qualité)", 1440, 3200);
@@ -83,6 +83,7 @@ public class NewCanvasActivity extends Activity {
         if (NastaArchive.onResult(this, request, result, data)) {
             return;
         }
+        if (request == 92) { animResult(result, data); return; }
         if (request != 91 || result != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
@@ -293,6 +294,48 @@ public class NewCanvasActivity extends Activity {
         ws.putExtra(WorkspaceActivity.EXTRA_KEY, pr.key());
         startActivity(home);
         startActivity(ws);
+        finish();
+    }
+
+    private void linkAnim() {
+        TextView t = tv("Animation  ›", 16, Ui.TEXT);
+        t.setPadding(0, p(12), 0, p(12));
+        t.setOnClickListener(v -> startActivityForResult(new Intent(this, AnimSetupActivity.class), 92));
+        list.addView(t);
+    }
+
+    private void animResult(int result, Intent data) {
+        if (result != RESULT_OK || data == null) return;
+        ProjectStore store = new ProjectStore(this);
+        Project pr;
+        int ex = data.getIntExtra("example", -1);
+        try {
+            if (ex >= 0) {
+                String title = "Exemple " + ExampleAnimation.NOMS[ex];
+                int k = 2;
+                while (store.nameExists(Project.TYPE_ANIMATION, title)) title = "Exemple " + ExampleAnimation.NOMS[ex] + " " + k++;
+                pr = ExampleAnimation.create(store, title, ex, getAssets());
+            } else {
+                String nm = data.getStringExtra("name");
+                String title = nm == null ? "" : nm.trim();
+                if (title.isEmpty()) { Toast.makeText(this, "Donne un nom à l'animation", Toast.LENGTH_LONG).show(); return; }
+                if (store.nameExists(Project.TYPE_ANIMATION, title)) { Toast.makeText(this, "Ce nom existe déjà", Toast.LENGTH_LONG).show(); return; }
+                String fl = data.getStringExtra("fmt_label");
+                pr = store.create(Project.TYPE_ANIMATION, title, 1, data.getIntExtra("w", 1280), data.getIntExtra("h", 720), fl == null ? "16:9 HD léger" : fl);
+                pr.fps = data.getIntExtra("fps", 12);
+                pr.ensureHolds();
+                try { store.save(pr); } catch (IOException e) { }
+            }
+        } catch (IOException e) {
+            Toast.makeText(this, "Création impossible", Toast.LENGTH_LONG).show();
+            return;
+        }
+        Intent home = new Intent(this, MainActivity.class);
+        home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent anim = new Intent(this, AnimationActivity.class);
+        anim.putExtra(AnimationActivity.EXTRA_KEY, pr.key());
+        startActivity(home);
+        startActivity(anim);
         finish();
     }
 }

@@ -229,7 +229,7 @@ public class WorkspaceDialogs {
             refresh[0].run();
         }), new LinearLayout.LayoutParams(tw, tw));
         if (a instanceof WorkspaceActivity) {
-            tools.addView(lyTool(a, "🖼", x -> {
+            tools.addView(lyTool(a, "Img", x -> {
                 if (dlg[0] != null) { dlg[0].dismiss(); }
                 ((WorkspaceActivity) a).startImageImport();
             }), new LinearLayout.LayoutParams(tw, tw));
@@ -246,17 +246,17 @@ public class WorkspaceDialogs {
             view.flipLayer(view.getSelectedLayerIndex(), false);
             refresh[0].run();
         }), new LinearLayout.LayoutParams(tw, tw));
-        tools.addView(lyTool(a, "🔐", x -> {
+        tools.addView(lyTool(a, "Verr.", x -> {
             DrawingLayer sl = view.getSelectedLayer();
             if (sl == null) { return; }
             view.setLayerLocked(view.getSelectedLayerIndex(), !sl.locked);
             refresh[0].run();
         }), new LinearLayout.LayoutParams(tw, tw));
-        tools.addView(lyTool(a, "✐", x -> {
+        tools.addView(lyTool(a, "Esq.", x -> {
             view.toggleSketch();
             refresh[0].run();
         }), new LinearLayout.LayoutParams(tw, tw));
-        tools.addView(lyTool(a, "✎", x -> {
+        tools.addView(lyTool(a, "Nom", x -> {
             final int idx = view.getSelectedLayerIndex();
             DrawingLayer sl = view.getSelectedLayer();
             if (sl == null) { return; }
@@ -268,7 +268,7 @@ public class WorkspaceDialogs {
                         refresh[0].run();
                     }).setNegativeButton("Annuler", null).show();
         }), new LinearLayout.LayoutParams(tw, tw));
-        tools.addView(lyTool(a, "🗑", x -> confirm(a, "Supprimer ce calque ?", "Supprimer", () -> {
+        tools.addView(lyTool(a, "Suppr.", x -> confirm(a, "Supprimer ce calque ?", "Supprimer", () -> {
             view.deleteLayer(view.getSelectedLayerIndex());
             refresh[0].run();
         })), new LinearLayout.LayoutParams(tw, tw));
@@ -287,7 +287,7 @@ public class WorkspaceDialogs {
         opts.setGravity(android.view.Gravity.CENTER_VERTICAL);
         opts.setBackgroundColor(0xFF000000);
         opts.setPadding(Math.round(8 * d), Math.round(4 * d), Math.round(8 * d), Math.round(4 * d));
-        lockBtn.setText("🔒 α");
+        lockBtn.setText("α");
         lockBtn.setTextSize(18f);
         lockBtn.setTextColor(0xFFFFFFFF);
         lockBtn.setPadding(Math.round(14 * d), Math.round(8 * d), Math.round(14 * d), Math.round(8 * d));
@@ -395,14 +395,14 @@ public class WorkspaceDialogs {
                 th.setImageBitmap(l.bitmap);
                 row.addView(th, new LinearLayout.LayoutParams(Math.round(48 * d), Math.round(48 * d)));
                 TextView t = new TextView(a);
-                t.setText(l.name + (l.locked ? " 🔐" : "") + (l.sketch ? " ✐" : "") + "\n" + (l.opacity * 100 / 255) + "%  " + l.blendName());
+                t.setText(l.name + (l.locked ? " [verr.]" : "") + (l.sketch ? " [esq.]" : "") + "\n" + (l.opacity * 100 / 255) + "%  " + l.blendName());
                 t.setTextColor(0xFF111111);
                 t.setTextSize(13f);
                 LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, WC, 1f);
                 tlp.setMargins(Math.round(8 * d), 0, 0, 0);
                 row.addView(t, tlp);
                 TextView eye = new TextView(a);
-                eye.setText(l.visible ? "👁" : "✕");
+                eye.setText(l.visible ? "●" : "○");
                 eye.setTextSize(20f);
                 eye.setTextColor(0xFF333333);
                 eye.setPadding(Math.round(10 * d), Math.round(6 * d), Math.round(10 * d), Math.round(6 * d));
