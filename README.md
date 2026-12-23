@@ -308,3 +308,7 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 
 Le hub de modeles (ModelHub) charge `assets/viewer/index.html` : page three.js (GLTF, OBJ, FBX, DAE, STL, PLY) avec rotation au doigt, zoom a deux doigts, mode filaire, fond clair/sombre. Elle utilise `NASTA.list()`, `NASTA.download()`, `NASTA.close()` et `refresh()`.
 - 2026-12-26 : écran de dessin : barre du bas sans fond noir (icônes seules), icônes taille/opacité retirées, emojis retirés de la fenêtre des calques
+
+## Accueil
+
+Correction de SplashActivity : taille du texte et padding des pastilles reglés dans onMeasure (et non onSizeChanged), ce qui coupait le titre, "Paint 2.0.9" et les icones. Titre "NASTA" en Russo One.
