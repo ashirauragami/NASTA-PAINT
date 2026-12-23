@@ -53,6 +53,11 @@ public class ModelHub {
             }
 
             @JavascriptInterface
+            public void importer() {
+                act.runOnUiThread(() -> act.startActivity(new android.content.Intent(act, ImportModelActivity.class)));
+            }
+
+            @JavascriptInterface
             public void close() {
                 act.runOnUiThread(dlg::dismiss);
             }
@@ -65,18 +70,25 @@ public class ModelHub {
 
     private String list() {
         org.json.JSONArray a = new org.json.JSONArray();
-        File[] fs = dir.listFiles();
-        if (fs != null) {
-            for (File f : fs) {
-                String m = find(f, f.getName(), 0);
-                if (m == null) continue;
-                try {
-                    a.put(new org.json.JSONObject().put("name", f.getName()).put("path", "/models/" + m));
-                } catch (Exception ignored) {
+        walk(dir, "", 0, a);
+        return a.toString();
+    }
+
+    private void walk(File f, String rel, int depth, org.json.JSONArray a) {
+        File[] fs = f.listFiles();
+        if (fs == null || depth > 4) return;
+        java.util.Arrays.sort(fs);
+        for (File x : fs) {
+            String r = rel.isEmpty() ? x.getName() : rel + "/" + x.getName();
+            if (x.isDirectory()) { walk(x, r, depth + 1, a); continue; }
+            String n = x.getName().toLowerCase();
+            for (String e : EXT) {
+                if (n.endsWith("." + e)) {
+                    try { a.put(new org.json.JSONObject().put("name", r).put("path", "/models/" + r)); } catch (Exception ignored) { }
+                    break;
                 }
             }
         }
-        return a.toString();
     }
 
     private String find(File f, String rel, int depth) {

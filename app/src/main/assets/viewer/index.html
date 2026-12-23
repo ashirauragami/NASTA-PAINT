@@ -3,16 +3,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1a1a1a;color:#ddd;font:14px sans-serif}
-#bar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;background:#111;border-bottom:1px solid #333;z-index:2}
-#bar b{flex:1;line-height:44px;padding-left:12px;font-weight:600}
-button{background:#111;color:#ddd;border:0;border-left:1px solid #333;padding:0 14px;font:inherit;border-radius:0}
+#bar{overflow-x:auto;position:absolute;top:0;left:0;right:0;height:44px;display:flex;background:#111;border-bottom:1px solid #333;z-index:2}
+#bar b{display:none;flex:1;line-height:44px;padding-left:12px;font-weight:600}
+button{background:#111;color:#ddd;border:0;border-left:1px solid #333;padding:0 9px;flex:1;white-space:nowrap;font:13px sans-serif;border-radius:0}
 button:active,button.on{background:#2d2d2d}
 #liste{position:absolute;top:45px;left:0;right:0;height:36px;display:flex;overflow-x:auto;background:#161616;border-bottom:1px solid #333;z-index:2}
 #liste button{white-space:nowrap;border-left:0;border-right:1px solid #333}
 #c{position:absolute;top:82px;left:0;width:100%;height:calc(100% - 82px);touch-action:none}
 #info{position:absolute;left:12px;bottom:10px;color:#999;z-index:2;pointer-events:none}
 </style></head><body>
-<div id="bar"><b>Modèles 3D</b><button id="bw">Filaire</button><button id="bf">Fond</button><button id="bd">Télécharger</button><button id="bx">Fermer</button></div>
+<div id="bar"><b>Modèles 3D</b><button id="bw">Filaire</button><button id="bf">Fond</button><button id="bm">Mondes</button><button id="bi">Importer</button><button id="bd">Télécharger</button><button id="bx">Fermer</button></div>
 <div id="liste"></div><canvas id="c"></canvas><div id="info"></div>
 <script src="lib/three.min.js"></script>
 <script src="lib/fflate.min.js"></script>
@@ -22,6 +22,7 @@ button:active,button.on{background:#2d2d2d}
 <script src="lib/ColladaLoader.js"></script>
 <script src="lib/STLLoader.js"></script>
 <script src="lib/PLYLoader.js"></script>
+<script src="mondes.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 var c=$('c'),renderer,scene,camera,grid,root=null,wire=false,dark=true;
@@ -69,7 +70,7 @@ function charge(m,btn){
  document.querySelectorAll('#liste button').forEach(function(x){x.classList.remove('on')});
  if(btn)btn.classList.add('on');
  info('Chargement…');
- var ok=function(o){if(root)scene.remove(root);root=o;scene.add(o);prepare(o);fit();info(m.name)};
+ var ok=function(o){if(root)scene.remove(root);root=o;scene.add(o);grid.visible=true;if(window.stars)stars.visible=false;spin=null;scene.background=new THREE.Color(dark?0x1a1a1a:0xe6e6e6);prepare(o);fit();info(m.name)};
  var ko=function(){info('Erreur : '+m.name)};
  try{
   if(e=='glb'||e=='gltf')new THREE.GLTFLoader().load(m.path,function(g){ok(g.scene)},undefined,ko);
