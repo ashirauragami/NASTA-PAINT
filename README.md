@@ -107,6 +107,8 @@ cat >> README.md <<'EOF'
 
 - Trames : aperçu du trait en direct pendant le glissé, trame et couleurs mémorisées (ligne surlignée, nom dans le libellé de l outil), « Quitter la trame » dans le menu ⋮
 
+- Pinceaux style ibisPaint ajoutés (16 « Ibis · … » : plume, feutre, digital, gel, aérographe, rond, plat, éventail, crayons, pastel, craie, aquarelle, huile, acrylique, marqueur), pour que les utilisateurs d'ibisPaint ne réapprennent pas l'outil.
+
 ## Reste à faire
 
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
