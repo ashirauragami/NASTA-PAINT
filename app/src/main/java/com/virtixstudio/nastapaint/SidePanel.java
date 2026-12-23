@@ -59,7 +59,7 @@ public class SidePanel {
         grid.setColumnCount(3);
         android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
         scroll.addView(grid);
-        panel.addView(scroll, new LinearLayout.LayoutParams(WRAP, WRAP));
+        panel.addView(scroll, new LinearLayout.LayoutParams(WRAP, 0, 1f)); scroll.setVerticalScrollBarEnabled(true); scroll.setOverScrollMode(View.OVER_SCROLL_ALWAYS); scroll.setOnTouchListener((sv, ev) -> { sv.getParent().requestDisallowInterceptTouchEvent(true); return false; });
         overlay.addView(panel, new FrameLayout.LayoutParams(
                 panelWidth, (int) (screenH * 0.48f), Gravity.START | Gravity.CENTER_VERTICAL));
 
