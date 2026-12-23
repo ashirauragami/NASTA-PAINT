@@ -183,6 +183,41 @@ public class Model3DActivity extends Activity {
     }
 
     /** Rendu OpenGL ES 2 : éclairage par pixel, matières, VBO en cache. */
+    static boolean cadrageSerre = true;
+    static int fondImg = 0;
+
+    static android.graphics.Bitmap recadrer(android.graphics.Bitmap b, boolean serre, int fond) {
+        int w = b.getWidth(), h = b.getHeight();
+        int x0 = 0, y0 = 0, x1 = w, y1 = h;
+        if (serre) {
+            int[] row = new int[w];
+            int minX = w, minY = h, maxX = -1, maxY = -1;
+            for (int y = 0; y < h; y++) {
+                b.getPixels(row, 0, w, 0, y, w, 1);
+                for (int x = 0; x < w; x++) {
+                    if ((row[x] >>> 24) > 8) {
+                        if (x < minX) { minX = x; }
+                        if (x > maxX) { maxX = x; }
+                        if (y < minY) { minY = y; }
+                        maxY = y;
+                    }
+                }
+            }
+            if (maxX >= minX && maxY >= minY) {
+                int m = Math.max(4, Math.round(Math.max(maxX - minX, maxY - minY) * 0.04f));
+                x0 = Math.max(0, minX - m);
+                y0 = Math.max(0, minY - m);
+                x1 = Math.min(w, maxX + 1 + m);
+                y1 = Math.min(h, maxY + 1 + m);
+            }
+        }
+        android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(x1 - x0, y1 - y0, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(out);
+        if (fond == 1) { c.drawColor(0xFFFFFFFF); } else if (fond == 2) { c.drawColor(0xFF404040); }
+        c.drawBitmap(b, -x0, -y0, null);
+        return out;
+    }
+
     static android.graphics.Bitmap pourCalque;
 
     static final class Rend implements GLSurfaceView.Renderer {
@@ -404,6 +439,26 @@ public class Model3DActivity extends Activity {
             });
             lum.addView(sb);
         }
+        final TextView tc = new TextView(this);
+        tc.setText("Cadrage : serré");
+        tc.setTextSize(12);
+        tc.setTextColor(Ui.TEXT);
+        tc.setPadding(0, dp(8), 0, dp(4));
+        tc.setOnClickListener(v -> {
+            cadrageSerre = !cadrageSerre;
+            tc.setText(cadrageSerre ? "Cadrage : serré" : "Cadrage : écran entier");
+        });
+        lum.addView(tc);
+        final TextView tf = new TextView(this);
+        tf.setText("Fond : transparent");
+        tf.setTextSize(12);
+        tf.setTextColor(Ui.TEXT);
+        tf.setPadding(0, dp(4), 0, dp(4));
+        tf.setOnClickListener(v -> {
+            fondImg = (fondImg + 1) % 3;
+            tf.setText(fondImg == 0 ? "Fond : transparent" : (fondImg == 1 ? "Fond : blanc" : "Fond : gris foncé"));
+        });
+        lum.addView(tf);
         FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(dp(190), -2);
         llp.gravity = Gravity.TOP | Gravity.END;
         root.addView(lum, llp);
@@ -424,7 +479,7 @@ public class Model3DActivity extends Activity {
         versCalque.setPadding(0, dp(12), 0, dp(12));
         versCalque.setOnClickListener(v -> {
             rd.capture = bmp -> runOnUiThread(() -> {
-                pourCalque = bmp;
+                pourCalque = recadrer(bmp, cadrageSerre, fondImg);
                 finish();
             });
             gl.requestRender();

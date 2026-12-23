@@ -300,3 +300,4 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Panneau calques : retournement H/V du calque (non annulable) et sélecteur Fond (blanc / gris / sombre ; export transparent si gris).
 - Reste à faire (ibis) : écrêtage (clipping), calque de sélection, FX par calque, calque photo.
 - Écran 3D : éclairage réglable (direction, intensité, ambiance) par curseurs.
+- Écran 3D : cadrage serré sur le modèle et fond au choix (transparent / blanc / gris foncé) pour l'image envoyée au calque.
