@@ -583,6 +583,9 @@ public class WorkspaceActivity extends Activity {
         findViewById(R.id.btnSwap).setOnClickListener(v -> selectTool(currentTool == T_ERASER ? T_PEN : T_ERASER));
         findViewById(R.id.btnBrush).setOnClickListener(v -> WorkspaceDialogs.showBrushes(this, drawingView));
         findViewById(R.id.btnLayers).setOnClickListener(v -> WorkspaceDialogs.showLayers(this, drawingView));
+        ImageButton btnBarUndo = findViewById(R.id.btnBarUndo);
+        btnBarUndo.setColorFilter(ICON_LIGHT);
+        btnBarUndo.setOnClickListener(v -> btnUndo.performClick());
 
         btnPrev.setOnClickListener(v -> goToPage(currentPage - 1));
         btnNext.setOnClickListener(v -> goToPage(currentPage + 1));

@@ -521,6 +521,20 @@
             android:layout_weight="1"
             android:contentDescription="Calques"
             android:src="@drawable/ic_layers" />
+
+        <ImageButton
+            android:id="@+id/btnBarUndo"
+            style="@style/BtnTool"
+            android:background="@android:color/transparent"
+            android:layout_width="0dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:contentDescription="Annuler"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@android:drawable/ic_menu_revert" />
     </LinearLayout>
 
 </LinearLayout>
