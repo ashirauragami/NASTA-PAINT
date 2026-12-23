@@ -299,3 +299,4 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Panneau calques : verrou du calque et calque de croquis (repères 🔐 ✐ sur la ligne).
 - Panneau calques : retournement H/V du calque (non annulable) et sélecteur Fond (blanc / gris / sombre ; export transparent si gris).
 - Reste à faire (ibis) : écrêtage (clipping), calque de sélection, FX par calque, calque photo.
+- Écran 3D : éclairage réglable (direction, intensité, ambiance) par curseurs.

@@ -189,6 +189,8 @@ public class Model3DActivity extends Activity {
         volatile java.util.function.Consumer<android.graphics.Bitmap> capture;
         private int larg, haut;
         volatile float yaw = -25f, pitch = 18f, dist = 4.2f;
+        volatile float lx = 0.4f, ly = 0.8f, lz = 0.6f, lint = 1f, lamb = 1f;
+        int uL1, uLK;
         volatile int want = 0;
         private int cur = -1, prog, aPos, aNor, uMvp, uRot, uColor, uMat, uEye, vbo, count;
         private float[] mat = new float[6];
@@ -203,15 +205,15 @@ public class Model3DActivity extends Activity {
                 + " gl_Position = uMvp * vec4(aPos, 1.0); }";
         private static final String FS = "#ifdef GL_FRAGMENT_PRECISION_HIGH\n precision highp float;\n"
                 + "#else\n precision mediump float;\n#endif\n"
-                + "uniform vec3 uColor; uniform vec3 uMat; uniform vec3 uEye; varying vec3 vN; varying vec3 vP;"
+                + "uniform vec3 uColor; uniform vec3 uMat; uniform vec3 uEye; uniform vec3 uL1; uniform vec2 uLK; varying vec3 vN; varying vec3 vP;"
                 + " void main(){ vec3 n = normalize(vN); vec3 v = normalize(uEye - vP);"
                 + " if (dot(n, v) < 0.0) n = -n;"
-                + " vec3 l1 = normalize(vec3(0.4, 0.8, 0.6)); vec3 l2 = normalize(vec3(-0.7, 0.2, 0.4));"
+                + " vec3 l1 = normalize(uL1); vec3 l2 = normalize(vec3(-0.7, 0.2, 0.4));"
                 + " float d1 = max(dot(n, l1), 0.0); float d2 = max(dot(n, l2), 0.0);"
                 + " float sp = pow(max(dot(n, normalize(l1 + v)), 0.0), uMat.y) * uMat.x * step(0.001, d1);"
                 + " float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * 0.25;"
                 + " vec3 amb = mix(vec3(0.16, 0.15, 0.14), vec3(0.32, 0.34, 0.38), 0.5 + 0.5 * n.y);"
-                + " vec3 c = uColor * (amb + vec3(1.0, 0.96, 0.9) * d1 * 0.8 + vec3(0.5, 0.6, 0.8) * d2 * 0.25)"
+                + " vec3 c = uColor * (amb * uLK.y + vec3(1.0, 0.96, 0.9) * d1 * 0.8 * uLK.x + vec3(0.5, 0.6, 0.8) * d2 * 0.25)"
                 + " + vec3(sp) + vec3(0.5, 0.6, 0.8) * rim;"
                 + " gl_FragColor = vec4(mix(c, uColor, uMat.z), 1.0); }";
 
@@ -237,6 +239,8 @@ public class Model3DActivity extends Activity {
             uColor = GLES20.glGetUniformLocation(prog, "uColor");
             uMat = GLES20.glGetUniformLocation(prog, "uMat");
             uEye = GLES20.glGetUniformLocation(prog, "uEye");
+            uL1 = GLES20.glGetUniformLocation(prog, "uL1");
+            uLK = GLES20.glGetUniformLocation(prog, "uLK");
             cache.clear();
             cur = -1;
         }
@@ -288,6 +292,8 @@ public class Model3DActivity extends Activity {
             GLES20.glUniformMatrix4fv(uMvp, 1, false, mvp, 0);
             GLES20.glUniformMatrix4fv(uRot, 1, false, rot, 0);
             GLES20.glUniform3f(uEye, 0f, 0f, dist);
+            GLES20.glUniform3f(uL1, lx, ly, lz);
+            GLES20.glUniform2f(uLK, lint, lamb);
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, vbo);
             GLES20.glVertexAttribPointer(aPos, 3, GLES20.GL_FLOAT, false, 24, 0);
             GLES20.glEnableVertexAttribArray(aPos);
@@ -370,6 +376,37 @@ public class Model3DActivity extends Activity {
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(-2, -2);
         blp.gravity = Gravity.TOP | Gravity.START;
         root.addView(back, blp);
+        android.widget.LinearLayout lum = new android.widget.LinearLayout(this);
+        lum.setOrientation(android.widget.LinearLayout.VERTICAL);
+        lum.setPadding(dp(12), dp(6), dp(12), dp(6));
+        lum.setBackgroundColor(0x66000000);
+        final String[] ln = {"Lumière ↔", "Lumière ↕", "Intensité", "Ambiance"};
+        final int[] lv = {70, 90, 50, 50};
+        for (int li = 0; li < 4; li++) {
+            final int ci = li;
+            TextView lt = new TextView(this);
+            lt.setText(ln[li]);
+            lt.setTextSize(11);
+            lt.setTextColor(Ui.TEXT);
+            lum.addView(lt);
+            android.widget.SeekBar sb = new android.widget.SeekBar(this);
+            sb.setMax(100);
+            sb.setProgress(lv[li]);
+            sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+                @Override public void onProgressChanged(android.widget.SeekBar b, int p, boolean u) {
+                    float f = (p - 50) / 50f;
+                    if (ci == 0) { rd.lx = f; } else if (ci == 1) { rd.ly = f; }
+                    else if (ci == 2) { rd.lint = p / 50f; } else { rd.lamb = p / 50f; }
+                    gl.requestRender();
+                }
+                @Override public void onStartTrackingTouch(android.widget.SeekBar b) { }
+                @Override public void onStopTrackingTouch(android.widget.SeekBar b) { }
+            });
+            lum.addView(sb);
+        }
+        FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(dp(190), -2);
+        llp.gravity = Gravity.TOP | Gravity.END;
+        root.addView(lum, llp);
 
         LinearLayout bottom = new LinearLayout(this);
         bottom.setOrientation(LinearLayout.VERTICAL);
