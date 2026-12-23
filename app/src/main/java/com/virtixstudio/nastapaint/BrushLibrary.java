@@ -140,22 +140,22 @@ public class BrushLibrary {
         addExtra(l);
         Brush px = new Brush("Pixel art", Brush.SQUARE); px.pixel = true; l.add(px);
         // Styles ibisPaint (a la fin de la liste : les indices enregistres ne bougent pas)
-        l.add(pen("Ibis · Stylo plume", 0.4f, 0.03f, 4f, 7f, 0.12f));
-        l.add(pen("Ibis · Feutre fin", 0.3f, 0.04f, 0f, 0f, 1f));
-        l.add(pen("Ibis · Stylo digital", 0.5f, 0.03f, 1f, 2f, 0.5f));
-        b = pen("Ibis · Stylo gel", 0.35f, 0.03f, 1f, 2f, 0.4f); b.opacity = 0.95f; l.add(b);
-        b = pen("Ibis · Aérographe doux", 1.8f, 0.05f, 0f, 0f, 1f); b.hardness = 0.05f; b.opacity = 0.2f; l.add(b);
-        b = pen("Ibis · Pinceau rond", 1.0f, 0.04f, 2f, 5f, 0.3f); b.hardness = 0.7f; l.add(b);
-        b = pen("Ibis · Pinceau plat", 1.3f, 0.05f, 0f, 0f, 1f); b.hardness = 0.8f; b.opacity = 0.9f; l.add(b);
-        b = pen("Ibis · Pinceau éventail", 1.6f, 0.08f, 0f, 3f, 0.4f); b.hardness = 0.5f; b.scatter = 0.6f; b.opacity = 0.6f; l.add(b);
-        b = pen("Ibis · Crayon HB", 0.4f, 0.05f, 1f, 3f, 0.4f); b.hardness = 0.8f; b.opacity = 0.6f; b.scatter = 0.05f; l.add(b);
-        b = pen("Ibis · Crayon 6B", 0.7f, 0.05f, 1f, 3f, 0.4f); b.hardness = 0.6f; b.opacity = 0.75f; b.scatter = 0.12f; l.add(b);
-        b = pen("Ibis · Pastel", 1.5f, 0.07f, 0f, 2f, 0.6f); b.hardness = 0.5f; b.opacity = 0.55f; b.scatter = 0.35f; l.add(b);
-        b = pen("Ibis · Craie", 1.7f, 0.09f, 0f, 2f, 0.6f); b.hardness = 0.4f; b.opacity = 0.5f; b.scatter = 0.5f; l.add(b);
-        b = pen("Ibis · Aquarelle", 1.9f, 0.04f, 0f, 0f, 1f); b.hardness = 0.15f; b.opacity = 0.3f; l.add(b);
-        b = pen("Ibis · Huile", 1.6f, 0.05f, 0f, 4f, 0.5f); b.hardness = 0.65f; b.opacity = 0.9f; b.scatter = 0.1f; l.add(b);
-        b = pen("Ibis · Acrylique", 1.3f, 0.05f, 1f, 3f, 0.5f); b.hardness = 0.85f; b.opacity = 0.95f; l.add(b);
-        b = pen("Ibis · Marqueur", 1.2f, 0.05f, 0f, 0f, 1f); b.opacity = 0.55f; l.add(b);
+        l.add(pen("Nasta · Stylo plume", 0.4f, 0.03f, 4f, 7f, 0.12f));
+        l.add(pen("Nasta · Feutre fin", 0.3f, 0.04f, 0f, 0f, 1f));
+        l.add(pen("Nasta · Stylo digital", 0.5f, 0.03f, 1f, 2f, 0.5f));
+        b = pen("Nasta · Stylo gel", 0.35f, 0.03f, 1f, 2f, 0.4f); b.opacity = 0.95f; l.add(b);
+        b = pen("Nasta · Aérographe doux", 1.8f, 0.05f, 0f, 0f, 1f); b.hardness = 0.05f; b.opacity = 0.2f; l.add(b);
+        b = pen("Nasta · Pinceau rond", 1.0f, 0.04f, 2f, 5f, 0.3f); b.hardness = 0.7f; l.add(b);
+        b = pen("Nasta · Pinceau plat", 1.3f, 0.05f, 0f, 0f, 1f); b.hardness = 0.8f; b.opacity = 0.9f; l.add(b);
+        b = pen("Nasta · Pinceau éventail", 1.6f, 0.08f, 0f, 3f, 0.4f); b.hardness = 0.5f; b.scatter = 0.6f; b.opacity = 0.6f; l.add(b);
+        b = pen("Nasta · Crayon HB", 0.4f, 0.05f, 1f, 3f, 0.4f); b.hardness = 0.8f; b.opacity = 0.6f; b.scatter = 0.05f; l.add(b);
+        b = pen("Nasta · Crayon 6B", 0.7f, 0.05f, 1f, 3f, 0.4f); b.hardness = 0.6f; b.opacity = 0.75f; b.scatter = 0.12f; l.add(b);
+        b = pen("Nasta · Pastel", 1.5f, 0.07f, 0f, 2f, 0.6f); b.hardness = 0.5f; b.opacity = 0.55f; b.scatter = 0.35f; l.add(b);
+        b = pen("Nasta · Craie", 1.7f, 0.09f, 0f, 2f, 0.6f); b.hardness = 0.4f; b.opacity = 0.5f; b.scatter = 0.5f; l.add(b);
+        b = pen("Nasta · Aquarelle", 1.9f, 0.04f, 0f, 0f, 1f); b.hardness = 0.15f; b.opacity = 0.3f; l.add(b);
+        b = pen("Nasta · Huile", 1.6f, 0.05f, 0f, 4f, 0.5f); b.hardness = 0.65f; b.opacity = 0.9f; b.scatter = 0.1f; l.add(b);
+        b = pen("Nasta · Acrylique", 1.3f, 0.05f, 1f, 3f, 0.5f); b.hardness = 0.85f; b.opacity = 0.95f; l.add(b);
+        b = pen("Nasta · Marqueur", 1.2f, 0.05f, 0f, 0f, 1f); b.opacity = 0.55f; l.add(b);
         for (int c : new int[]{1, 2, 4, 8}) {
             Brush pxf = new Brush("Pixel · " + c + " px", Brush.SQUARE);
             pxf.pixel = true; pxf.pixelCell = c; l.add(pxf);

@@ -407,7 +407,7 @@ public class TextEditor {
     // ------------------------------------------------------------------
 
     // ------------------------------------------------------------------
-    // Façon ibis Paint : bulle « Ajouter du texte », aperçu en direct, panneau à onglets
+    // bulle « Ajouter du texte », aperçu en direct, panneau à onglets
     // ------------------------------------------------------------------
 
     private View bubble;

@@ -19,14 +19,14 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Import d'un PSD exporté par ibisPaint (8 bits RGB, calques bruts ou RLE) vers un projet Nasta. */
+/** Import d'un PSD exporté (8 bits RGB, calques bruts ou RLE) vers un projet Nasta. */
 public class PsdImporter {
     static final int REQ = 7303;
     private static final long MAX_BYTES = 600L * 1024 * 1024;
 
     static void addRow(Activity a, LinearLayout list, int color) {
         TextView t = new TextView(a);
-        t.setText("Importer depuis ibisPaint (.psd)  ›");
+        t.setText("Importer un fichier PSD (.psd)  ›");
         t.setTextSize(16);
         t.setTextColor(color);
         int p = (int) (14 * a.getResources().getDisplayMetrics().density);
@@ -52,7 +52,7 @@ public class PsdImporter {
         new Thread(() -> {
             String msg;
             try {
-                String name = "ibisPaint";
+                String name = "PSD importé";
                 try (Cursor c = a.getContentResolver().query(u, null, null, null, null)) {
                     if (c != null && c.moveToFirst()) {
                         int i = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
@@ -112,7 +112,7 @@ public class PsdImporter {
         d.readInt();
         int liLen = d.readInt();
         if (liLen <= 0) {
-            throw new IOException("PSD sans calques : exporte en PSD avec calques depuis ibisPaint");
+            throw new IOException("PSD sans calques : exporte en PSD avec calques");
         }
         int count = Math.abs(d.readShort());
         if (count == 0) {
@@ -177,7 +177,7 @@ public class PsdImporter {
         if (layers.isEmpty()) {
             throw new IOException("aucun calque exploitable");
         }
-        Project p = st.create(Project.TYPE_ILLUSTRATION, t, 1, W, H, "ibisPaint");
+        Project p = st.create(Project.TYPE_ILLUSTRATION, t, 1, W, H, "PSD importé");
         st.writeLayers(p, 0, layers, layers.size() - 1);
         Bitmap flat = FrameStore.flatten(layers, W, H);
         st.writePage(p, 0, flat);

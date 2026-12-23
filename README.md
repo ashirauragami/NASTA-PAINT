@@ -6,7 +6,7 @@ Application Android de dessin : illustration, manga et animation. Time-lapse, tr
 - Images, pelure d'oignon, bande de miniatures, lecture (boucle, aller-retour, une fois)
 - Moteur AnimTimeline + CellStore branché ; piste « Calque 1 » = les pages
 - Export GIF et MP4 (avec audio m4a ou aac), import vidéo, piste audio, exemples d'animation avec son, audio converti en AAC
-- Paramètres d'animation façon ibis
+- Paramètres d'animation
 - timeline.txt enregistré dans le dossier du projet à chaque reconstruction de la timeline (AnimationActivity.rebuild)
 - À faire : plusieurs pistes (atelier à brancher sur la piste active), relecture de timeline.txt à l'ouverture
 
@@ -71,7 +71,7 @@ cat >> README.md <<'EOF'
 
 - Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
 - Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
-- Visionneuse : rotation à deux doigts façon ibis, double tap remet à plat
+- Visionneuse : rotation à deux doigts, double tap remet à plat
 - Filigrane : plus de capsule ni de trame diagonale, logo et nom plus petits avec ombre légère
 - Import ibisPaint : le .ipv n'est pas lisible (ni zip ni zlib), on passe par le PSD ; formats maison prévus : NPF (précis) et NVP (léger)
 &
@@ -107,7 +107,7 @@ cat >> README.md <<'EOF'
 
 - Trames : aperçu du trait en direct pendant le glissé, trame et couleurs mémorisées (ligne surlignée, nom dans le libellé de l outil), « Quitter la trame » dans le menu ⋮
 
-- Pinceaux style ibisPaint ajoutés (16 « Ibis · … » : plume, feutre, digital, gel, aérographe, rond, plat, éventail, crayons, pastel, craie, aquarelle, huile, acrylique, marqueur), pour que les utilisateurs d'ibisPaint ne réapprennent pas l'outil.
+- Pinceaux style ibisPaint ajoutés (16 « Nasta · … » : plume, feutre, digital, gel, aérographe, rond, plat, éventail, crayons, pastel, craie, aquarelle, huile, acrylique, marqueur), pour que les utilisateurs d'ibisPaint ne réapprennent pas l'outil.
 
 ## Reste à faire
 
@@ -127,9 +127,9 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 
 - Fait (13/12/2026) : sélecteur de pinceaux en panneau du bas (liste, aperçu du trait, pinceau actif entouré en bleu) ; plein écran via le bouton de masquage : cache barre du bas, curseurs et palette d outils
 
-- Fait (13/12/2026) : panneau de pinceaux flottant façon ibisPaint (aperçu du pinceau actif, liste, curseurs épaisseur et opacité intégrés, synchronisés avec ceux de l ecran)
+- Fait (13/12/2026) : panneau de pinceaux flottant (aperçu du pinceau actif, liste, curseurs épaisseur et opacité intégrés, synchronisés avec ceux de l ecran)
 
-- Fait (13/12/2026) : palette d outils façon ibisPaint (collée à gauche, grise, étiquette sous chaque icône, outil actif en bleu)
+- Fait (13/12/2026) : palette d outils (collée à gauche, grise, étiquette sous chaque icône, outil actif en bleu)
 
 - Fait (13/12/2026) : accueil avec fond noir et blanc type BD (papier, trame de points aux coins, cadre de page)
 
@@ -188,9 +188,9 @@ Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites 
 
 - Fait (18/12/2026) : ouverture plus rapide, la page n'est plus décodée deux fois quand il y a des calques ; miniatures et pelure d'oignon chargées juste après l'affichage de la page
 
-- Fait (18/12/2026) : barre du bas façon ibisPaint (sans la flèche du milieu) : swap Stylo / Gomme avec une nouvelle icône maison (crayon, gomme et flèches d'échange), pinceau, taille, couleur, calques, retour ; le bouton crayon seul est retiré de la barre ; même icône dans le panneau latéral
+- Fait (18/12/2026) : barre du bas (sans la flèche du milieu) : swap Stylo / Gomme avec une nouvelle icône maison (crayon, gomme et flèches d'échange), pinceau, taille, couleur, calques, retour ; le bouton crayon seul est retiré de la barre ; même icône dans le panneau latéral
 
-- Fait (18/12/2026) : import d'image façon ibisPaint : maillage lissé (courbe cubique par les 16 points, grille 24x24, aperçu et rendu identiques), le reste de l'interface est masqué pendant l'import (seuls la page, annuler/rétablir et le panneau restent), poignée pour replier les curseurs
+- Fait (18/12/2026) : import d'image : maillage lissé (courbe cubique par les 16 points, grille 24x24, aperçu et rendu identiques), le reste de l'interface est masqué pendant l'import (seuls la page, annuler/rétablir et le panneau restent), poignée pour replier les curseurs
 
 ## Télécharger l'APK (Termux)
 
@@ -292,12 +292,12 @@ Outil Lignes de vitesse : focus, parallèles, croisées, explosion.
 - Atelier : bouton « Scénario » (en haut à gauche) qui affiche le texte de la page ouverte, avec « Modifier » pour ouvrir l'histoire à cette page.
 - Accueil refait d'après la capture de référence (756 x 1344), à l'échelle de l'écran ; polices Poppins en option dans assets/fonts.
 
-- Panneau pinceaux façon ibis : colonne de catégories à gauche (Tout, Simple, Croquis, BD, Encre, Aérographe, Aquarelle, Formes).
+- Panneau pinceaux : colonne de catégories à gauche (Tout, Simple, Croquis, BD, Encre, Aérographe, Aquarelle, Formes).
 - Barre du bas : icônes réduites, numéro du calque sélectionné affiché sur l'icône des calques.
-- Panneau calques façon ibis : feuille du bas (liste miniatures + œil, actions à droite, verrou alpha, mode de fusion, opacité -/+).
+- Panneau calques : feuille du bas (liste miniatures + œil, actions à droite, verrou alpha, mode de fusion, opacité -/+).
 - Panneau calques : colonne d'actions défilable (import image, monter/descendre, effacer, renommer, supprimer).
 - Panneau calques : verrou du calque et calque de croquis (repères 🔐 ✐ sur la ligne).
 - Panneau calques : retournement H/V du calque (non annulable) et sélecteur Fond (blanc / gris / sombre ; export transparent si gris).
-- Reste à faire (ibis) : écrêtage (clipping), calque de sélection, FX par calque, calque photo.
+- Reste à faire : écrêtage (clipping), calque de sélection, FX par calque, calque photo.
 - Écran 3D : éclairage réglable (direction, intensité, ambiance) par curseurs.
 - Écran 3D : cadrage serré sur le modèle et fond au choix (transparent / blanc / gris foncé) pour l'image envoyée au calque.

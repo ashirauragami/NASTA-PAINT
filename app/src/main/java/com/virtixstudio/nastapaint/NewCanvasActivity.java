@@ -21,7 +21,7 @@ import android.widget.Toast;
 import java.io.IOException;
 import java.io.InputStream;
 
-/** Nouvelle toile façon ibisPaint : on choisit une taille, aucun nom demandé. */
+/** Nouvelle toile : on choisit une taille, aucun nom demandé. */
 public class NewCanvasActivity extends Activity {
     private static final int[] DPIS = {150, 300, 350, 400, 600};
     private ProjectStore store;

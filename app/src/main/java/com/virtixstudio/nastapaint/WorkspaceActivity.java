@@ -224,7 +224,7 @@ public class WorkspaceActivity extends Activity {
         selectTool(T_PEN);
     }
 
-    /** Animation : barre du bas façon ibis. */
+    /** Animation : barre du bas. */
     private void animBottomBar() {
         float d = getResources().getDisplayMetrics().density;
         LinearLayout bar = findViewById(R.id.bottomBar);

@@ -16,7 +16,7 @@ import android.widget.TextView;
 
 import java.io.IOException;
 
-/** Paramètres d'animation façon ibis : vitesse, lecture, pelure d'oignon. */
+/** Paramètres d'animation : vitesse, lecture, pelure d'oignon. */
 final class AnimSettings {
     interface Chg {
         void on(int v);

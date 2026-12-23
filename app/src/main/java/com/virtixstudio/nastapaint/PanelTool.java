@@ -22,7 +22,7 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Diviseur de cases (comme Ibis Paint) : un trait coupe une case en deux. */
+/** Diviseur de cases : un trait coupe une case en deux. */
 final class PanelTool {
 
     private boolean dragging;

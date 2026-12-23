@@ -16,7 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.io.File;
 
-/** Bande d'images façon ibisPaint pour les projets d'animation, dans l'espace de dessin. */
+/** Bande d'images pour les projets d'animation, dans l'espace de dessin. */
 final class FrameStrip {
 
     interface Callback {
