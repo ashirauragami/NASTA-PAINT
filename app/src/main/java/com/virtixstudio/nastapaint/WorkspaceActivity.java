@@ -117,6 +117,21 @@ public class WorkspaceActivity extends Activity {
         findViewById(R.id.stabBtn).setOnClickListener(v -> showStabPanel(v));
         ConstellationView.attach(this, drawingView);
         {
+            TextView sc = new TextView(this);
+            sc.setText("Scénario");
+            sc.setTextColor(0xFFFFFFFF);
+            sc.setTextSize(11f);
+            sc.setAlpha(0.8f);
+            sc.setGravity(android.view.Gravity.CENTER);
+            sc.setPadding(dp(8), 0, dp(8), 0);
+            sc.setBackgroundResource(R.drawable.bg_btn_round);
+            sc.setOnClickListener(v -> showScript());
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, dp(36));
+            slp.setMarginStart(dp(6));
+            ((LinearLayout) findViewById(R.id.topStrip)).addView(sc, slp);
+        }
+        {
             android.widget.LinearLayout strip = findViewById(R.id.topStrip);
             int side = Math.round(36 * getResources().getDisplayMetrics().density);
             android.widget.ImageButton auto = new android.widget.ImageButton(this);
@@ -643,12 +658,20 @@ public class WorkspaceActivity extends Activity {
         w.addView(b);
         TextView t = new TextView(this);
         t.setText(label);
-        t.setTextSize(8f);
+        t.setTextSize(10f);
+        t.setSingleLine(true);
         t.setTextColor(0xFFFFFFFF);
         t.setGravity(android.view.Gravity.CENTER);
         w.addView(t, new LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
         b.setTag(t);
-        parent.addView(w, idx, lp);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (lp instanceof android.view.ViewGroup.MarginLayoutParams) {
+            android.view.ViewGroup.MarginLayoutParams m = (android.view.ViewGroup.MarginLayoutParams) lp;
+            wl.setMargins(m.leftMargin, m.topMargin, m.rightMargin, m.bottomMargin);
+        }
+        w.setMinimumWidth(dp(48));
+        parent.addView(w, idx, wl);
     }
 
     private void labelStrip() {
@@ -657,6 +680,54 @@ public class WorkspaceActivity extends Activity {
             String t = id == R.id.menuFill ? "Remplir" : id == R.id.menuBlur ? "Flou" : id == R.id.menuSmudge ? "Doigt" : id == R.id.menuAuto ? "Auto" : id == R.id.menuLasso ? "Lasso" : id == R.id.menuEraser ? "Gomme" : id == R.id.menuText ? "Texte" : "";
             wrapLabel(b, t);
         }
+        ImageButton txt = findViewById(R.id.menuText);
+        if (txt != null) { wrapLabel(txt, "Texte"); styleStrip(txt, false); }
+        buildToolGrid();
+    }
+
+    /** Scénario de la page affichée, tiré de l'histoire liée à ce projet. */
+    private void showScript() {
+        final java.io.File f = StoryActivity.linkedStory(this, project.folder);
+        final int page = currentPage + 1;
+        if (f == null) {
+            new AlertDialog.Builder(this).setTitle("Scénario")
+                    .setMessage("Aucune histoire n'est liée à ce projet. Ouvre une histoire et touche Projet en bas pour la lier.")
+                    .setPositiveButton("Histoires", (d, w) -> startActivity(new Intent(this, StoryActivity.class)))
+                    .setNegativeButton("Fermer", null).show();
+            return;
+        }
+        String txt = StoryActivity.pageText(StoryActivity.slurp(f), page);
+        new AlertDialog.Builder(this).setTitle("Page " + page)
+                .setMessage(txt.isEmpty() ? "Rien d'écrit pour cette page." : txt)
+                .setPositiveButton("Modifier", (d, w) -> startActivity(new Intent(this, StoryActivity.class)
+                        .putExtra("story", f.getName()).putExtra("page", page)))
+                .setNegativeButton("Fermer", null).show();
+    }
+
+    private void buildToolGrid() {
+        java.util.ArrayList<View> items = new java.util.ArrayList<>();
+        for (int g = 0; g < toolMenu.getChildCount(); g++) {
+            View gv = toolMenu.getChildAt(g);
+            if (!(gv instanceof android.view.ViewGroup)) { continue; }
+            android.view.ViewGroup grp = (android.view.ViewGroup) gv;
+            for (int i = 0; i < grp.getChildCount(); i++) { items.add(grp.getChildAt(i)); }
+            grp.removeAllViews();
+        }
+        toolMenu.removeAllViews();
+        android.widget.GridLayout grid = new android.widget.GridLayout(this);
+        grid.setColumnCount(2);
+        for (View v : items) {
+            android.widget.GridLayout.LayoutParams gp = new android.widget.GridLayout.LayoutParams();
+            gp.width = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+            gp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+            gp.setMargins(dp(3), dp(3), dp(3), dp(3));
+            grid.addView(v, gp);
+        }
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
+        sv.addView(grid);
+        toolMenu.addView(sv, new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     /** Ajoute le crayon en fin de palette ; il referme la palette comme les autres outils. */

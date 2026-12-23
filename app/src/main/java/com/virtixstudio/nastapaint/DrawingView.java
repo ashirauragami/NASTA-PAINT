@@ -1632,8 +1632,8 @@ storePair(event, skipIndex);
         return brushIndex;
     }
 
-    private void drawPixelStroke(Canvas canvas, Stroke s) {
-        int cell = Math.max(1, Math.round(s.width));
+    private void drawPixelStroke(Canvas canvas, Stroke s, int fixedCell) {
+        int cell = fixedCell > 0 ? fixedCell : Math.max(1, Math.round(s.width));
         Paint.Style style = strokePaint.getStyle();
         boolean aa = strokePaint.isAntiAlias();
         android.graphics.MaskFilter mask = strokePaint.getMaskFilter();
@@ -1667,7 +1667,7 @@ storePair(event, skipIndex);
             return;
         }
         Brush b = all.get(stroke.brush);
-        if (b.pixel) { drawPixelStroke(canvas, stroke); return; }
+        if (b.pixel) { drawPixelStroke(canvas, stroke, b.pixelCell); return; }
         java.util.Random rnd = new java.util.Random(stroke.seed);
 
         if (stroke.eraser && strokePaint.getXfermode() == clearMode) {

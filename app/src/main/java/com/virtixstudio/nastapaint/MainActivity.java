@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
         fabAdd.setOnClickListener(openCreate);
         fabAdd.setVisibility(android.view.View.VISIBLE);
         findViewById(R.id.navNew).setOnClickListener(openCreate);
+        findViewById(R.id.navStory).setOnClickListener(v -> startActivity(new Intent(MainActivity.this, StoryActivity.class)));
         findViewById(R.id.navTuto).setOnClickListener(v -> startActivity(new Intent(MainActivity.this, TutorialActivity.class)));
     }
 

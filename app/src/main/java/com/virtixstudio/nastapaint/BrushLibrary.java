@@ -156,6 +156,10 @@ public class BrushLibrary {
         b = pen("Ibis · Huile", 1.6f, 0.05f, 0f, 4f, 0.5f); b.hardness = 0.65f; b.opacity = 0.9f; b.scatter = 0.1f; l.add(b);
         b = pen("Ibis · Acrylique", 1.3f, 0.05f, 1f, 3f, 0.5f); b.hardness = 0.85f; b.opacity = 0.95f; l.add(b);
         b = pen("Ibis · Marqueur", 1.2f, 0.05f, 0f, 0f, 1f); b.opacity = 0.55f; l.add(b);
+        for (int c : new int[]{1, 2, 4, 8}) {
+            Brush pxf = new Brush("Pixel · " + c + " px", Brush.SQUARE);
+            pxf.pixel = true; pxf.pixelCell = c; l.add(pxf);
+        }
         cache = l;
         return l;
     }

@@ -25,6 +25,7 @@ public class Brush {
     public float sizeScale = 1f;
     public boolean randomAngle = false, followStroke = false;
     public boolean pixel = false;
+    public int pixelCell = 0; // > 0 : pixel fixe, sinon suit l épaisseur
     public float taperIn = 0f, taperOut = 0f, tipMin = 0.15f; // pointes (en multiples de la taille)
 
     public Brush(String name, int shape) {

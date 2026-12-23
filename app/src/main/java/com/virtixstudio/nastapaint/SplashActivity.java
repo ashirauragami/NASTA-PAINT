@@ -99,90 +99,179 @@ public class SplashActivity extends Activity {
         home.animate().alpha(1f).setStartDelay(350L).setDuration(500L).start();
     }
 
+    /** Pose chaque vue à sa place sur la capture de référence (756 x 1344), mise à l'échelle de l'écran.
+     *  tag = {cx, cy, largeur, hauteur, ancrage vertical (0 haut, 1 milieu, 2 bas), taille du texte, ancrage horizontal (-1 gauche, 0 centre, 1 droite)} */
+    private static final class RefLayout extends FrameLayout {
+        static final float RW = 756f, RH = 1344f;
+
+        RefLayout(android.content.Context c) { super(c); }
+
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            int w = MeasureSpec.getSize(wSpec), h = MeasureSpec.getSize(hSpec);
+            setMeasuredDimension(w, h);
+            float s = Math.min(w / RW, h / RH);
+            for (int i = 0; i < getChildCount(); i++) {
+                View c = getChildAt(i);
+                if (!(c.getTag() instanceof float[])) {
+                    c.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+                    continue;
+                }
+                float[] r = (float[]) c.getTag();
+                int cw = r[2] > 0 ? MeasureSpec.makeMeasureSpec(Math.round(r[2] * s), MeasureSpec.EXACTLY)
+                        : MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST);
+                int ch = r[3] > 0 ? MeasureSpec.makeMeasureSpec(Math.round(r[3] * s), MeasureSpec.EXACTLY)
+                        : MeasureSpec.makeMeasureSpec(h, MeasureSpec.AT_MOST);
+                c.measure(cw, ch);
+            }
+        }
+
+        @Override
+        protected void onSizeChanged(int w, int h, int ow, int oh) {
+            float s = Math.min(w / RW, h / RH);
+            for (int i = 0; i < getChildCount(); i++) {
+                View c = getChildAt(i);
+                if (c instanceof TextView && c.getTag() instanceof float[] && ((float[]) c.getTag())[5] > 0) {
+                    ((TextView) c).setTextSize(TypedValue.COMPLEX_UNIT_PX, ((float[]) c.getTag())[5] * s);
+                }
+            }
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            int w = r - l, h = b - t;
+            float s = Math.min(w / RW, h / RH);
+            for (int i = 0; i < getChildCount(); i++) {
+                View c = getChildAt(i);
+                if (!(c.getTag() instanceof float[])) { c.layout(0, 0, w, h); continue; }
+                float[] g = (float[]) c.getTag();
+                float cx = g[0] * s + (w - RW * s) / 2f;
+                float top0 = g[4] == 0 ? 0f : g[4] == 2 ? h - RH * s : (h - RH * s) / 2f;
+                float cy = g[1] * s + top0;
+                int mw = c.getMeasuredWidth(), mh = c.getMeasuredHeight();
+                float left = g[6] < 0 ? cx : g[6] > 0 ? cx - mw : cx - mw / 2f;
+                int x = Math.round(left), y = Math.round(cy - mh / 2f);
+                c.layout(x, y, x + mw, y + mh);
+            }
+        }
+    }
+
+    private static void refPlace(View v, float cx, float cy, float w, float h, int vAnchor, int hAnchor, float textPx) {
+        v.setTag(new float[]{cx, cy, w, h, vAnchor, textPx, hAnchor});
+    }
+
+    private Typeface refFont(String file, String fallback) {
+        try {
+            return Typeface.createFromAsset(getAssets(), "fonts/" + file);
+        } catch (Exception e) {
+            return Typeface.create(fallback, Typeface.NORMAL);
+        }
+    }
+
+    private TextView refText(String s, Typeface tf) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextColor(INK);
+        t.setTypeface(tf);
+        t.setIncludeFontPadding(false);
+        t.setSingleLine(true);
+        return t;
+    }
+
+    /** Pastille ronde : disque blanc, trait noir fin, ombre légère, pictogramme au centre. */
+    private FrameLayout refDisc(int icon, float inset, int stroke, float elev) {
+        final float in = inset;
+        FrameLayout c = new FrameLayout(this) {
+            @Override
+            protected void onSizeChanged(int w, int h, int ow, int oh) {
+                int p = Math.round(w * in);
+                setPadding(p, p, p, p);
+            }
+        };
+        GradientDrawable o = new GradientDrawable();
+        o.setShape(GradientDrawable.OVAL);
+        o.setColor(0xFFFFFFFF);
+        o.setStroke(stroke, 0xFF000000);
+        c.setBackground(o);
+        if (elev > 0) { c.setElevation(elev); }
+        c.addView(new HomeViews.Icon(this, icon), new FrameLayout.LayoutParams(-1, -1));
+        return c;
+    }
+
+    private void refRound(RefLayout ref, int icon, float cx, float cy, float d, String label,
+                          float lx, float ly, Runnable action) {
+        FrameLayout c = refDisc(icon, 0.2f, dp(2), dp(5));
+        refPlace(c, cx, cy, d, d, 1, 0, 0);
+        c.setOnClickListener(v -> press(c, action));
+        ref.addView(c);
+        TextView t = refText(label, refFont("Poppins-SemiBold.ttf", "sans-serif-medium"));
+        refPlace(t, lx, ly, 0, 0, 1, 0, 26);
+        t.setOnClickListener(v -> press(c, action));
+        ref.addView(t);
+    }
+
+    private void refSocial(RefLayout ref, int icon, String key, float cx) {
+        FrameLayout cell = new FrameLayout(this) {
+            @Override
+            protected void onSizeChanged(int w, int h, int ow, int oh) {
+                int p = Math.round(w * 6f / 46f);
+                setPadding(p, p, p, p);
+            }
+        };
+        FrameLayout c = refDisc(icon, 0.22f, dp(2), 0f);
+        cell.addView(c, new FrameLayout.LayoutParams(-1, -1));
+        refPlace(cell, cx, 1174, 46, 46, 2, 0, 0);
+        cell.setOnClickListener(v -> press(c, () -> Links.open(this, key)));
+        ref.addView(cell);
+    }
+
     private View buildHome() {
-        FrameLayout wrap = new FrameLayout(this);
-        wrap.setPadding(dp(14), dp(14), dp(14), dp(14));
+        RefLayout ref = new RefLayout(this);
+        ref.addView(new BdBackground(this));
 
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setPadding(dp(18), dp(10), dp(18), dp(16));
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFFFFFFFF, 0xFFFFFFFF});
-        g.setCornerRadius(0);
-        wrap.addView(new BdBackground(this), new FrameLayout.LayoutParams(-1, -1));
-        wrap.addView(card, new FrameLayout.LayoutParams(-1, -1));
-
-        // Engrenage (réglages)
         HomeViews.Icon gear = new HomeViews.Icon(this, HomeViews.Icon.GEAR);
         gear.setOnClickListener(v -> settings());
-        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(44), dp(44));
-        glp.gravity = Gravity.END;
-        card.addView(gear, glp);
+        refPlace(gear, 711, 55, 48, 48, 0, 0, 0);
+        ref.addView(gear);
 
-        // Logo + titre carré
-        LinearLayout top = new LinearLayout(this);
-        top.setOrientation(LinearLayout.HORIZONTAL);
         HomeViews.PanelLogo logo = new HomeViews.PanelLogo(this);
-        top.addView(logo, new LinearLayout.LayoutParams(0, dp(220), 1f));
+        refPlace(logo, 180, 301, 264, 288, 0, 0, 0);
+        ref.addView(logo);
         logo.play(450L);
 
-        LinearLayout titles = new LinearLayout(this);
-        titles.setOrientation(LinearLayout.VERTICAL);
-        titles.setGravity(Gravity.END);
-        titles.setPadding(dp(10), dp(8), 0, 0);
-        TextView nasta = label("Nasta", 48f);
-        nasta.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        nasta.setIncludeFontPadding(false);
-        nasta.setMaxLines(1);
-        nasta.setGravity(Gravity.END);
-        nasta.setAutoSizeTextTypeUniformWithConfiguration(20, 60, 1, TypedValue.COMPLEX_UNIT_SP);
-        titles.addView(nasta, new LinearLayout.LayoutParams(-1, dp(62)));
-        TextView paint = label("Paint " + version(), 19f);
-        paint.setGravity(Gravity.END);
-        titles.addView(paint, new LinearLayout.LayoutParams(-1, -2));
-        top.addView(titles, new LinearLayout.LayoutParams(0, -2, 1.1f));
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2);
-        tlp.topMargin = dp(18);
-        card.addView(top, tlp);
+        TextView nasta = refText("Nasta", Typeface.create("sans-serif-black", Typeface.NORMAL));
+        refPlace(nasta, 385, 302, 0, 0, 0, -1, 82);
+        ref.addView(nasta);
+        TextView paint = refText("Paint " + version(), refFont("Poppins-Medium.ttf", "sans-serif-medium"));
+        refPlace(paint, 665, 346, 0, 0, 0, 1, 32);
+        ref.addView(paint);
 
-        card.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+        refRound(ref, HomeViews.Icon.BRUSH, 200, 722, 132, "Galerie", 198, 827,
+                () -> startActivity(new Intent(this, MainActivity.class)));
+        refRound(ref, HomeViews.Icon.GLOBE, 537, 718, 130, "virtix comics", 536, 822,
+                () -> Links.open(this, "comics"));
 
-        // Galerie + virtix comics
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.addView(roundButton(HomeViews.Icon.BRUSH, "Galerie", 118, 62, 19f,
-                () -> startActivity(new Intent(this, MainActivity.class))));
-        row.addView(roundButton(HomeViews.Icon.GLOBE, "virtix comics", 118, 62, 19f,
-                () -> Links.open(this, "comics")));
-        card.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        refSocial(ref, HomeViews.Icon.FB, "facebook", 288);
+        refSocial(ref, HomeViews.Icon.IG, "instagram", 335);
+        refSocial(ref, HomeViews.Icon.X, "x", 382);
+        refSocial(ref, HomeViews.Icon.REDDIT, "reddit", 429);
+        refSocial(ref, HomeViews.Icon.YT, "youtube", 476);
 
-        card.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
-
-        // Réseaux
-        LinearLayout social = new LinearLayout(this);
-        social.setOrientation(LinearLayout.HORIZONTAL);
-        social.addView(socialButton(HomeViews.Icon.FB, "facebook"));
-        social.addView(socialButton(HomeViews.Icon.IG, "instagram"));
-        social.addView(socialButton(HomeViews.Icon.X, "x"));
-        social.addView(socialButton(HomeViews.Icon.REDDIT, "reddit"));
-        social.addView(socialButton(HomeViews.Icon.YT, "youtube"));
-        card.addView(social, new LinearLayout.LayoutParams(-1, -2));
-
-        TextView privacy = link("politique de confidentialité");
+        Typeface reg = refFont("Poppins-Regular.ttf", "sans-serif");
+        TextView privacy = refText("politique de confidentialité", reg);
+        privacy.setPaintFlags(privacy.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        refPlace(privacy, 368, 1208, 0, 0, 2, 0, 15);
         privacy.setOnClickListener(v -> Links.open(this, "privacy"));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-2, -2);
-        plp.topMargin = dp(18);
-        card.addView(privacy, plp);
-        TextView about = link("à propos");
+        ref.addView(privacy);
+        TextView about = refText("à propos", reg);
+        about.setPaintFlags(about.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        refPlace(about, 368, 1231, 0, 0, 2, 0, 15);
         about.setOnClickListener(v -> about());
-        card.addView(about);
-        int yr = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
-        TextView copy = label("©Virtix studio 2024" + (yr > 2024 ? " - " + yr : ""), 12f);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-2, -2);
-        clp.topMargin = dp(14);
-        card.addView(copy, clp);
-        return wrap;
+        ref.addView(about);
+        TextView copy = refText("©Virtix studio 2024 - 2027", refFont("Poppins-SemiBold.ttf", "sans-serif-medium"));
+        refPlace(copy, 368, 1271, 0, 0, 2, 0, 14);
+        ref.addView(copy);
+        return ref;
     }
 
     private View roundButton(int icon, String text, int size, int iconSize, float textSp,
