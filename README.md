@@ -312,3 +312,7 @@ Le hub de modeles (ModelHub) charge `assets/viewer/index.html` : page three.js (
 ## Accueil
 
 Correction de SplashActivity : taille du texte et padding des pastilles reglés dans onMeasure (et non onSizeChanged), ce qui coupait le titre, "Paint 2.0.9" et les icones. Titre "NASTA" en Russo One.
+
+## Viewer 3D : mondes et import ZIP
+
+Boutons Mondes (planete, ville, village generes par code dans assets/viewer/mondes.js, 0 Mo de telechargement) et Importer (ImportModelActivity accepte les ZIP, extraction securisee dans filesDir/models/<zip>). ModelHub.list() liste maintenant tous les modeles des sous-dossiers.
