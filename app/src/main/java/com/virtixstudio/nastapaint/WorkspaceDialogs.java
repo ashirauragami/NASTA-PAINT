@@ -218,6 +218,26 @@ public class WorkspaceDialogs {
             view.mergeLayerDown(view.getSelectedLayerIndex());
             refresh[0].run();
         }), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "▲", x -> {
+            int i = view.getSelectedLayerIndex();
+            if (i >= 0 && i < view.getLayers().size() - 1) { view.moveLayer(i, i + 1); }
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        tools.addView(lyTool(a, "▼", x -> {
+            int i = view.getSelectedLayerIndex();
+            if (i > 0) { view.moveLayer(i, i - 1); }
+            refresh[0].run();
+        }), new LinearLayout.LayoutParams(tw, tw));
+        if (a instanceof WorkspaceActivity) {
+            tools.addView(lyTool(a, "🖼", x -> {
+                if (dlg[0] != null) { dlg[0].dismiss(); }
+                ((WorkspaceActivity) a).startImageImport();
+            }), new LinearLayout.LayoutParams(tw, tw));
+        }
+        tools.addView(lyTool(a, "⌫", x -> confirm(a, "Effacer le contenu du calque ?", "Effacer", () -> {
+            view.clearLayer(view.getSelectedLayerIndex());
+            refresh[0].run();
+        })), new LinearLayout.LayoutParams(tw, tw));
         tools.addView(lyTool(a, "✎", x -> {
             final int idx = view.getSelectedLayerIndex();
             DrawingLayer sl = view.getSelectedLayer();
@@ -238,7 +258,10 @@ public class WorkspaceDialogs {
         LinearLayout mid = new LinearLayout(a);
         mid.setOrientation(LinearLayout.HORIZONTAL);
         mid.addView(sv, new LinearLayout.LayoutParams(0, MP, 1f));
-        mid.addView(tools, new LinearLayout.LayoutParams(tw, MP));
+        android.widget.ScrollView tsv = new android.widget.ScrollView(a);
+        tsv.setBackgroundColor(0xFF000000);
+        tsv.addView(tools);
+        mid.addView(tsv, new LinearLayout.LayoutParams(tw, MP));
         root.addView(mid, new LinearLayout.LayoutParams(MP, 0, 1f));
 
         LinearLayout opts = new LinearLayout(a);
