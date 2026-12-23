@@ -61,6 +61,14 @@ cat >> README.md <<'EOF'
 
 ## Journal des changements
 
+- Trames et effets : icônes vectorielles (punaise, étoile) à la place des emojis
+
+- Panneau « Trames et effets » à onglets (trames, speed lines, onomatopées, bulles, effets) avec favoris épinglables
+
+- Aperçu en direct dessiné dans le calque actif : la gomme ne masque plus les autres calques, le pinceau respecte l’opacité du calque
+
+- Pinceau « Pixel art » : carrés nets alignés sur une grille (taille = taille du pixel)
+
 - Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
 - Accueil : raccourcis Manga, Illustration, Animation retirés (le + de la barre crée)
 - Visionneuse : rotation à deux doigts façon ibis, double tap remet à plat

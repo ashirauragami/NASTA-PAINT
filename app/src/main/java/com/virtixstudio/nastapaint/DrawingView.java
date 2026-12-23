@@ -1442,7 +1442,7 @@ public class DrawingView extends View {
 
             paint.setAlpha(layer.sketch ? layer.opacity / 2 : layer.opacity); paint.setColorFilter(layer.sketch ? DrawingLayer.SKETCH_FILTER : null);
             paint.setXfermode(layer.xfermode());
-            canvas.drawBitmap(layer.bitmap, 0f, 0f, paint);
+            drawLayerLive(canvas, layer, paint);
         }
 
         paint.setAlpha(255); paint.setColorFilter(null);
@@ -1453,7 +1453,7 @@ public class DrawingView extends View {
         if (current != null) {
             DrawingLayer active = getSelectedLayer();
 
-            if (active != null && active.visible) {
+            if (active != null && active.visible && current.kind != 0) {
                 configurePaint(current, true);
                 canvas.save();
                 canvas.clipRect(0f, 0f, pageW, pageH);
@@ -1632,12 +1632,42 @@ storePair(event, skipIndex);
         return brushIndex;
     }
 
+    private void drawPixelStroke(Canvas canvas, Stroke s) {
+        int cell = Math.max(1, Math.round(s.width));
+        Paint.Style style = strokePaint.getStyle();
+        boolean aa = strokePaint.isAntiAlias();
+        android.graphics.MaskFilter mask = strokePaint.getMaskFilter();
+        strokePaint.setStyle(Paint.Style.FILL);
+        strokePaint.setAntiAlias(false);
+        strokePaint.setMaskFilter(null);
+        java.util.HashSet<Long> done = new java.util.HashSet<>();
+        int x = (int) Math.floor(s.pts[0] / cell), y = (int) Math.floor(s.pts[1] / cell);
+        for (int i = 0; i + 1 < s.n; i += 2) {
+            int tx = (int) Math.floor(s.pts[i] / cell), ty = (int) Math.floor(s.pts[i + 1] / cell);
+            int dx = Math.abs(tx - x), dy = -Math.abs(ty - y), sx = x < tx ? 1 : -1, sy = y < ty ? 1 : -1;
+            int err = dx + dy;
+            while (true) {
+                if (done.add(((long) x << 32) | (y & 0xffffffffL))) {
+                    canvas.drawRect(x * cell, y * cell, (x + 1) * cell, (y + 1) * cell, strokePaint);
+                }
+                if (x == tx && y == ty) break;
+                int e2 = 2 * err;
+                if (e2 >= dy) { err += dy; x += sx; }
+                if (e2 <= dx) { err += dx; y += sy; }
+            }
+        }
+        strokePaint.setStyle(style);
+        strokePaint.setAntiAlias(aa);
+        strokePaint.setMaskFilter(mask);
+    }
+
     private void drawBrushStroke(Canvas canvas, Stroke stroke) {
         java.util.List<Brush> all = BrushLibrary.all();
         if (stroke.brush < 0 || stroke.brush >= all.size()) {
             return;
         }
         Brush b = all.get(stroke.brush);
+        if (b.pixel) { drawPixelStroke(canvas, stroke); return; }
         java.util.Random rnd = new java.util.Random(stroke.seed);
 
         if (stroke.eraser && strokePaint.getXfermode() == clearMode) {
@@ -2004,6 +2034,21 @@ storePair(event, skipIndex);
             return 0;
         }
         return Color.rgb((int) (sr / n), (int) (sg / n), (int) (sb / n));
+    }
+
+    private void drawLayerLive(Canvas canvas, DrawingLayer layer, Paint paint) {
+        if (current == null || current.kind != 0 || layer != getSelectedLayer()) {
+            canvas.drawBitmap(layer.bitmap, 0f, 0f, paint);
+            return;
+        }
+        int save = canvas.saveLayer(0f, 0f, pageW, pageH, paint);
+        canvas.clipRect(0f, 0f, pageW, pageH);
+        canvas.drawBitmap(layer.bitmap, 0f, 0f, null);
+        configurePaint(current, false);
+        drawStroke(canvas, current);
+        if (symmetry) drawStroke(canvas, mirrorOf(current));
+        strokePaint.setXfermode(null);
+        canvas.restoreToCount(save);
     }
 
     private void drawPlainStroke(Canvas canvas, Stroke stroke) {

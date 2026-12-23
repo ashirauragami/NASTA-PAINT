@@ -1623,22 +1623,15 @@ public class WorkspaceActivity extends Activity {
             startActivityForResult(pick, 88);
         });
         sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> PanelTool.start(this, drawingView));
-        sidePanel.addItem(R.drawable.ic_p_trame, "Remplissage de trame", () ->
-                ExtraTools.showTrame(this, drawingView));
+        sidePanel.addItem(R.drawable.ic_p_trame, "Trames et effets", () -> showEffects());
         sidePanel.addItem(R.drawable.ic_p_filter, "Filtres", () ->
                 ExtraTools.showFilters(this, drawingView));
-        sidePanel.addItem(R.drawable.ic_p_onoma, "Onomatopée", () ->
-                OnomaTool.show(this, importer));
         sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
         sidePanel.addItem(R.drawable.ic_p_transform, "Modèles 3D", () -> new ModelHub(this).show());
-        sidePanel.addItem(R.drawable.ic_p_bulle, "FX et japonais", () -> FxPanel.show(this, drawingView));
-        sidePanel.addItem(R.drawable.ic_p_bulle, "Lignes de vitesse", () -> LignesTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_transform, "Boîtes 3D", () -> BoxTool.add(drawingView));
         sidePanel.addItem(R.drawable.ic_p_pose, "Importer un personnage 3D", () -> startActivity(new android.content.Intent(this, ImportModelActivity.class)));
         sidePanel.addItem(R.drawable.ic_p_transform, "Formes 3D", () -> startActivity(new android.content.Intent(this, Model3DActivity.class)));
         sidePanel.addItem(R.drawable.ic_p_pose, "Animation 3D", () -> startActivity(new android.content.Intent(this, Anim3DActivity.class)));
-        sidePanel.addItem(R.drawable.ic_p_bulle, "Bulles", () -> BubbleTool.show(this, importer));
-        sidePanel.addItem(R.drawable.ic_p_soleil, "Soleil", () -> SunTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
         sidePanel.addItem(R.drawable.ic_p_cases, "Papier", () -> drawingView.togglePaper());
         sidePanel.addItem(R.drawable.ic_p_retour, "Quitter l'atelier", () -> quitWorkspace());
@@ -2009,5 +2002,27 @@ public class WorkspaceActivity extends Activity {
                         android.widget.Toast.LENGTH_SHORT).show();
             });
         }).start();
+    }
+
+    private void showEffects() {
+        EffectHub h = new EffectHub(this);
+        h.add(1, "Remplissage de trame", () -> ExtraTools.showTrame(this, drawingView));
+        h.add(1, "Lignes de vitesse", () -> LignesTool.start(this, drawingView));
+        h.add(1, "Soleil", () -> SunTool.start(this, drawingView));
+        h.add(1, "Speed lines rapides", () -> FxTool.draw(drawingView, 1, ""));
+        h.add(2, "Onomatopées", () -> OnomaTool.show(this, importer));
+        for (String s : new String[]{"ドン", "バキッ", "ゴゴゴ", "ドカーン", "シュッ", "バン", "ズバッ", "ドキドキ", "ギリッ", "ハァハァ", "シーン"}) {
+            h.add(2, s, () -> FxTool.draw(drawingView, 4, s));
+        }
+        h.add(3, "Bulles", () -> BubbleTool.show(this, importer));
+        String[] b = {"Colère", "Cri", "Pensée", "Chuchotement", "Parole calme"};
+        for (int i = 0; i < b.length; i++) {
+            final int n = i;
+            h.add(3, b[i], () -> FxPanel.bubble(drawingView, n));
+        }
+        h.add(4, "Impact", () -> FxTool.draw(drawingView, 0, ""));
+        h.add(4, "Onde de choc", () -> FxTool.draw(drawingView, 2, ""));
+        h.add(4, "Poussière", () -> FxTool.draw(drawingView, 3, ""));
+        h.show();
     }
 }

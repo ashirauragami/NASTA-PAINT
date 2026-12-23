@@ -138,6 +138,7 @@ public class BrushLibrary {
         b = pen("Stylo gel", 0.35f, 0.03f, 1f, 2f, 0.4f); l.add(b);
         b = pen("Poussière", 2.5f, 0.3f, 0f, 0f, 1f); b.scatter = 1f; b.opacity = 0.5f; l.add(b);
         addExtra(l);
+        Brush px = new Brush("Pixel art", Brush.SQUARE); px.pixel = true; l.add(px);
         cache = l;
         return l;
     }

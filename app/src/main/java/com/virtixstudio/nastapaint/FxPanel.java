@@ -40,7 +40,7 @@ final class FxPanel {
         dlg.getWindow().setLayout(-1, a.getResources().getDisplayMetrics().heightPixels * 2 / 5);
     }
 
-    private static void bubble(DrawingView dv, int type) {
+    static void bubble(DrawingView dv, int type) {
         int w = dv.getPageWidth(), h = dv.getPageHeight();
         if (w <= 0 || h <= 0) return;
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);

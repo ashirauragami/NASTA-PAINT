@@ -24,6 +24,7 @@ public class Brush {
     public float sizeJitter = 0f;
     public float sizeScale = 1f;
     public boolean randomAngle = false, followStroke = false;
+    public boolean pixel = false;
     public float taperIn = 0f, taperOut = 0f, tipMin = 0.15f; // pointes (en multiples de la taille)
 
     public Brush(String name, int shape) {
