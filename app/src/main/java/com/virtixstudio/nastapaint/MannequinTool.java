@@ -637,6 +637,34 @@ final class MannequinTool {
             }
         }
     }
+    // ---------------- Femme genereuse : 10 poses x 5 = 50 ----------------
+    static {
+        String[] poses = {
+            "De face|la=8 ma=8 aa=18 ae=8 ba=18 be=8",
+            "Déhanchée|pr=-10 sb=8 la=4 ma=14 mf=12 mk=20 aa=30 ae=60 at=-65 ba=12 be=14 ht=-5",
+            "De trois quarts|py=35 st=-10 pr=5 lf=10 lk=8 mf=-8 ma=8 aa=15 ae=20 ba=25 be=30",
+            "De profil|py=90 sl=-5 lf=16 lk=14 mf=-10 af=-15 ae=20 bf=20 be=30",
+            "Bras levés|af=165 aa=20 ae=60 bf=165 ba=20 be=60 pr=6 sb=-6 la=3 ma=12 mk=14",
+            "Mains jointes devant|af=25 aa=4 ae=30 bf=25 ba=4 be=30 la=3 ma=3 hp=8 hy=12",
+            "Penchée en avant|sl=45 hp=-30 lf=12 lk=14 mf=12 mk=14 la=10 ma=10 af=30 ae=15 bf=30 be=15",
+            "Assise|lf=90 lk=90 la=4 ma=4 af=10 aa=20 ae=30 bf=10 ba=20 be=30 sl=-6",
+            "À genoux|gm=0 lf=4 lk=95 mf=4 mk=95 la=10 ma=10 aa=20 ae=30 ba=20 be=30",
+            "Sabre à la hanche|arme pr=8 sb=-6 la=12 ma=16 aa=30 ae=65 at=-65 bf=25 ba=20 be=20"
+        };
+        String[] tailles = {"XXL", "3XL", "4XL", "5XL", "6XL"};
+        for (String row : poses) {
+            int bar = row.indexOf('|');
+            String data = row.substring(bar + 1);
+            for (int t = 0; t < 5; t++) {
+                float[] q = java.util.Arrays.copyOf(parse(data), 32);
+                q[30] = t + 6;
+                q[31] = data.startsWith("arme") ? 1 : 0;
+                POSES.add(q);
+                NAMES.add("Femme généreuse · " + row.substring(0, bar) + " · " + tailles[t]);
+            }
+        }
+    }
+
 
     private static void femme(List<Prim> L, float[] q, float[] waist, float[] T2) {
         for (Prim p : L) {
@@ -648,7 +676,14 @@ final class MannequinTool {
                 }
             }
         }
-        float r = .17f + .045f * (q[30] - 1);
+        float r = q[30] > 5 ? .35f + .03f * (q[30] - 5) : .17f + .045f * (q[30] - 1);
+        for (Prim p : L) {
+            if (q[30] > 5 && (p.seg == 50 || p.seg == 60)) {
+                p.r0 *= 1.15f;
+                p.r1 *= 1.1f;
+                if (p.ax != null) for (int i = 0; i < 9; i++) if (i < 3 || i > 5) p.ax[i] *= 1.15f;
+            }
+        }
         for (int s = -1; s <= 1; s += 2) {
             int debut = L.size();
             float[] c = add(waist, mv(T2, s * Math.max(.23f, r * .95f), .76f - r * .3f, .30f + r * .4f));
