@@ -473,6 +473,7 @@ public class ImageImporter {
         }
         Bitmap result = null;
         boolean added = false;
+        boolean imported = pendingName == null && replaceTarget == null;
         try {
             result = transformView.render();
             if (replaceTarget != null && drawing.replaceLayerContent(replaceTarget, result)) { added = true; } else
@@ -488,6 +489,7 @@ public class ImageImporter {
             toast("Impossible d'ajouter l'image (mémoire insuffisante ?)");
         }
         close();
+        if (added && imported) new ImageEffects(activity, drawing, drawing.getSelectedLayer()).ask();
     }
 
     private void close() {
