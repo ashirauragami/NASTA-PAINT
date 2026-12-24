@@ -1737,6 +1737,7 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_pose, "Animation 3D", () -> startActivity(new android.content.Intent(this, Anim3DActivity.class)));
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
         sidePanel.addItem(R.drawable.ic_p_cases, "Papier", () -> drawingView.togglePaper());
+        sidePanel.addItem(R.drawable.ic_art_play, "Tutoriel", () -> { persist(true); android.content.Intent ti = new android.content.Intent(this, TimelapseActivity.class); ti.putExtra(TimelapseActivity.EXTRA_KEY, project.key()); ti.putExtra(TimelapseActivity.EXTRA_PAGE, currentPage); ti.putExtra("tuto", true); startActivity(ti); });
         sidePanel.addItem(R.drawable.ic_p_retour, "Quitter l'atelier", () -> quitWorkspace());
         sidePanel.addItem(R.drawable.ic_p_save, Project.TYPE_ANIMATION.equals(project.type) ? "Exporter l'animation" : "Enregistrer sur le téléphone", () -> { if (Project.TYPE_ANIMATION.equals(project.type)) { persist(true); AnimationExporter.choose(this, project, store); } else { persist(true); if (project.pageCount > 1) SeriesExport.choose(this, project, store); else ExportDialog.show(this, drawingView.exportBitmap(), project); } });
 

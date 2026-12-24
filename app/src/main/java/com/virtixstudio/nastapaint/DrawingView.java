@@ -627,7 +627,8 @@ public class DrawingView extends View {
             });
             pendingLog.add("{\"t\":" + System.currentTimeMillis() + ",\"p\":" + logPage
                     + ",\"a\":\"snap\",\"layer\":\"" + layerId + "\",\"f\":\""
-                    + f.getAbsolutePath() + "\"}");
+                    + f.getAbsolutePath() + "\""
+                    + (l.name != null && l.name.startsWith("Image ") ? ",\"img\":1" : "") + "}");
         } catch (Throwable ignored) {
             // mémoire insuffisante : on saute cette image
         }

@@ -53,6 +53,7 @@ public class TimelapseActivity extends Activity {
         float width = 6f;
         float[] pts = new float[0];
         String file = "";
+        boolean img;
     }
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -196,6 +197,10 @@ public class TimelapseActivity extends Activity {
         final File log = new File(store.projectDir(p), "timelapse.log");
         io.execute(() -> {
             final List<Ev> events = parse(log, page);
+            if (getIntent().getBooleanExtra("tuto", false)) {
+                java.util.Iterator<Ev> it = events.iterator();
+                while (it.hasNext()) { Ev x = it.next(); if (x.kind == KIND_SNAP && x.img) { it.remove(); } }
+            }
             runOnUiThread(() -> {
                 if (isFinishing()) {
                     return;
@@ -266,6 +271,7 @@ public class TimelapseActivity extends Activity {
                         e.kind = KIND_SNAP;
                         e.layer = o.optString("layer", "");
                         e.file = o.optString("f", "");
+                        e.img = o.optInt("img", 0) == 1;
                     } else if ("clear".equals(a)) {
                         e.kind = KIND_CLEAR;
                     } else {
