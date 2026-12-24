@@ -338,12 +338,17 @@ decorateManga(item, thumb, p, d);
         sub.setGravity(android.view.Gravity.CENTER);
         sub.setPadding(0, 0, 0, (int) (10 * dd));
         box.addView(sub);
-        String[] names = {"Modifier", "Time-lapse", "☰"};
+        int[] order = {1, 2, 0};
+        int[] icons = {R.drawable.ic_art_edit, R.drawable.ic_art_play, R.drawable.ic_art_menu};
         LinearLayout row = new LinearLayout(this);
+        row.setGravity(android.view.Gravity.CENTER);
         for (int i = 0; i < 3; i++) {
-            final int act = i;
-            android.widget.Button bt = new android.widget.Button(this);
-            bt.setText(names[i]);
+            final int act = order[i];
+            ImageButton bt = new ImageButton(this);
+            bt.setImageResource(icons[act]);
+            bt.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            bt.setBackgroundColor(Color.TRANSPARENT);
+            bt.setPadding((int) (8 * dd), (int) (8 * dd), (int) (8 * dd), (int) (8 * dd));
             bt.setOnClickListener(v -> {
                 Project cur = shownList.get(panelIdx);
                 panel.dismiss();
@@ -356,7 +361,7 @@ decorateManga(item, thumb, p, d);
                     showMenu(anc != null ? anc : getWindow().getDecorView(), cur);
                 }
             });
-            row.addView(bt, new LinearLayout.LayoutParams(0, -2, 1f));
+            row.addView(bt, new LinearLayout.LayoutParams(0, (int) (48 * dd), 1f));
         }
         box.addView(row);
         final Runnable show = () -> {
