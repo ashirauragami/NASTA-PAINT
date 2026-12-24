@@ -391,15 +391,15 @@ final class MannequinTool {
 
         // Bassin (volume carre) puis taille qui se tord
         L.add(ell(add(root, mv(T1, 0, .12f, 0)),
-                mv(T1, .58f, 0, 0), mv(T1, 0, .40f, 0), mv(T1, 0, 0, .36f), 0));
+                mv(T1, q.length > 30 ? .63f : .58f, 0, 0), mv(T1, 0, .40f, 0), mv(T1, 0, 0, .36f), 0));
         L.add(cap(add(root, mv(T1, 0, .38f, 0)), add(waist, mv(T2, 0, -.06f, 0)),
-                .44f, .45f, 0));
+                q.length > 30 ? .32f : .44f, q.length > 30 ? .31f : .45f, 0));
         // Dorsaux (torse en V)
         if (ck == 0f) {
             float[] haut = add(waist, mv(T2, 0, .86f, 0));
             for (int s = -1; s <= 1; s += 2) {
                 L.add(cap(add(haut, mv(T2, s * .50f, .08f, -.06f)),
-                        add(waist, mv(T2, s * .24f, .10f, -.04f)), .30f, .18f, 0));
+                        add(waist, mv(T2, s * .24f, .10f, -.04f)), q.length > 30 ? .12f : .30f, .18f, 0));
             }
         }
         // Fessiers
@@ -409,16 +409,16 @@ final class MannequinTool {
         }
         // Cage thoracique en oeuf : etroite en bas, large aux epaules
         L.add(ell(add(waist, mv(T2, 0, .28f, 0)),
-                mv(T2, .55f, 0, 0), mv(T2, 0, .40f, 0), mv(T2, 0, 0, .41f), 0));
+                mv(T2, q.length > 30 ? .44f : .55f, 0, 0), mv(T2, 0, .40f, 0), mv(T2, 0, 0, .41f), 0));
         L.add(ell(add(waist, mv(T2, 0, .86f, 0)),
-                mv(T2, .70f, 0, 0), mv(T2, 0, .42f, 0), mv(T2, 0, 0, .44f), 0));
+                mv(T2, q.length > 30 ? .55f : .70f, 0, 0), mv(T2, 0, .42f, 0), mv(T2, 0, 0, .44f), 0));
 
         if (ck == 0f) {
             float[] chest = add(waist, mv(T2, 0, .86f, 0));
             float[] belly = add(root, mv(T1, 0, .70f, 0));
             for (int s = -1; s <= 1; s += 2) {
                 // pectoraux, clavicules, obliques, omoplates
-                trait(L, 0, chest, T2, chest, s * .03f, .26f, .46f, s * .03f, -.14f, .48f,
+                if (q.length <= 30) trait(L, 0, chest, T2, chest, s * .03f, .26f, .46f, s * .03f, -.14f, .48f,
                         s * .16f, -.23f, .49f, s * .36f, -.21f, .44f, s * .54f, -.08f, .34f,
                         s * .64f, .12f, .24f);
                 trait(L, 0, S, T2, chest, s * .07f, -.10f, .36f, s * .32f, -.07f, .38f,
@@ -460,7 +460,7 @@ final class MannequinTool {
 
         for (int s = 1; s >= -1; s -= 2) {
             int b = s > 0 ? 9 : 13;
-            float[] sh = add(S, mv(T2, s * .88f, -.10f, 0));
+            float[] sh = add(S, mv(T2, s * (q.length > 30 ? .72f : .88f), -.10f, 0));
             float[] Mu = mul(T2, mul(rz(s * q[b + 1] * DEG),
                     mul(rx(-q[b] * DEG), ry(q[b + 2] * DEG))));
             float[] el = add(sh, mv(Mu, 0, -1.45f * lm, 0));
@@ -529,11 +529,12 @@ final class MannequinTool {
             L.add(cap(tb, tm, .042f, .036f, 2));
             L.add(cap(tm, add(tm, sc(add(td, sc(fwd, .35f)), .09f)), .036f, .030f, 2));
             seg(L, pouce, bras + 7);
+            if (s > 0 && q.length > 31 && q[31] > 0) { int e = L.size(); float[] m = add(wr, sc(down, .4f)); L.add(cap(add(m, sc(fwd, -.5f)), add(m, sc(fwd, 2.6f)), .05f, .015f, 2)); seg(L, e, 90); }
         }
 
         for (int s = 1; s >= -1; s -= 2) {
             int b = s > 0 ? 17 : 22;
-            float[] hip = add(root, mv(P, s * .42f, -.15f, 0));
+            float[] hip = add(root, mv(P, s * (q.length > 30 ? .45f : .42f), -.15f, 0));
             float[] Mt = mul(P, mul(rx(-q[b] * DEG),
                     mul(rz(s * q[b + 1] * DEG), ry(q[b + 2] * DEG))));
             float[] kn = add(hip, mv(Mt, 0, -2.05f * lm, 0));
@@ -595,10 +596,67 @@ final class MannequinTool {
                     sc(fd, .10f), sc(upv, .085f), sc(side, .10f), 1));
             seg(L, debut, jambe + 2);
         }
+        if (q.length > 30) femme(L, q, waist, T2);
         return L;
     }
 
-    // ---------------- Rendu ----------------
+    // ---------------- Mannequins femme : 20 poses x 5 poitrines = 100 ----------------
+    private static final String[] FEMMES = {
+        "Naturelle|pr=-6 sb=5 la=4 ma=12 mf=10 mk=16 aa=14 ae=12 ba=20 be=18",
+        "Sabre à l'épaule|arme pr=5 sb=-4 la=14 ma=14 af=20 aa=45 ae=140 ba=14 be=12",
+        "Sabre baissé|arme pr=-6 sb=5 la=12 ma=16 aa=25 ae=15 ba=45 be=10 hy=15",
+        "Défilé|pr=8 sb=-7 lf=18 la=-6 lk=8 mf=-8 mk=12 ma=-4 ba=35 be=30 aa=95 at=80 ae=130",
+        "Bâton en diagonale|arme py=-15 pr=8 aa=130 ae=15 af=20 ba=30 be=20 lf=80 lk=105 ma=2",
+        "Main tendue|af=100 aa=10 ae=10 ba=50 be=30 st=-25 lf=25 lk=20 mf=-20 mk=25 hp=10",
+        "Frappe sautée|arme up=1.2 st=40 py=30 af=100 ae=120 bf=110 be=100 lf=95 lk=130 mf=-15 mk=70",
+        "Saut ramassé|up=1.4 lf=80 la=25 lk=130 mf=30 mk=130 aa=140 ae=70 ba=70 be=30 sl=8 hy=15",
+        "Garde au sabre|arme py=-30 af=60 ae=60 bf=55 be=80 lf=30 lk=35 mf=-25 mk=20 la=12 ma=14",
+        "Sabre levé|arme af=160 ae=40 bf=155 be=55 sl=-8 lf=25 lk=20 mf=-20 mk=15 la=8 ma=8",
+        "Estocade|arme sl=20 af=90 ae=5 bf=-40 be=20 lf=75 lk=85 mf=-45 mk=10 hp=-15",
+        "Parade basse|arme py=40 sl=25 af=45 ae=50 ba=60 be=40 lf=70 lk=95 mf=-20 mk=40 la=20 ma=25",
+        "Élan de côté|arme st=55 sl=10 af=60 aa=60 ae=60 bf=70 ae=50 lf=35 lk=45 mf=-30 mk=25",
+        "Coup de pied aérien|up=1 pr=40 sb=20 lf=20 la=85 ma=10 mf=60 mk=130 aa=120 ba=80 ae=30 be=50",
+        "Bond offensif|arme up=0.6 sl=35 hp=-30 lf=85 lk=110 mf=-60 mk=35 af=-50 aa=60 bf=90 be=10",
+        "Accroupie de combat|sl=30 hp=-25 lf=100 lk=130 la=30 mf=20 mk=110 ma=45 af=50 ae=40 ba=70 be=20",
+        "Parade main levée|py=25 af=80 aa=30 ae=110 ba=65 be=20 lf=45 lk=70 la=20 mf=-10 mk=50 ma=25",
+        "Lunettes|pr=7 sb=-6 lf=12 mk=10 la=-3 ma=6 aa=80 at=85 ae=135 ba=18 be=10 ht=8",
+        "Dos tourné|py=160 st=30 hy=-55 pr=6 la=6 ma=10 mk=14 aa=20 ae=30 ba=12",
+        "Assise au sol|gm=0 lf=95 lk=120 mf=70 mk=20 la=15 ma=10 af=-30 aa=25 bf=40 be=60 sl=-10"
+    };
+    static {
+        String[] tailles = {"XS", "S", "M", "L", "XL"};
+        for (String row : FEMMES) {
+            int bar = row.indexOf('|');
+            String data = row.substring(bar + 1);
+            for (int t = 0; t < 5; t++) {
+                float[] q = java.util.Arrays.copyOf(parse(data), 32);
+                q[30] = t + 1;
+                q[31] = data.startsWith("arme") ? 1 : 0;
+                POSES.add(q);
+                NAMES.add("Femme · " + row.substring(0, bar) + " · poitrine " + tailles[t]);
+            }
+        }
+    }
+
+    private static void femme(List<Prim> L, float[] q, float[] waist, float[] T2) {
+        for (Prim p : L) {
+            if (p.grp == 2 && p.seg != 90) {
+                p.r0 *= .82f;
+                p.r1 *= .82f;
+                if (p.ax != null) {
+                    for (int i = 0; i < 9; i++) p.ax[i] *= .84f;
+                }
+            }
+        }
+        float r = .17f + .045f * (q[30] - 1);
+        for (int s = -1; s <= 1; s += 2) {
+            int debut = L.size();
+            float[] c = add(waist, mv(T2, s * Math.max(.23f, r * .95f), .76f - r * .3f, .30f + r * .4f));
+            L.add(ell(c, mv(T2, r, 0, 0), mv(T2, 0, r * .95f, 0), mv(T2, 0, 0, r * .9f), 0));
+            seg(L, debut, s > 0 ? 5 : 6);
+        }
+    }
+
 
     private static void capShape(Canvas cv, Paint p, float x0, float y0,
                                  float x1, float y1, float r0, float r1) {
