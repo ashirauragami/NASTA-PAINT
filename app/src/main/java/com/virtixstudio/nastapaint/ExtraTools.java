@@ -783,7 +783,7 @@ if (liveShader != null && dv.importViewMatrix() != null) { liveShader.setLocalMa
                 int[] px = new int[w * h];
                 DrawingLayer ancien = dv.calqueTrame();
                 if (ancien != null) {
-                    ancien.bitmap.getPixels(px, 0, w, 0, 0, w, h);
+                    // chaque trame = son propre calque
                 }
                 int cell = Math.max(6, Math.min(w, h) / 120);
                 for (int y = minY; y <= maxY; y++) {
@@ -801,7 +801,7 @@ if (liveShader != null && dv.importViewMatrix() != null) { liveShader.setLocalMa
                     liveClear();
                     try {
                         DrawingLayer cible = dv.calqueTrame();
-                        ok = cible != null ? dv.replaceLayerContent(cible, done) : dv.addImageLayer("Trame", done);
+                        ok = dv.addImageLayer("Trame", done);
                     } catch (Throwable t) {
                         ok = false;
                     }
@@ -1016,6 +1016,7 @@ if (liveShader != null && dv.importViewMatrix() != null) { liveShader.setLocalMa
         }
     }
 
+    static int toneCount() { return TRAMES.length; } static String toneName(int i) { return TRAMES[i]; } static boolean toneUsable(int i) { return T_TYPE[i] < 1000; } static boolean toneAt(int i, int x, int y, int cell) { return toneOn(T_TYPE[i], T_PCT[i], x, y, cell); }
     private static volatile boolean trameBusy;
 
     private static void fillTrame(final Activity a, final DrawingView dv, final int which,
@@ -1068,7 +1069,7 @@ if (liveShader != null && dv.importViewMatrix() != null) { liveShader.setLocalMa
                 }
                 DrawingLayer ancien = dv.calqueTrame();
                 if (ancien != null) {
-                    ancien.bitmap.getPixels(px, 0, w, 0, 0, w, h);
+                    // chaque trame = son propre calque
                 } else {
                     java.util.Arrays.fill(px, 0);
                 }
@@ -1086,7 +1087,7 @@ if (liveShader != null && dv.importViewMatrix() != null) { liveShader.setLocalMa
                     boolean ok = false;
                     try {
                         DrawingLayer cible = dv.calqueTrame();
-                        ok = cible != null ? dv.replaceLayerContent(cible, done) : dv.addImageLayer("Trame", done);
+                        ok = dv.addImageLayer("Trame", done);
                     } catch (Throwable t) {
                         ok = false;
                     }

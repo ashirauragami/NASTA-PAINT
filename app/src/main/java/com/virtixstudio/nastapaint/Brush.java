@@ -26,6 +26,7 @@ public class Brush {
     public boolean randomAngle = false, followStroke = false;
     public boolean pixel = false;
     public int pixelCell = 0; // > 0 : pixel fixe, sinon suit l épaisseur
+    public int tone = -1; // >= 0 : trame (indice ExtraTools), peinte avec un masque motif
     public float taperIn = 0f, taperOut = 0f, tipMin = 0.15f; // pointes (en multiples de la taille)
 
     public Brush(String name, int shape) {

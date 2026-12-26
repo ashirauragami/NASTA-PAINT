@@ -1663,7 +1663,8 @@ storePair(event, skipIndex);
         strokePaint.setMaskFilter(mask);
     }
 
-    private void drawBrushStroke(Canvas canvas, Stroke stroke) {
+    private volatile Bitmap toneMask; private volatile int toneMaskIdx = -1, toneBuilding = -1; private Bitmap toneMaskFor(final int idx) { Bitmap m = toneMask; if (m != null && toneMaskIdx == idx && m.getWidth() == pageW && m.getHeight() == pageH) { return m; } final int w = pageW, h = pageH; if (w <= 0 || h <= 0 || toneBuilding == idx) { return null; } toneBuilding = idx; new Thread(() -> { try { int cell = Math.max(6, Math.min(w, h) / 120); Bitmap nm = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8); java.nio.ByteBuffer bb = java.nio.ByteBuffer.allocate(nm.getByteCount()); int stride = nm.getRowBytes(); for (int y = 0; y < h; y++) { for (int x = 0; x < w; x++) { if (ExtraTools.toneAt(idx, x, y, cell)) { bb.put(y * stride + x, (byte) 255); } } } bb.rewind(); nm.copyPixelsFromBuffer(bb); toneMask = nm; toneMaskIdx = idx; } catch (Throwable t) { } toneBuilding = -1; postInvalidate(); }).start(); return null; } private void drawBrushStroke(Canvas canvas, Stroke stroke) { java.util.List<Brush> all = BrushLibrary.all(); Brush tb = stroke.brush >= 0 && stroke.brush < all.size() ? all.get(stroke.brush) : null; if (tb != null && tb.tone >= 0) { Bitmap m = toneMaskFor(tb.tone); if (m != null) { strokePaint.setShader(new android.graphics.BitmapShader(m, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)); } try { drawBrushStroke0(canvas, stroke); } finally { strokePaint.setShader(null); } return; } drawBrushStroke0(canvas, stroke); }
+    private void drawBrushStroke0(Canvas canvas, Stroke stroke) {
         java.util.List<Brush> all = BrushLibrary.all();
         if (stroke.brush < 0 || stroke.brush >= all.size()) {
             return;

@@ -160,6 +160,7 @@ public class BrushLibrary {
             Brush pxf = new Brush("Pixel · " + c + " px", Brush.SQUARE);
             pxf.pixel = true; pxf.pixelCell = c; l.add(pxf);
         }
+        for (int ti = 0; ti < ExtraTools.toneCount(); ti++) { if (!ExtraTools.toneUsable(ti)) { continue; } Brush tb = pen("Trame · " + ExtraTools.toneName(ti), 1f, 0.06f, 0f, 0f, 1f); tb.hardness = 1f; tb.tone = ti; l.add(tb); }
         cache = l;
         return l;
     }

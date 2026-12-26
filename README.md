@@ -316,3 +316,5 @@ Correction de SplashActivity : taille du texte et padding des pastilles reglés 
 ## Viewer 3D : mondes et import ZIP
 
 Boutons Mondes (planete, ville, village generes par code dans assets/viewer/mondes.js, 0 Mo de telechargement) et Importer (ImportModelActivity accepte les ZIP, extraction securisee dans filesDir/models/<zip>). ModelHub.list() liste maintenant tous les modeles des sous-dossiers.
+- 2026-12-26 : trames : chaque trame posée crée son propre calque Trame (undo n'en retire qu'une, la gomme agit sur la trame choisie)
+- 2026-12-26 : trames : pinceaux « Trame · … » en fin de liste (trait sur le calque actif, masque motif ancré à la page, undo par trait, gomme locale)
