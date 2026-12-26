@@ -322,3 +322,5 @@ Boutons Mondes (planete, ville, village generes par code dans assets/viewer/mond
 - Taille du pinceau : de 0,1 a 10 px par pas de 0,1 puis de 11 a 80 px par pas de 1 ; fleche retour retiree de la barre du bas.
 
 - 3D unifiee : suppression des formes en blocs (Formes 3D, Boites 3D, Animation 3D en blocs, Studio 3D, .obj). Une seule entree 3D (panneau lateral) vers le viewer realiste ModelHub (GLB).
+
+- Panneau lateral : icones plus petites, sans carreaux, avec petit texte dessous ; icones propres pour 3D et Papier.

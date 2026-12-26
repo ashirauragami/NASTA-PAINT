@@ -1723,9 +1723,9 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_filter, "Filtres", () ->
                 ExtraTools.showFilters(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
-        sidePanel.addItem(R.drawable.ic_p_transform, "3D", () -> new ModelHub(this).show());
+        sidePanel.addItem(R.drawable.ic_p_3d, "3D", () -> new ModelHub(this).show());
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
-        sidePanel.addItem(R.drawable.ic_p_cases, "Papier", () -> drawingView.togglePaper());
+        sidePanel.addItem(R.drawable.ic_p_papier, "Papier", () -> drawingView.togglePaper());
         sidePanel.addItem(R.drawable.ic_art_play, "Tutoriel", () -> { persist(true); android.content.Intent ti = new android.content.Intent(this, TimelapseActivity.class); ti.putExtra(TimelapseActivity.EXTRA_KEY, project.key()); ti.putExtra(TimelapseActivity.EXTRA_PAGE, currentPage); ti.putExtra("tuto", true); startActivity(ti); });
         sidePanel.addItem(R.drawable.ic_p_retour, "Quitter l'atelier", () -> quitWorkspace());
         sidePanel.addItem(R.drawable.ic_p_save, Project.TYPE_ANIMATION.equals(project.type) ? "Exporter l'animation" : "Enregistrer sur le téléphone", () -> { if (Project.TYPE_ANIMATION.equals(project.type)) { persist(true); AnimationExporter.choose(this, project, store); } else { persist(true); if (project.pageCount > 1) SeriesExport.choose(this, project, store); else ExportDialog.show(this, drawingView.exportBitmap(), project); } });

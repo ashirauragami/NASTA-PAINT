@@ -87,27 +87,47 @@ public class SidePanel {
         return (int) (v * density + 0.5f);
     }
 
+    private static String court(String d) {
+        switch (d) {
+            case "Crayon physique": return "Crayon";
+            case "Dessin automatique": return "Auto";
+            case "Trames et effets": return "Trames";
+            case "Enregistrer sur le téléphone": return "Enregistrer";
+            case "Exporter l'animation": return "Exporter";
+            case "Quitter l'atelier": return "Quitter";
+            default: return d;
+        }
+    }
+
     public void addItem(int iconRes, String description, final Action action) {
+        LinearLayout cell = new LinearLayout(activity);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        cell.setPadding(0, dp(6), 0, dp(4));
         ImageView b = new ImageView(activity);
         b.setImageResource(iconRes);
         b.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        b.setPadding(dp(12), dp(12), dp(12), dp(12));
         b.setContentDescription(description);
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.RECTANGLE);
-        g.setColor(0xFF000000);
-        g.setStroke(dp(2), 0xFFF5F5F5);
-        g.setCornerRadius(dp(14));
-        b.setBackground(g);
-        b.setOnClickListener(v -> {
+        cell.addView(b, new LinearLayout.LayoutParams(dp(26), dp(26)));
+        android.widget.TextView t = new android.widget.TextView(activity);
+        t.setText(court(description));
+        t.setTextColor(0xFFB8BCC2);
+        t.setTextSize(9f);
+        t.setGravity(Gravity.CENTER);
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(dp(58), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        tp.topMargin = dp(3);
+        cell.addView(t, tp);
+        cell.setOnClickListener(v -> {
             close();
             action.run();
         });
         android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams();
-        lp.width = dp(52);
-        lp.height = dp(52);
-        lp.setMargins(dp(4), dp(4), dp(4), dp(4));
-        grid.addView(b, lp);
+        lp.width = dp(58);
+        lp.height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+        lp.setMargins(dp(1), dp(1), dp(1), dp(1));
+        grid.addView(cell, lp);
     }
 
     public void open() {
