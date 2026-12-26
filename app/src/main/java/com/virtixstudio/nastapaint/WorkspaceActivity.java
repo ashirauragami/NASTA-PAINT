@@ -1722,8 +1722,9 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addItem(R.drawable.ic_p_trame, "Trames et effets", () -> showEffects());
         sidePanel.addItem(R.drawable.ic_p_filter, "Filtres", () ->
                 ExtraTools.showFilters(this, drawingView));
-        sidePanel.addItem(R.drawable.ic_p_pose, "Mannequin", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
-        sidePanel.addItem(R.drawable.ic_p_3d, "3D", () -> new ModelHub(this).show());
+        sidePanel.addItem(R.drawable.ic_p_mannequin, "Mannequin 3D", () -> new ModelHub(this, this::ajouter3D).show("#mannequin"));
+        sidePanel.addItem(R.drawable.ic_p_pose, "Poses 2D", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
+        sidePanel.addItem(R.drawable.ic_p_3d, "3D", () -> new ModelHub(this, this::ajouter3D).show());
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
         sidePanel.addItem(R.drawable.ic_p_papier, "Papier", () -> drawingView.togglePaper());
         sidePanel.addItem(R.drawable.ic_art_play, "Tutoriel", () -> { persist(true); android.content.Intent ti = new android.content.Intent(this, TimelapseActivity.class); ti.putExtra(TimelapseActivity.EXTRA_KEY, project.key()); ti.putExtra(TimelapseActivity.EXTRA_PAGE, currentPage); ti.putExtra("tuto", true); startActivity(ti); });
@@ -1903,6 +1904,12 @@ public class WorkspaceActivity extends Activity {
             bar.addView(sizeDot, bar.indexOfChild(findViewById(R.id.btnColor)), lp);
         }
         sizeDot.setText(fmtSize(px).replace(" px", ""));
+    }
+
+    private void ajouter3D(android.graphics.Bitmap bmp) {
+        if (drawingView == null || !drawingView.addFittedLayer("3D", bmp)) {
+            android.widget.Toast.makeText(this, "Calque 3D non ajouté", android.widget.Toast.LENGTH_SHORT).show();
+        }
     }
 
     private TextView backArrow;

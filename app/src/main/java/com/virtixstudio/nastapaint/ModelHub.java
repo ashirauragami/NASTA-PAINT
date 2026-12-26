@@ -21,7 +21,14 @@ public class ModelHub {
     private final Activity act;
     private final File dir;
 
+    private final java.util.function.Consumer<android.graphics.Bitmap> cb;
+
     public ModelHub(Activity act) {
+        this(act, null);
+    }
+
+    public ModelHub(Activity act, java.util.function.Consumer<android.graphics.Bitmap> cb) {
+        this.cb = cb;
         this.act = act;
         dir = new File(act.getFilesDir(), "models");
         dir.mkdirs();
@@ -29,6 +36,10 @@ public class ModelHub {
     }
 
     public void show() {
+        show("");
+    }
+
+    public void show(final String hash) {
         final Dialog dlg = new Dialog(act, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         final WebView wv = new WebView(act);
         WebSettings st = wv.getSettings();
@@ -58,6 +69,18 @@ public class ModelHub {
             }
 
             @JavascriptInterface
+            public void envoyer(String data) {
+                try {
+                    byte[] b = android.util.Base64.decode(data.substring(data.indexOf(',') + 1), android.util.Base64.DEFAULT);
+                    final android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length);
+                    act.runOnUiThread(() -> {
+                        if (cb != null && bmp != null) { cb.accept(bmp); }
+                        dlg.dismiss();
+                    });
+                } catch (Exception e) { }
+            }
+
+            @JavascriptInterface
             public void close() {
                 act.runOnUiThread(dlg::dismiss);
             }
@@ -65,7 +88,7 @@ public class ModelHub {
         dlg.setContentView(wv);
         dlg.setOnDismissListener(d -> wv.destroy());
         dlg.show();
-        wv.loadUrl("https://nasta.local/viewer/index.html");
+        wv.loadUrl("https://nasta.local/viewer/index.html" + hash);
     }
 
     private String list() {

@@ -12,7 +12,7 @@ button:active,button.on{background:#2d2d2d}
 #c{position:absolute;top:82px;left:0;width:100%;height:calc(100% - 82px);touch-action:none}
 #info{position:absolute;left:12px;bottom:10px;color:#999;z-index:2;pointer-events:none}
 </style></head><body>
-<div id="bar"><b>Modèles 3D</b><button id="bw">Filaire</button><button id="bf">Fond</button><button id="bm">Mondes</button><button id="bi">Importer</button><button id="bd">Télécharger</button><button id="bx">Fermer</button></div>
+<div id="bar"><b>Modèles 3D</b><button id="bw">Filaire</button><button id="bf">Fond</button><button id="bm">Mondes</button><button id="bi">Importer</button><button id="bq">Mannequin</button><button id="bd">Télécharger</button><button id="bx">Fermer</button></div>
 <div id="liste"></div><canvas id="c"></canvas><div id="info"></div>
 <script src="lib/three.min.js"></script>
 <script src="lib/fflate.min.js"></script>
@@ -23,13 +23,14 @@ button:active,button.on{background:#2d2d2d}
 <script src="lib/STLLoader.js"></script>
 <script src="lib/PLYLoader.js"></script>
 <script src="mondes.js"></script>
+<script src="mannequin.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 var c=$('c'),renderer,scene,camera,grid,root=null,wire=false,dark=true;
 var rx=0.4,ry=0.6,dist=3,size=1,target=new THREE.Vector3();
 function info(t){$('info').textContent=t}
 function init(){
- renderer=new THREE.WebGLRenderer({canvas:c,antialias:true});
+ renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
  scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1a1a);
  camera=new THREE.PerspectiveCamera(45,1,0.01,1000);
@@ -70,7 +71,7 @@ function charge(m,btn){
  document.querySelectorAll('#liste button').forEach(function(x){x.classList.remove('on')});
  if(btn)btn.classList.add('on');
  info('Chargement…');
- var ok=function(o){if(root)scene.remove(root);root=o;scene.add(o);grid.visible=true;if(window.stars)stars.visible=false;spin=null;scene.background=new THREE.Color(dark?0x1a1a1a:0xe6e6e6);prepare(o);fit();info(m.name)};
+ var ok=function(o){if(window.mqHide)mqHide();if(root)scene.remove(root);root=o;scene.add(o);grid.visible=true;if(window.stars)stars.visible=false;spin=null;scene.background=new THREE.Color(dark?0x1a1a1a:0xe6e6e6);prepare(o);fit();info(m.name)};
  var ko=function(){info('Erreur : '+m.name)};
  try{
   if(e=='glb'||e=='gltf')new THREE.GLTFLoader().load(m.path,function(g){ok(g.scene)},undefined,ko);
@@ -87,7 +88,7 @@ function refresh(){
  var d=$('liste');d.innerHTML='';
  if(!l.length){info('Aucun modèle : appuie sur Télécharger');return}
  l.forEach(function(m){var b=document.createElement('button');b.textContent=m.name;b.onclick=function(){charge(m,b)};d.appendChild(b)});
- if(!root)d.firstChild.click();
+ if(!root&&location.hash!='#mannequin')d.firstChild.click();
 }
 $('bw').onclick=function(){wire=!wire;this.classList.toggle('on',wire);if(root)prepare(root)};
 $('bf').onclick=function(){dark=!dark;scene.background=new THREE.Color(dark?0x1a1a1a:0xe6e6e6)};

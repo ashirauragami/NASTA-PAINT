@@ -324,3 +324,5 @@ Boutons Mondes (planete, ville, village generes par code dans assets/viewer/mond
 - 3D unifiee : suppression des formes en blocs (Formes 3D, Boites 3D, Animation 3D en blocs, Studio 3D, .obj). Une seule entree 3D (panneau lateral) vers le viewer realiste ModelHub (GLB).
 
 - Panneau lateral : icones plus petites, sans carreaux, avec petit texte dessous ; icones propres pour 3D et Papier.
+
+- Mannequin 3D realiste (viewer, mannequin.js) : homme, femme, enfant ; 15 poses, articulations reglables (toucher le corps ou liste + curseurs X/Y/Z), miroir, mur auto, siege, ombre ; bouton Inserer = calque transparent dans le dessin. Anciens modeles 2D renommes Poses 2D.
