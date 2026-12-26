@@ -320,3 +320,5 @@ Boutons Mondes (planete, ville, village generes par code dans assets/viewer/mond
 - 2026-12-26 : trames : pinceaux « Trame · … » en fin de liste (trait sur le calque actif, masque motif ancré à la page, undo par trait, gomme locale)
 
 - Taille du pinceau : de 0,1 a 10 px par pas de 0,1 puis de 11 a 80 px par pas de 1 ; fleche retour retiree de la barre du bas.
+
+- 3D unifiee : suppression des formes en blocs (Formes 3D, Boites 3D, Animation 3D en blocs, Studio 3D, .obj). Une seule entree 3D (panneau lateral) vers le viewer realiste ModelHub (GLB).
