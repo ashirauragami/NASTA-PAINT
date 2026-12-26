@@ -234,7 +234,7 @@ public class ProjectStore {
     public List<Project> list() {
         List<Project> out = new ArrayList<>();
         synchronized (LOCK) {
-            String[] types = {"manga", "illustration", "animation"};
+            String[] types = {"manga", "illustration", "animation", "studio3d", "anim3d"};
             for (String t : types) {
                 File[] dirs = new File(root, t).listFiles();
                 if (dirs == null) {

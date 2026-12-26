@@ -404,6 +404,7 @@ decorateManga(item, thumb, p, d);
     }
 
     private void openProject(Project p) {
+        if (Project.TYPE_3D.equals(p.type) || Project.TYPE_ANIM3D.equals(p.type)) { Studio3DActivity.open(MainActivity.this, p.key()); return; }
 selectedKey = p.key();
         Intent i = new Intent(MainActivity.this, WorkspaceActivity.class);
         i.putExtra(WorkspaceActivity.EXTRA_KEY, p.key());
@@ -415,6 +416,7 @@ selectedKey = p.key();
     // ------------------------------------------------------------------
 
     private void playOrTimelapse(Project p) {
+        if (Project.TYPE_3D.equals(p.type) || Project.TYPE_ANIM3D.equals(p.type)) { Studio3DActivity.open(MainActivity.this, p.key()); return; }
         if (Project.TYPE_ANIMATION.equals(p.type)) {
             Intent i = new Intent(MainActivity.this, WorkspaceActivity.class);
             i.putExtra(WorkspaceActivity.EXTRA_KEY, p.key());

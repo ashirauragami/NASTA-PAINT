@@ -64,6 +64,7 @@
             android:name=".AnimSetupActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <activity android:name=".Studio3DActivity" android:exported="false" android:configChanges="orientation|screenSize" />
         <activity android:name=".ImportModelActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 

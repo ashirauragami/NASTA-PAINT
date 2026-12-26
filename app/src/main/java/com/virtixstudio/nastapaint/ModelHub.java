@@ -22,6 +22,8 @@ public class ModelHub {
     private final File dir;
 
     private final java.util.function.Consumer<android.graphics.Bitmap> cb;
+    private Runnable onClose;
+    public ModelHub onClose(Runnable r) { this.onClose = r; return this; }
 
     public ModelHub(Activity act) {
         this(act, null);
@@ -86,6 +88,7 @@ public class ModelHub {
             }
         }, "NASTA");
         dlg.setContentView(wv);
+        if (onClose != null) dlg.setOnDismissListener(d -> onClose.run());
         dlg.setOnDismissListener(d -> wv.destroy());
         dlg.show();
         wv.loadUrl("https://nasta.local/viewer/index.html" + hash);

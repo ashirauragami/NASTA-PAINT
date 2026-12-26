@@ -6,6 +6,8 @@ public class Project {
     public static final String TYPE_MANGA_ONESHOT = "manga_oneshot";
     public static final String TYPE_ILLUSTRATION = "illustration";
     public static final String TYPE_ANIMATION = "animation";
+    public static final String TYPE_3D = "studio3d";
+    public static final String TYPE_ANIM3D = "anim3d";
 
     /** Nom du dossier du projet (dérivé du titre). */
     public String folder = "";
@@ -56,6 +58,8 @@ public class Project {
         if (TYPE_ANIMATION.equals(type)) {
             return "animation";
         }
+        if (TYPE_3D.equals(type)) return "studio3d";
+        if (TYPE_ANIM3D.equals(type)) return "anim3d";
         return "illustration";
     }
 

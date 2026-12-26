@@ -54,6 +54,8 @@ public class NewCanvasActivity extends Activity {
         PsdImporter.addRow(this, list, Ui.TEXT);
         link("Manga", MangaModeActivity.class);
         linkAnim();
+        link3d("Modèle 3D  ›", Project.TYPE_3D, "Studio 3D");
+        link3d("Animation 3D  ›", Project.TYPE_ANIM3D, "Animation 3D");
         head("Illustration");
         custom();
         screen("HD (qualité)", 1440, 3200);
@@ -295,6 +297,22 @@ public class NewCanvasActivity extends Activity {
         startActivity(home);
         startActivity(ws);
         finish();
+    }
+
+    private void link3d(String label, String type, String base) {
+        TextView t = tv(label, 16, Ui.TEXT);
+        t.setPadding(0, p(12), 0, p(12));
+        t.setOnClickListener(v -> {
+            ProjectStore store = new ProjectStore(this);
+            String title = base; int k = 2;
+            while (store.nameExists(type, title)) title = base + " " + k++;
+            try {
+                Project pr = store.create(type, title, 1, 1280, 720, "3D");
+                Studio3DActivity.open(this, pr.key());
+                finish();
+            } catch (IOException e) { Toast.makeText(this, "Création impossible", Toast.LENGTH_LONG).show(); }
+        });
+        list.addView(t);
     }
 
     private void linkAnim() {
