@@ -1037,7 +1037,6 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     protected void onResume() {
-        addBackArrow();
         updateLayerCount();
         super.onResume();
         if (Model3DActivity.pourCalque != null && drawingView != null) {
@@ -1535,10 +1534,10 @@ public class WorkspaceActivity extends Activity {
         if (seekSize == null || seekOpacity == null || drawingView == null) {
             return;
         }
-        int px = Math.round(drawingView.getToolSize());
+        float px = drawingView.getToolSize();
         int pct = Math.max(1, Math.round(drawingView.getToolOpacity() * 100f / 255f));
-        seekSize.setProgress(Math.max(0, px - 1));
-        textSize.setText(getString(R.string.size_value, px));
+        seekSize.setProgress(sizeToProg(px));
+        textSize.setText(fmtSize(px));
         updateSizeBtn(px);
         seekOpacity.setProgress(pct);
         textOpacity.setText(pct + " %");
@@ -1573,9 +1572,9 @@ public class WorkspaceActivity extends Activity {
                 if (!fromUser) {
                     return;
                 }
-                int px = progress + 1;
+                float px = progToSize(progress);
                 drawingView.setSize(px);
-                textSize.setText(getString(R.string.size_value, px));
+                textSize.setText(fmtSize(px));
         updateSizeBtn(px);
         showStrokePreview();
             }
@@ -1625,10 +1624,10 @@ public class WorkspaceActivity extends Activity {
 
     private void nudge(boolean size, int d) {
         if (size) {
-            int px = Math.max(1, Math.min(80, seekSize.getProgress() + 1 + d));
-            seekSize.setProgress(px - 1);
+            int np = Math.max(0, Math.min(seekSize.getMax(), seekSize.getProgress() + d)); float px = progToSize(np);
+            seekSize.setProgress(np);
             drawingView.setSize(px);
-            textSize.setText(getString(R.string.size_value, px));
+            textSize.setText(fmtSize(px));
         updateSizeBtn(px);
         } else {
             int pct = Math.max(1, Math.min(100, seekOpacity.getProgress() + d));
@@ -1891,7 +1890,11 @@ public class WorkspaceActivity extends Activity {
     }
 
     private TextView sizeDot;
-    private void updateSizeBtn(int px) {
+    private static float progToSize(int p) { return p < 100 ? (p + 1) / 10f : p - 89; }
+    private static int sizeToProg(float s) { return s <= 10f ? Math.max(0, Math.round(s * 10f) - 1) : Math.min(169, Math.round(s) + 89); }
+    private static String fmtSize(float s) { return (s < 10f ? String.format(java.util.Locale.US, "%.1f", s) : String.valueOf(Math.round(s))) + " px"; }
+
+    private void updateSizeBtn(float px) {
         LinearLayout bar = findViewById(R.id.bottomBar);
         if (bar == null) { return; }
         if (sizeDot == null) {
@@ -1909,7 +1912,7 @@ public class WorkspaceActivity extends Activity {
             lp.gravity = android.view.Gravity.CENTER_VERTICAL;
             bar.addView(sizeDot, bar.indexOfChild(findViewById(R.id.btnColor)), lp);
         }
-        sizeDot.setText(String.valueOf(px));
+        sizeDot.setText(fmtSize(px).replace(" px", ""));
     }
 
     private TextView backArrow;
@@ -1945,7 +1948,7 @@ public class WorkspaceActivity extends Activity {
                             c.drawRect(xx * sq, yy * sq, Math.min(w, (xx + 1) * sq), Math.min(h, (yy + 1) * sq), p);
                         }
                     }
-                    float size = Math.min(seekSize.getProgress() + 1, h * 0.7f);
+                    float size = Math.min(progToSize(seekSize.getProgress()), h * 0.7f);
                     int pct = Math.max(1, seekOpacity.getProgress());
                     p.setStyle(android.graphics.Paint.Style.STROKE);
                     p.setStrokeCap(android.graphics.Paint.Cap.ROUND);

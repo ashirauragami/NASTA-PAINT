@@ -785,7 +785,7 @@ public class DrawingView extends View {
     }
 
     public void setSize(float size) {
-        this.size = Math.max(1f, size);
+        this.size = Math.max(0.1f, size);
         if (tool == TOOL_ERASER) {
             eraserSz = this.size;
         } else {
