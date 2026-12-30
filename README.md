@@ -337,3 +337,4 @@ Boutons Mondes (planete, ville, village generes par code dans assets/viewer/mond
 - Pinceaux renommés : Nasta G-Pen, Nasta Maru Pen, Nasta Dry Ink
 - Side panel : raccourcis directs Soleil, Onomatopées, Bulles, Lignes de vitesse (en plus du hub Trames et effets).
 - Palette d'outils : en bas à gauche au-dessus de la barre du bas, bouton 1/2/3 colonnes (mémorisé), style ibisPaint.
+- Synchro Wi-Fi Direct : icône en haut à droite du dessin ; appui = liste des partenaires ou envoi du projet ; le projet reçu remplace le local (copie dans sync_backup).

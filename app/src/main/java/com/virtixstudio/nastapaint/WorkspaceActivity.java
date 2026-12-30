@@ -78,6 +78,7 @@ public class WorkspaceActivity extends Activity {
     private PageStrip pageStrip;
     private LinearLayout colorRow;
     private LinearLayout toolMenu;
+    private SyncManager sync; private ImageButton syncBtn;
     private int toolCols = 2;
     private final ImageButton[] menuButtons = new ImageButton[MENU_IDS.length];
     private TextTool textTool;
@@ -195,6 +196,7 @@ public class WorkspaceActivity extends Activity {
         setupSizeSlider();
         setupFillBar();
         setupSidePanel();
+        setupSync();
         setupColorBtn();
         setupNudge();
 
@@ -1136,6 +1138,7 @@ public class WorkspaceActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (sync != null) { sync.unbind(this); }
         handler.removeCallbacks(autosave);
         io.shutdown();
         super.onDestroy();
