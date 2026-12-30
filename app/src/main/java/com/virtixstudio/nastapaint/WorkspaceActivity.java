@@ -1816,6 +1816,7 @@ public class WorkspaceActivity extends Activity {
         sidePanel.addHeader("Texte et page");
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
         sidePanel.addItem(R.drawable.ic_p_papier, "Papier", () -> drawingView.togglePaper());
+        sidePanel.addItem(R.drawable.ic_art_play, "Lire", () -> { persist(true); android.content.Intent ri = new android.content.Intent(this, ReaderActivity.class); ri.putExtra(ReaderActivity.EXTRA_KEY, project.key()); startActivity(ri); });
         sidePanel.addHeader("Projet");
         sidePanel.addItem(R.drawable.ic_art_play, "Tutoriel", () -> { persist(true); android.content.Intent ti = new android.content.Intent(this, TimelapseActivity.class); ti.putExtra(TimelapseActivity.EXTRA_KEY, project.key()); ti.putExtra(TimelapseActivity.EXTRA_PAGE, currentPage); ti.putExtra("tuto", true); startActivity(ti); });
         sidePanel.addItem(R.drawable.ic_p_retour, "Quitter l'atelier", () -> quitWorkspace());

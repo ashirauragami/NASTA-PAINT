@@ -339,3 +339,4 @@ Boutons Mondes (planete, ville, village generes par code dans assets/viewer/mond
 - Palette d'outils : en bas à gauche au-dessus de la barre du bas, bouton 1/2/3 colonnes (mémorisé), style ibisPaint.
 - Synchro Wi-Fi Direct : icône en haut à droite du dessin ; appui = liste des partenaires ou envoi du projet ; le projet reçu remplace le local (copie dans sync_backup).
 - Accueil : éléments agrandis (~12 %), nouveau rang « Mes histoires » (icône livre) qui ouvre StoryActivity.
+- Lecteur plein écran (ReaderActivity) : page qui tourne en perspective, sens livre/manga, préchargement, écran au taux max ; bouton Lire dans le side panel.
