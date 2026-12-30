@@ -144,6 +144,49 @@ function enter(){
  P.style.display='block';info('');
 }
 window.mqHide=function(){M.on=false;P.style.display='none'};
+window.colPanel=function(){
+ var old=document.getElementById('col3d');if(old)old.remove();
+ if(root==null)return;
+ var seen={},n=0,d=document.createElement('div');d.id='col3d';
+ d.style.cssText='position:fixed;right:8px;top:8px;z-index:9;background:rgba(0,0,0,.75);padding:8px;border-radius:12px;color:#fff;font:11px sans-serif';
+ root.traverse(function(o){
+  if(o.material==null)return;
+  (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
+   if(m.color==null||seen[m.uuid])return;seen[m.uuid]=1;
+   var r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:6px;margin:3px 0';
+   var i=document.createElement('input');i.type='color';i.value='#'+m.color.getHexString();
+   i.oninput=function(){m.color.set(i.value)};
+   var t=document.createElement('span');t.textContent='Couleur '+(++n);
+   r.appendChild(i);r.appendChild(t);d.appendChild(r);
+  });
+ });
+ if(d.children.length>0)document.body.appendChild(d);
+};
+window.mqSnap=snap;
+var tfBox=null,tfBase=null;
+window.tfPanel=function(){
+ if(root==null)return;
+ tfBase={px:root.position.x,py:root.position.y,pz:root.position.z,rx:root.rotation.x,ry:root.rotation.y,rz:root.rotation.z,s:root.scale.x};
+ if(tfBox==null){
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9;background:rgba(0,0,0,.75);padding:8px;border-radius:12px;color:#fff;font:11px sans-serif;width:160px';
+  tfBox={};
+  [['Rot X','#f33','rx',-180,180,0],['Rot Y','#3c3','ry',-180,180,0],['Rot Z','#38f','rz',-180,180,0],['Pos X','#f33','px',-3,3,0],['Pos Y','#3c3','py',-3,3,0],['Pos Z','#38f','pz',-3,3,0],['Zoom','#fff','s',0.2,3,1]].forEach(function(c){
+   var l=document.createElement('div');l.textContent=c[0];l.style.color=c[1];
+   var i=document.createElement('input');i.type='range';i.min=c[3];i.max=c[4];i.step='any';i.value=c[5];i.style.cssText='width:100%;accent-color:'+c[1];
+   i.oninput=function(){
+    if(root==null)return;
+    var v=parseFloat(i.value),k=c[2],a=k.charAt(1);
+    if(k.charAt(0)=='r')root.rotation[a]=tfBase[k]+v*R;
+    else if(k.charAt(0)=='p')root.position[a]=tfBase[k]+v;
+    else root.scale.setScalar(tfBase.s*v);
+   };
+   d.appendChild(l);d.appendChild(i);tfBox[c[2]]=i;
+  });
+  document.body.appendChild(d);
+ }
+ for(var k in tfBox)tfBox[k].value=(k=='s')?1:0;colPanel();
+};
 var dn=null;
 cv.addEventListener('pointerdown',function(e){dn=[e.clientX,e.clientY,Date.now()]});
 cv.addEventListener('pointerup',function(e){

@@ -11,6 +11,7 @@ public class Project {
 
     /** Nom du dossier du projet (dérivé du titre). */
     public String folder = "";
+    public String parent = "";
     public String type = TYPE_ILLUSTRATION;
     public String title = "";
     public int pageCount = 1;

@@ -1709,6 +1709,7 @@ public class WorkspaceActivity extends Activity {
 
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
+        sidePanel.addHeader("Dessin");
         sidePanel.addItem(R.drawable.ic_pencil_nasta, "Crayon physique", () -> showPenDialog());
         sidePanel.addItem(R.drawable.ic_p_transform, "Transformer", () -> importer.transformLayer());
         sidePanel.addItem(R.drawable.ic_p_auto, "Dessin automatique", () -> findViewById(R.id.menuAuto).performClick());
@@ -1720,13 +1721,20 @@ public class WorkspaceActivity extends Activity {
         });
         sidePanel.addItem(R.drawable.ic_p_cases, "Cases", () -> PanelTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_trame, "Trames et effets", () -> showEffects());
+        sidePanel.addItem(R.drawable.ic_p_trame, "Soleil", () -> SunTool.start(this, drawingView));
+        sidePanel.addItem(R.drawable.ic_p_trame, "Onomatopées", () -> OnomaTool.show(this, importer));
+        sidePanel.addItem(R.drawable.ic_p_trame, "Bulles", () -> BubbleTool.show(this, importer));
+        sidePanel.addItem(R.drawable.ic_p_trame, "Lignes de vitesse", () -> LignesTool.start(this, drawingView));
         sidePanel.addItem(R.drawable.ic_p_filter, "Filtres", () ->
                 ExtraTools.showFilters(this, drawingView));
+        sidePanel.addHeader("3D et poses");
         sidePanel.addItem(R.drawable.ic_p_mannequin, "Mannequin 3D", () -> new ModelHub(this, this::ajouter3D).show("#mannequin"));
         sidePanel.addItem(R.drawable.ic_p_pose, "Poses 2D", () -> { MannequinTool.importer = importer; MannequinTool.show(this, drawingView); });
         sidePanel.addItem(R.drawable.ic_p_3d, "3D", () -> new ModelHub(this, this::ajouter3D).show());
+        sidePanel.addHeader("Texte et page");
         sidePanel.addItem(R.drawable.ic_p_font, "Polices", () -> textTool.showGallery());
         sidePanel.addItem(R.drawable.ic_p_papier, "Papier", () -> drawingView.togglePaper());
+        sidePanel.addHeader("Projet");
         sidePanel.addItem(R.drawable.ic_art_play, "Tutoriel", () -> { persist(true); android.content.Intent ti = new android.content.Intent(this, TimelapseActivity.class); ti.putExtra(TimelapseActivity.EXTRA_KEY, project.key()); ti.putExtra(TimelapseActivity.EXTRA_PAGE, currentPage); ti.putExtra("tuto", true); startActivity(ti); });
         sidePanel.addItem(R.drawable.ic_p_retour, "Quitter l'atelier", () -> quitWorkspace());
         sidePanel.addItem(R.drawable.ic_p_save, Project.TYPE_ANIMATION.equals(project.type) ? "Exporter l'animation" : "Enregistrer sur le téléphone", () -> { if (Project.TYPE_ANIMATION.equals(project.type)) { persist(true); AnimationExporter.choose(this, project, store); } else { persist(true); if (project.pageCount > 1) SeriesExport.choose(this, project, store); else ExportDialog.show(this, drawingView.exportBitmap(), project); } });

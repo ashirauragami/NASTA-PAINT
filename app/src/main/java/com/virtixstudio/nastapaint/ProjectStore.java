@@ -283,6 +283,7 @@ public class ProjectStore {
             p.type = o.optString("type", "manga".equals(typeDir)
                     ? Project.TYPE_MANGA_ONESHOT : Project.TYPE_ILLUSTRATION);
             p.title = o.optString("title", dir.getName());
+            p.parent = o.optString("parent", "");
             p.pageCount = Math.max(1, o.optInt("pages", 1));
             p.width = o.optInt("width", 0);
             p.height = o.optInt("height", 0);
@@ -318,6 +319,7 @@ public class ProjectStore {
             o.put("version", 1);
             o.put("type", p.type);
             o.put("title", p.title);
+            o.put("parent", p.parent);
             o.put("pages", p.pageCount);
             o.put("width", p.width);
             o.put("height", p.height);

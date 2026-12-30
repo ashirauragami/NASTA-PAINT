@@ -76,10 +76,10 @@ public class ModelHub {
                     byte[] b = android.util.Base64.decode(data.substring(data.indexOf(',') + 1), android.util.Base64.DEFAULT);
                     final android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length);
                     act.runOnUiThread(() -> {
-                        if (cb != null && bmp != null) { cb.accept(bmp); }
+                        if (cb != null && bmp != null) { cb.accept(bmp); } else { android.widget.Toast.makeText(act, "3D : image vide", android.widget.Toast.LENGTH_LONG).show(); }
                         dlg.dismiss();
                     });
-                } catch (Exception e) { }
+                } catch (Throwable e) { act.runOnUiThread(() -> android.widget.Toast.makeText(act, "3D : " + e, android.widget.Toast.LENGTH_LONG).show()); }
             }
 
             @JavascriptInterface

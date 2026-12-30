@@ -114,7 +114,7 @@ cat >> README.md <<'EOF'
 Quota de travail avec Claude à 93 % le 13 décembre 2026 : avancer par petites unités.
 
 - Écran de création unique : animation, illustration, manga, série, dossier (fusion de NewCanvasActivity et CreateTypeActivity)
-- Écran de création unique : ajouter Dossier à la liste de NewCanvasActivity (Animation branchée en direct, CreateTypeActivity supprimée, Série déjà présente)
+- Écran de création unique : Série branchée, Dossier créé (répertoire seulement, affichage galerie à faire)
 - Vérifier le build de la barre du bas de la galerie (globe, +, lecture, trois points, crayon)
 - Galerie : affichage en grand, vue détails façon explorateur (lignes triables, panneau d'informations), grille en option, sans les trois barres en haut à droite
 - Thème clair et sombre : alpha sur l'accueil seulement, à étendre aux autres écrans
@@ -327,3 +327,12 @@ Boutons Mondes (planete, ville, village generes par code dans assets/viewer/mond
 
 - Mannequin 3D realiste (viewer, mannequin.js) : homme, femme, enfant ; 15 poses, articulations reglables (toucher le corps ou liste + curseurs X/Y/Z), miroir, mur auto, siege, ombre ; bouton Inserer = calque transparent dans le dessin. Anciens modeles 2D renommes Poses 2D.
 - Fait (26/12/2026) : menu +, Modèle 3D et Animation 3D (types studio3d/anim3d, Studio3DActivity, galerie)
+- Panneau latéral regroupé par système (Dessin, 3D et poses, Texte et page, Projet), hauteur 62 %
+- Dossiers : champ parent sur les projets (étape 1 faite), reste l'ouverture d'un dossier et le déplacement d'une œuvre dedans
+- Dossiers : puce « Dossiers » dans la galerie, long-clic sur une œuvre = Déplacer dans un dossier / Supprimer
+- 3D : messages d'erreur visibles à l'insertion d'un personnage (ModelHub), diagnostic en cours
+- 3D : bouton Insérer ajouté pour les modèles importés (viewer/index.html)
+- 3D : panneau de transformation XYZ (rotation, position, zoom) sur les modèles importés, mqSnap exporté
+- 3D : sélecteurs de couleur par matériau pour les modèles importés
+- Pinceaux renommés : Nasta G-Pen, Nasta Maru Pen, Nasta Dry Ink
+- Side panel : raccourcis directs Soleil, Onomatopées, Bulles, Lignes de vitesse (en plus du hub Trames et effets).

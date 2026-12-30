@@ -61,7 +61,7 @@ public class SidePanel {
         scroll.addView(grid);
         panel.addView(scroll, new LinearLayout.LayoutParams(WRAP, 0, 1f)); scroll.setVerticalScrollBarEnabled(true); scroll.setOverScrollMode(View.OVER_SCROLL_ALWAYS); scroll.setOnTouchListener((sv, ev) -> { sv.getParent().requestDisallowInterceptTouchEvent(true); return false; });
         overlay.addView(panel, new FrameLayout.LayoutParams(
-                panelWidth, (int) (screenH * 0.48f), Gravity.START | Gravity.CENTER_VERTICAL));
+                panelWidth, (int) (screenH * 0.62f), Gravity.START | Gravity.CENTER_VERTICAL));
 
         scrim.setOnClickListener(v -> close());
         panel.setOnTouchListener(new View.OnTouchListener() {
@@ -97,6 +97,15 @@ public class SidePanel {
             case "Quitter l'atelier": return "Quitter";
             default: return d;
         }
+    }
+
+    public void addHeader(String title) {
+        android.widget.TextView h = new android.widget.TextView(activity);
+        h.setText(title.toUpperCase());
+        h.setTextColor(0xFFFFFFFF);
+        h.setTextSize(10f);
+        h.setPadding(dp(6), dp(10), 0, dp(2));
+        grid.addView(h, new android.widget.GridLayout.LayoutParams(android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1), android.widget.GridLayout.spec(0, 3)));
     }
 
     public void addItem(int iconRes, String description, final Action action) {

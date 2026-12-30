@@ -119,8 +119,8 @@ public class BrushLibrary {
             }
         }
         penStart = l.size();
-        l.add(pen("G-pen (manga)", 0.45f, 0.04f, 5f, 9f, 0.1f));
-        l.add(pen("Maru-pen (fin)", 0.28f, 0.04f, 3f, 5f, 0.2f));
+        l.add(pen("Nasta G-Pen", 0.45f, 0.04f, 5f, 9f, 0.1f));
+        l.add(pen("Nasta Maru Pen", 0.28f, 0.04f, 3f, 5f, 0.2f));
         l.add(pen("Pinceau encre", 0.9f, 0.04f, 3f, 12f, 0.05f));
         l.add(pen("Mapping pen", 0.18f, 0.04f, 0f, 0f, 1f));
         l.add(pen("Plume calligraphie", 1.1f, 0.03f, 8f, 14f, 0.05f));
@@ -132,7 +132,7 @@ public class BrushLibrary {
         b = pen("Feutre", 0.8f, 0.05f, 0f, 0f, 1f); b.opacity = 0.8f; l.add(b);
         b = pen("Aérographe", 1.6f, 0.05f, 0f, 0f, 1f); b.hardness = 0.1f; b.opacity = 0.25f; l.add(b);
         b = pen("Marqueur", 1.2f, 0.05f, 0f, 0f, 1f); b.opacity = 0.6f; l.add(b);
-        b = pen("Pinceau sec", 1.5f, 0.07f, 2f, 6f, 0.3f); b.hardness = 0.6f; b.scatter = 0.3f; b.opacity = 0.7f; l.add(b);
+        b = pen("Nasta Dry Ink", 1.5f, 0.07f, 2f, 6f, 0.3f); b.hardness = 0.6f; b.scatter = 0.3f; b.opacity = 0.7f; l.add(b);
         b = pen("Crayon de couleur", 0.6f, 0.05f, 1f, 3f, 0.5f); b.hardness = 0.7f; b.opacity = 0.5f; b.scatter = 0.1f; l.add(b);
         b = pen("Lavis", 2.0f, 0.04f, 0f, 0f, 1f); b.hardness = 0.05f; b.opacity = 0.2f; l.add(b);
         b = pen("Stylo gel", 0.35f, 0.03f, 1f, 2f, 0.4f); l.add(b);

@@ -58,6 +58,8 @@ public class NewCanvasActivity extends Activity {
         link3d("Animation 3D  ›", Project.TYPE_ANIM3D, "Animation 3D");
         head("Illustration");
         custom();
+        series();
+        folder();
         screen("HD (qualité)", 1440, 3200);
         screen("1:1 (2K)", 2048, 2048);
         screen("3:4 (2K)", 1536, 2048);
@@ -161,6 +163,23 @@ public class NewCanvasActivity extends Activity {
                         Toast.makeText(this, R.string.err_create, Toast.LENGTH_LONG).show();
                     }
                 }).show();
+        });
+        list.addView(t);
+    }
+
+    private void folder() {
+        TextView t = tv("Dossier  ›", 16, Ui.TEXT);
+        t.setPadding(0, p(12), 0, p(12));
+        t.setOnClickListener(v -> {
+            EditText e = field("Nom du dossier");
+            new android.app.AlertDialog.Builder(this).setTitle("Nouveau dossier").setView(e)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        String n = e.getText().toString().trim();
+                        if (n.isEmpty()) n = "Dossier";
+                        android.content.SharedPreferences sp = getSharedPreferences("dossiers", MODE_PRIVATE); java.util.Set<String> s = new java.util.HashSet<>(sp.getStringSet("liste", new java.util.HashSet<String>())); s.add(n); sp.edit().putStringSet("liste", s).apply();
+                        Toast.makeText(this, "Dossier créé : " + n, Toast.LENGTH_SHORT).show();
+                    }).show();
         });
         list.addView(t);
     }

@@ -103,12 +103,14 @@ public class MainActivity extends Activity {
     }
 
     private int filterMode = 0;
+    private String currentDossier = "";
     private String searchQuery = "";
     private View filterBar;
 
     private List<Project> filterProjects(List<Project> in) {
         List<Project> out = new java.util.ArrayList<>();
         for (Project p : in) {
+            if (!currentDossier.equals(p.parent)) continue;
             boolean manga = "manga".equals(Project.dirOf(p.type));
             if (filterMode == 1 && !manga) {
                 continue;
@@ -131,6 +133,33 @@ public class MainActivity extends Activity {
         g.setColor(fill);
         g.setStroke(dp(1), stroke);
         return g;
+    }
+
+    private java.util.List<String> dossierList() {
+        java.util.List<String> l = new java.util.ArrayList<>(getSharedPreferences("dossiers", MODE_PRIVATE).getStringSet("liste", new java.util.HashSet<String>()));
+        java.util.Collections.sort(l);
+        l.add(0, "");
+        return l;
+    }
+
+    private String[] dossierLabels(java.util.List<String> l) {
+        String[] a = new String[l.size()];
+        for (int i = 0; i < a.length; i++) a[i] = i == 0 ? "Hors dossier" : l.get(i);
+        return a;
+    }
+
+    private void showDossiers() {
+        final java.util.List<String> l = dossierList();
+        new android.app.AlertDialog.Builder(this).setTitle("Dossiers").setItems(dossierLabels(l), (d, w) -> { currentDossier = l.get(w); refresh(); }).show();
+    }
+
+    private void moveTo(final Project p) {
+        final java.util.List<String> l = dossierList();
+        new android.app.AlertDialog.Builder(this).setTitle("Déplacer dans").setItems(dossierLabels(l), (d, w) -> {
+            p.parent = l.get(w);
+            try { store.save(p); } catch (java.io.IOException x) { }
+            refresh();
+        }).show();
     }
 
     private void styleChips(TextView[] cs) {
@@ -166,16 +195,16 @@ public class MainActivity extends Activity {
         });
         bar.addView(ed, new LinearLayout.LayoutParams(-1, dp(44)));
         LinearLayout chips = new LinearLayout(this);
-        String[] names = {"Tout", "Manga", "Illustration"};
-        final TextView[] cs = new TextView[3];
-        for (int i = 0; i < 3; i++) {
+        String[] names = {"Tout", "Manga", "Illustration", "Dossiers"};
+        final TextView[] cs = new TextView[4];
+        for (int i = 0; i < 4; i++) {
             final int mode = i;
             TextView chip = new TextView(this);
             chip.setText(names[i]);
             chip.setTextSize(13);
             chip.setPadding(dp(16), dp(8), dp(16), dp(8));
             chip.setOnClickListener(v -> {
-                filterMode = mode;
+                if (mode == 3) { showDossiers(); return; } filterMode = mode;
                 styleChips(cs);
                 refresh();
             });
@@ -285,7 +314,7 @@ decorateManga(item, thumb, p, d);
             btnMenu.setOnClickListener(v -> showMenu(btnMenu, p));
             item.setOnClickListener(v -> showArtPanel(p));
             item.setOnLongClickListener(v -> {
-                confirmDelete(p);
+                new android.app.AlertDialog.Builder(this).setItems(new String[]{"Déplacer dans un dossier", "Supprimer"}, (dg, w) -> { if (w == 0) moveTo(p); else confirmDelete(p); }).show();
                 return true;
             });
 

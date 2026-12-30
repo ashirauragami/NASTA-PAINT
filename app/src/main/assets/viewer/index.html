@@ -71,7 +71,7 @@ function charge(m,btn){
  document.querySelectorAll('#liste button').forEach(function(x){x.classList.remove('on')});
  if(btn)btn.classList.add('on');
  info('Chargement…');
- var ok=function(o){if(window.mqHide)mqHide();if(root)scene.remove(root);root=o;scene.add(o);grid.visible=true;if(window.stars)stars.visible=false;spin=null;scene.background=new THREE.Color(dark?0x1a1a1a:0xe6e6e6);prepare(o);fit();info(m.name)};
+ var ok=function(o){insBtn();if(window.mqHide)mqHide();if(root)scene.remove(root);root=o;scene.add(o);grid.visible=true;if(window.stars)stars.visible=false;spin=null;scene.background=new THREE.Color(dark?0x1a1a1a:0xe6e6e6);prepare(o);fit();info(m.name)};
  var ko=function(){info('Erreur : '+m.name)};
  try{
   if(e=='glb'||e=='gltf')new THREE.GLTFLoader().load(m.path,function(g){ok(g.scene)},undefined,ko);
@@ -95,4 +95,4 @@ $('bf').onclick=function(){dark=!dark;scene.background=new THREE.Color(dark?0x1a
 $('bd').onclick=function(){NASTA.download()};
 $('bx').onclick=function(){NASTA.close()};
 init();refresh();
-</script></body></html>
+</script><script>function insBtn(){setTimeout(function(){if(window.tfPanel)tfPanel()},0);if(document.getElementById('ins3d'))return;var b=document.createElement('button');b.id='ins3d';b.textContent='Insérer';b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9;padding:12px 18px;border-radius:24px;border:1px solid #fff;background:#000;color:#fff;font-size:14px';b.onclick=function(){if(window.NASTA&&NASTA.envoyer)NASTA.envoyer(mqSnap());else info('Envoi indisponible')};document.body.appendChild(b)}</script></body></html>
