@@ -205,7 +205,7 @@ public class SplashActivity extends Activity {
         c.setOnClickListener(v -> press(c, action));
         ref.addView(c);
         TextView t = refText(label, refFont("Poppins-SemiBold.ttf", "sans-serif-medium"));
-        refPlace(t, lx, ly, 0, 0, 1, 0, 26);
+        refPlace(t, lx, ly, 0, 0, 1, 0, 29);
         t.setOnClickListener(v -> press(c, action));
         ref.addView(t);
     }
@@ -235,21 +235,23 @@ public class SplashActivity extends Activity {
         ref.addView(gear);
 
         HomeViews.PanelLogo logo = new HomeViews.PanelLogo(this);
-        refPlace(logo, 180, 301, 264, 288, 0, 0, 0);
+        refPlace(logo, 185, 303, 290, 316, 0, 0, 0);
         ref.addView(logo);
         logo.play(450L);
 
         TextView nasta = refText("Nasta", Typeface.create("sans-serif-black", Typeface.NORMAL));
-        refPlace(nasta, 385, 302, 0, 0, 0, -1, 82);
+        refPlace(nasta, 385, 302, 0, 0, 0, -1, 90);
         ref.addView(nasta);
         TextView paint = refText("Paint " + version(), refFont("Poppins-Medium.ttf", "sans-serif-medium"));
-        refPlace(paint, 665, 346, 0, 0, 0, 1, 32);
+        refPlace(paint, 665, 354, 0, 0, 0, 1, 35);
         ref.addView(paint);
 
-        refRound(ref, HomeViews.Icon.BRUSH, 200, 722, 132, "Galerie", 198, 827,
+        refRound(ref, HomeViews.Icon.BRUSH, 190, 712, 150, "Galerie", 190, 826,
                 () -> startActivity(new Intent(this, MainActivity.class)));
-        refRound(ref, HomeViews.Icon.GLOBE, 537, 718, 130, "virtix comics", 536, 822,
+        refRound(ref, HomeViews.Icon.GLOBE, 546, 712, 150, "virtix comics", 546, 826,
                 () -> Links.open(this, "comics"));
+        refRound(ref, HomeViews.Icon.BOOK, 368, 955, 150, "Mes histoires", 368, 1069,
+                () -> startActivity(new Intent(this, StoryActivity.class)));
 
         refSocial(ref, HomeViews.Icon.FB, "facebook", 288);
         refSocial(ref, HomeViews.Icon.IG, "instagram", 335);

@@ -21,7 +21,7 @@ final class HomeViews {
 
     /** Icône dessinée sur une grille 24 x 24. */
     static final class Icon extends View {
-        static final int BRUSH = 0, GLOBE = 1, GEAR = 2, FB = 3, IG = 4, X = 5, REDDIT = 6, YT = 7, PLUS = 8, PLAY = 9, DOTS = 10, PENCIL = 11;
+        static final int BRUSH = 0, GLOBE = 1, GEAR = 2, FB = 3, IG = 4, X = 5, REDDIT = 6, YT = 7, PLUS = 8, PLAY = 9, DOTS = 10, PENCIL = 11, BOOK = 12;
 
         private final int type;
         int color = INK;
@@ -84,6 +84,19 @@ final class HomeViews {
                     path.lineTo(19f, 12f);
                     path.lineTo(8f, 19f);
                     path.close();
+                    c.drawPath(path, p);
+                    break;
+                case BOOK:
+                    path.reset();
+                    path.moveTo(12f, 6f);
+                    path.lineTo(12f, 19f);
+                    path.moveTo(12f, 6f);
+                    path.cubicTo(9f, 4f, 6f, 4f, 3f, 5f);
+                    path.lineTo(3f, 18f);
+                    path.cubicTo(6f, 17f, 9f, 17f, 12f, 19f);
+                    path.cubicTo(15f, 17f, 18f, 17f, 21f, 18f);
+                    path.lineTo(21f, 5f);
+                    path.cubicTo(18f, 4f, 15f, 4f, 12f, 6f);
                     c.drawPath(path, p);
                     break;
                 case PENCIL:
