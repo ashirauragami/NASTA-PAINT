@@ -78,6 +78,7 @@ public class WorkspaceActivity extends Activity {
     private PageStrip pageStrip;
     private LinearLayout colorRow;
     private LinearLayout toolMenu;
+    private int toolCols = 2;
     private final ImageButton[] menuButtons = new ImageButton[MENU_IDS.length];
     private TextTool textTool;
     private TextEditor textEditor;
@@ -712,6 +713,7 @@ public class WorkspaceActivity extends Activity {
     }
 
     private void buildToolGrid() {
+        toolCols = getSharedPreferences("nasta_tools", MODE_PRIVATE).getInt("toolCols", 2);
         java.util.ArrayList<View> items = new java.util.ArrayList<>();
         for (int g = 0; g < toolMenu.getChildCount(); g++) {
             View gv = toolMenu.getChildAt(g);
@@ -722,7 +724,7 @@ public class WorkspaceActivity extends Activity {
         }
         toolMenu.removeAllViews();
         android.widget.GridLayout grid = new android.widget.GridLayout(this);
-        grid.setColumnCount(2);
+        grid.setColumnCount(toolCols);
         for (View v : items) {
             android.widget.GridLayout.LayoutParams gp = new android.widget.GridLayout.LayoutParams();
             gp.width = android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -733,6 +735,24 @@ public class WorkspaceActivity extends Activity {
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         sv.addView(grid);
+        if (toolMenu.getLayoutParams() instanceof android.widget.FrameLayout.LayoutParams) {
+            android.widget.FrameLayout.LayoutParams plp = (android.widget.FrameLayout.LayoutParams) toolMenu.getLayoutParams();
+            plp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.START;
+            plp.bottomMargin = dp(4);
+            toolMenu.setLayoutParams(plp);
+        }
+        android.widget.TextView colBtn = new android.widget.TextView(this);
+        colBtn.setText(toolCols + " col.");
+        colBtn.setTextColor(0xFFFFFFFF);
+        colBtn.setGravity(android.view.Gravity.CENTER);
+        colBtn.setPadding(dp(6), dp(6), dp(6), dp(6));
+        colBtn.setOnClickListener(cv -> {
+            toolCols = toolCols % 3 + 1;
+            grid.setColumnCount(toolCols);
+            colBtn.setText(toolCols + " col.");
+            getSharedPreferences("nasta_tools", MODE_PRIVATE).edit().putInt("toolCols", toolCols).apply();
+        });
+        toolMenu.addView(colBtn);
         toolMenu.addView(sv, new LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
     }
