@@ -1730,6 +1730,65 @@ public class WorkspaceActivity extends Activity {
         updateColorBtn();
     }
 
+    private void setupSync() {
+        sync = SyncManager.get(this);
+        sync.bind(this, new SyncManager.Listener() {
+            @Override public void onStatus(boolean connected) {
+                if (syncBtn != null) syncBtn.setBackgroundColor(connected ? 0xCC2E7D32 : 0xCC2B2B2B);
+            }
+            @Override public void onReceived(String type, String folder, java.io.File zip) {
+                receiveSync(type, folder, zip);
+            }
+        });
+        syncBtn = new ImageButton(this);
+        syncBtn.setImageResource(R.drawable.ic_sync_partner);
+        syncBtn.setContentDescription("Synchroniser avec le partenaire");
+        syncBtn.setPadding(dp(8), dp(8), dp(8), dp(8));
+        syncBtn.setBackgroundColor(sync.isConnected() ? 0xCC2E7D32 : 0xCC2B2B2B);
+        syncBtn.setOnClickListener(v -> {
+            if (!sync.isConnected()) { sync.openDialog(); return; }
+            persist(true);
+            sync.send(project);
+        });
+        syncBtn.setOnLongClickListener(v -> { sync.openDialog(); return true; });
+        android.view.ViewGroup par = (android.view.ViewGroup) toolMenu.getParent();
+        if (par instanceof android.widget.FrameLayout) {
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(dp(40), dp(40));
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.END;
+            lp.setMargins(0, dp(8), dp(8), 0);
+            par.addView(syncBtn, lp);
+        }
+    }
+
+    private void receiveSync(String type, String folder, java.io.File zip) {
+        runOnUiThread(() -> {
+            persist(true);
+            new Thread(() -> {
+                try {
+                    sync.apply(type, folder, zip);
+                } catch (Exception e) {
+                    runOnUiThread(() -> android.widget.Toast.makeText(this, "Synchro impossible : " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show());
+                    return;
+                } finally {
+                    zip.delete();
+                }
+                runOnUiThread(() -> {
+                    if (type.equals(project.type) && folder.equals(project.folder)) {
+                        Project fresh = store.load(project.key());
+                        if (fresh != null) {
+                            project = fresh;
+                            currentPage = Math.max(0, Math.min(fresh.currentPage, fresh.pageCount - 1));
+                            skipPersistOnce = true;
+                            recreate();
+                        }
+                    } else {
+                        android.widget.Toast.makeText(this, "Projet reçu : " + folder, android.widget.Toast.LENGTH_LONG).show();
+                    }
+                });
+            }).start();
+        });
+    }
+
     private void setupSidePanel() {
         sidePanel = new SidePanel(this);
         sidePanel.addHeader("Dessin");
